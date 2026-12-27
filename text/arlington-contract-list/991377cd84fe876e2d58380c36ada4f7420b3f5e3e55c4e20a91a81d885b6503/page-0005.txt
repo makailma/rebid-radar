@@ -1,0 +1,71 @@
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                   Contract BID Contract                                              Contract    Renewals   
+          Department       Agent                Bid Name          Supplier Name State Contract Amt. BEGIN END
+                   Number Method Administrator                                       Origin Date  Remaining  
+            HR     24-0065 PS CY Scott Kiedaisch Professional Services Contract for Benefit and Retirement Services HUB International Texas, Inc. AL $483,833.00 2/27/2024 3 1 24 12 31 26 (2) 1 Year
+                                                               Health Care Service Corporation               
+                                    RC for a Medical Plan Administration, Pharmacy Benefit Management, and   
+            HR     24-0199A RFP CY Scott Kiedaisch             dba Blue Cross Blue Shield of TX $5,608,001.00 1/1/2025 1 1 25 9 30 27 (2) 2 Year
+                                           Health Savings Account Administration                             
+                                                                    (BCBS)                                   
+                                     RC for Life Insurance, Accidental Death & Dismemberment, Voluntary Life 
+                                                                Mutual of Omaha Insurance                    
+            HR     24-0199B RFP CY Scott Kiedaisch Insurance, Short-Term Disability, Long-Term Disability, and Leave $1,861,074.00 1/1/2025 1 1 25 9 30 27 (2) 2 Year
+                                                                   Company                                   
+                                               Administration                                                
+            HR     24-0199C RFP CY Scott Kiedaisch Three-Year RC for Employee Advocacy Plan TouchCare, LLC $268,315.00 10/1/2024 10 1 24 9 30 27 NONE
+            HR     24-0199F RFP CY Scott Kiedaisch RC for Dental Coverage Ameritas Life Insurance Corp. $5,225,758.17 1/1/2025 1 1 25 9 30 27 TBD
+                                                                Occupational Health Centers of               
+            HR     21-0043R2 PS CY Lacey Stewart Health and Physical Evaluations/Drug Testing Services TX $425,000.00 2/1/2021 2 1 26 9 30 27 NONE
+                                                                the Southwest PA (Concentra)                 
+                                    Three-Year Contract for Purchase and Implementation of Clear Risk Software
+            HR     24-0303 COOP CY Lacye Stewart               SHI - Government Solutions, Inc. $160,103.12 9/18/2024 10 1 24 9 30 28 NONE
+                                           for the Human Resources Department                                
+                               Elisha Van Three-Year Contract for Purchase and Implementation of Pryor Learning
+            HR     25-0332 COOP CY                             SHI - Government Solutions, Inc. $281,283.00 10/1/2025 10 1 25 9 30 28 NONE
+                               Deventer Online Content Catalog for the Human Resources Department            
+            HR     25-0167 PS CY Lacye Stewart Three-Year Contract for Insurance Broker and Risk Management Services Alliant Insurance Services, Inc. CA $193,500.00 10/1/2025 10 1 25 9 30 28 (2) 2 Year
+                                    3-Year Contract for a Third-Party Administrator for Worker’s Compensation,
+            HR     25-0139 RFP CY Lacye Stewart                AS&G Claims Administration, Inc. TX $1,897,593.16 10/1/2025 10 1 25 9 30 28 (2) 1 Year
+                                       Automobile and General Liability, and Subrogation Claims              
+            HR     24-0199D RFP CY Scott Kiedaisch RC for an Employee Assistance Program Deer Oaks EAP Services, LLC $291,455.00 1/1/2025 1 1 25 9 30 29 NONE
+                                                                Fidelity Security Life Insurance             
+            HR     24-0199G RFP CY Scott Kiedaisch RC for Vision Coverage       $767,526.84 1/1/2025 1 1 25 9 30 29 (1) 2 Year
+                                                                 Company dba EyeMed                          
+            IT                                                                                               
+                                    Annual Requirements Contract for the Purchase of Audio-Visual Hardware,  
+            IT     25-0295A COOP LD Logan Atwood                GTS Technology Solutions, Inc. TX $60,000.00 8/5/2025 9 1 25 8 31 26 NONE
+                                            Software, and Related Services                                   
+                                    Annual Requirements Contract for the Purchase of Audio-Visual Hardware,  
+            IT     25-0295B COOP LD Logan Atwood                 Digital Resources, Inc. TX $360,000.00 8/5/2025 9 1 25 8 31 26 NONE
+                                            Software, and Related Services                                   
+                                    Annual Requirements Contract for the Purchase of Audio-Visual Hardware,  
+            IT     25-0295C COOP LD Logan Atwood                   AVI-SPL, LLC TX $180,000.00 8/5/2025 9 1 25 8 31 26 NONE
+                                            Software, and Related Services                                   
+                                    Annual Requirements Contract for the Purchase of Communication Cabling Superior Fiber & Data Services,
+            IT     25-0359 COOP LD Michael Valencia                         TX  $200,000.00 8/5/2025 9 1 25 8 31 26 NONE
+                                         Hardware and Related Infrastructure Services Inc.                   
+            IT     21-0114R4 BV LD Michael Valencia Communication Cable Services (All Areas) Precision Networks TX $690,075.00 9/1/2021 9 1 25 8 31 26 NONE
+                                     Sole Source Contract for the Support and Maintenance Subscription for   
+            IT     25-0356 COOP LD Deborah Moore                e-Plan, Inc. dba e-PlanSoft CA $126,639.00 8/5/2025 9 18 25 9 17 26 NONE
+                                           ePlanREVIEW E-Permitting Software                                 
+                                    Annual Contract for Support & Maintenance Subscription for Remedyforce   
+            IT     25-0408 COOP LD Deborah Moore                SHI Government Solutions Inc. TX $113,733.00 9/16/2025 9 30 25 9 29 26 NONE
+                                                Software                                                     
+                                     Three-Year Requirements Contract for the Purchase of Customer Service   
+            IT     23-0269 COOP LD Deborah Moore                    DIR     TX  $101,241.00 8/24/2023 9 27 23 9 30 26 NONE
+                                              Survey Software                                                
+            IT     25-0077 SS LD Steven Anderson Storage and Retrieval of Media Tapes One Safe Place Media Corporation TX $15,156.00 10/1/2025 10 1 25 9 30 26 NONE
+            IT      PO  COOP LD Deborah Moore PPMPro Software Support & Maint. SHI Government Solutions Inc. TX $37,920.20 7/11/2025 10 15 25 10 14 26 NONE
+            IT     25-0114 COOP LD Deborah Moore LeanIX Software Subscription Carahsoft Technology Corp. VA $74,060.00 10/21/2025 11 1 25 10 31 26 NONE
+            IT     22-0012R4 SB LD Michael Valencia ARC for PM & Emerg Services for UPS DC Group CT $85,000.00 11/8/2021 12 1 25 11 30 26 NONE
+            IT     26-0082 COOP LD Bryce Carter Annual Contract for Arctic Wolf Managed Security SW Services SHI Government Solutions Inc. TX $216,422.00 12/9/2025 12 30 25 12 29 26 NONE
+            IT     26-0083 SS LD Deborah Moore Annual Contract for Support and Maintenance Subscription for eBuilder SW e-Builder, Inc. FL $206,927.00 12/9/2025 1 1 26 12 31 26 NONE
+            IT     23-0100 COOP LD Logan Atwood 3YR Lease for Personal Computers Dell Leasing TX $2,126,976.41 12/14/2021 1 25 23 12 31 26 NONE
+                                     Annual Contract for the MiTel Voice-over-Internet Protocol (VoIP) Phone 
+            IT     26-0176 COOP LD Michael Valencia               Peak Methods Inc OK $111,000.00 3/24/2026 4 1 26 3 31 27 NONE
+                                          System Maintenance and Support Services                            

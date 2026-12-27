@@ -1,0 +1,64 @@
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                   Contract BID Contract                                              Contract    Renewals   
+          Department       Agent                Bid Name          Supplier Name State Contract Amt. BEGIN END
+                   Number Method Administrator                                       Origin Date  Remaining  
+         ASMGT - Facilities                                                                                  
+                                                                Oracle Elevator Holdco, Inc.,                
+         ASMGT - Facilities 25-0267 RFP NL John Stillings ARC for Elevator Maintenance, Repairs, and Annual Inspections TX $150,000.00 9/2/2025 9 2 25 8 31 26 (2) 1 Year
+                                                                dba Elevated Facility Services               
+         ASMGT - Facilities 23-0197R2 SB NL John Stillings ARC for Overhead Door Repair Artex Overhead Door Company TX $95,000.00 10/1/2023 10 1 25 9 30 26 NONE
+         ASMGT - Facilities - PO NL John Stillings Chiller Preventative Maintenance - Service Agreement Daikin Applied Americas, Inc. MN $31,200.00 11/1/2025 11 1 25 10 31 26 NONE
+                                    Annual Requirements Contract for Janitorial Services for Various City-Owned
+         ASMGT - Facilities 23-0095R2 RFP NL Jack Choi           CTJ Maintenance, Inc. TX $1,019,655.00 11/7/2023 12 1 25 11 30 26 NONE
+                                                Buildings                                                    
+                                     Annual Requirements Contract for Janitorial Services for Arlington Library
+         ASMGT - Facilities 23-0153R2 RFP NL Jack Choi           CTJ Maintenance, Inc. TX $420,264.00 10/24/2023 12 1 25 11 30 26 NONE
+                                                Facilities                                                   
+         ASMGT - Facilities 25-0022R1 SB NL John Stillings Annual Requirements Contract for HVAC Air Filters Filterbuy, Inc. TX $84,952.57 1/1/2025 1 1 26 12 31 26 (1) 1 Year
+                                    Annual Requirements Contract for Fire Alarm Maintenance and Inspection Communicon, Inc., dba
+         ASMGT - Facilities 26-0032 RFP NL John Stillings                   TX  $150,000.00 2/1/2026 2 1 26 1 31 27 (2) 1 Year
+                                                Services         Communication Concepts                      
+                                     Annual Requirements Contract for Fire Extinguishers, Engineered Fire    
+         ASMGT - Facilities 25-0268 RFP NL John Stillings Suppression and Vent Hood Systems Inspection, Replacement, Maintenance, Summit Fire & Security LLC MN $230,000.00 2/1/2026 4 1 26 3 31 27 (2) 1 Year
+                                               and Repairs                                                   
+                                     Renewal of Annual Requirements Contract for Automatic Gate Repair and   
+         ASMGT - Facilities 25-0145R1 RFP NL John Stillings     Dallas Automatic Gate, Inc. $82,500.00 5/1/2025 5 1 26 4 30 27 (1) 1 Year
+                                               Maintenance                                                   
+                                     Renewal of Annual Requirements Contract for Testing, Inspections, and   
+         ASMGT - Facilities 25-0147R1 RFP NL John Stillings     Elyon Fire & Life Safety, LLC $99,000.00 5/1/2025 5 1 26 4 30 27 (1) 1 Year
+                                          Repairs of Fire Sprinklers and Fire Pumps                          
+         ASMGT - Facilities 25-0148R1 RFP NL John Stillings Renewal of Annual Requirements Contract for Plumbing Services Kelley Service Company, LLC $220,000.00 5/1/2025 5 1 26 4 30 27 (1) 1 Year
+         ASMGT - Facilities 25-0149R1 RFP NL John Stillings Renewal of Annual Requirements Contract for Glass Replacement and Repair Glass Doctor of North Texas $82,500.00 5/1/2025 5 1 26 4 30 27 (1) 1 Year
+                                    Renewal of Annual Requirements Contract for Automatic Door Maintenance   
+         ASMGT - Facilities 25-0205R1 SB NL John Stillings      Southern Automation, LLC $88,000.00 5/15/2025 5 15 26 4 30 27 (1) 1 Year
+                                               and Repairs                                                   
+                                     Annual Requirements Contract for Preventive and Comprehensive Chiller   
+         ASMGT - Facilities 26-0172 COOP NL John Stillings      Daikin Applied Americas, Inc. MN $200,000.00 5/1/2026 5 1 26 4 30 27 NONE
+                                               Maintenance                                                   
+                                    Annual Requirements Contracts for HVAC and Boiler Maintenance, Repair,   
+         ASMGT - Facilities 26-0181a COOP NL John Stillings      Southland Industries CA $200,000.00 5/1/2026 5 1 26 4 30 27 NONE
+                                             and Replacement Services                                        
+                                    Annual Requirements Contracts for HVAC and Boiler Maintenance, Repair,   
+         ASMGT - Facilities 26-0181b COOP NL John Stillings      Carrier Enterprise, LLC NY $100,000.00 5/1/2026 5 1 26 4 30 27 NONE
+                                             and Replacement Services                                        
+                                     Annual Requirements Contract for Building Automated Systems (BAS) Schneider Electric Buildings
+         ASMGT - Facilities 26-0173 COOP NL John Stillings                  TX  $70,000.00 6/1/2026 6 1 26 5 31 27 NONE
+                                            Services at City-Owned Buildings Americas, Inc.                  
+         ASMGT - Facilities 24-0083R2 RFP NL John Stillings Renewal of Annual Requirements Contract for Generator Maintenance Alturex LLC TX $115,500.00 7/1/2024 6 1 26 5 31 27 NONE
+                                    Annual Requirements Contract for Roof Repair and Replacement Services at Crimson Construction
+         ASMGT - Facilities 26-0129 COOP NL John Stillings                  TX  $95,000.00 6/1/2026 6 1 26 5 31 27 NONE
+                                              City-Owned Buildings Management LLC                            
+         ASMGT - Facilities 24-0162R2 SB NL Jack Choi ARC for Window Cleaning Services D & A Building Services TX $37,510.00 5/18/2026 8 1 26 7 31 27 NONE
+                                     ARC for Comprehensive Pest Control, Rodent Control and Extermination    
+         ASMGT - Facilities 25-0262R1 SB NL Jack Choi           Cantu Enterprises Dallas LLC TX $49,500.00 5/18/2026 8 1 26 7 31 27 (1) 1 Year
+                                                Services                                                     
+         ASMGT - Construction                                                                                
+         ASMGT - Construction 26-0110 PS CY Nora Coronado Professional Services Contract for Consulting Services Julita Untung TX $74,880.00 1/1/2026 1 1 26 12 31 26 NONE
+         ASMGT - Construction 26-0121 PS CY Nora Coronado Professional Services Contract for Project Management Services Spire Consulting Group LLC TX $97,200.00 1/29/2026 1 29 26 1 29 27 NONE
+         ASMGT - Construction 26-0222 COOP CY Nora Coronado Annual Requirements Contract for Environmental Consulting Services Terracon Consultants, Inc. KS $100,000.00 6/1/2026 6 1 26 5 31 27 NONE
+           Citywide                                                                                          
+           Citywide 24-0227R1 SB LD Will Velasco Specialty Gases  Airgas, USA,LLC TX $41,937.20 8/1/2024 8 1 25 7 31 26 (1) 1 Year

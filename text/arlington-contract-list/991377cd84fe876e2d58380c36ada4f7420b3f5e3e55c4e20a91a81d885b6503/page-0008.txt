@@ -1,0 +1,76 @@
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                   Contract BID Contract                                              Contract    Renewals   
+          Department       Agent                Bid Name          Supplier Name State Contract Amt. BEGIN END
+                   Number Method Administrator                                       Origin Date  Remaining  
+                                                                Northeast Service, Inc. DBA                  
+          Parks and Rec 25-0118CR1 SB AD Brad Johnson ARC for Irrigation Repairs and System Expansion $80,000.00 3/1/2025 3 1 36 2 28 27 (1) 1 Year
+                                                                 Horton Tree Service, Inc.                   
+                                     ARC for Litter and Vegetation Maintenance for the Richard Greene & Dr.  
+          Parks and Rec 25-0180R1 SB AD Wendy Pappas             Abescape Group, LLC TX $46,380.25 5/1/2025 5 1 26 4 30 27 (1) 1 Year
+                                             Robert Cluck Linear Parks                                       
+                                     Annual Requirements Contract for the Purchase and Delivery of Janitorial
+          Parks and Rec 26-0204 COOP AD Devin Steward               E77, LLC TX $155,000.00 6/1/2026 6 1 26 5 31 27 NONE
+                                       Supplies for the Parks, Recreation, and Culture Department            
+                                     ARC for Fire and Security Alarm Monitoring Services for the Parks and   
+          Parks and Rec 25-0224 SB AD Daniel Kay                 JS&A Fire and Safety, LLC TX $70,000.00 7/1/2025 7 1 26 6 30 27 (2) 1 Year
+                                             Recreation Department                                           
+          Parks and Rec 25-0270 RFP AD Wendy Pappas ARC for Landscape Bed Maintenance on Lamar Boulevard Royce Lawn & Landscaping, LLC TX $25,630.00 7/1/2025 7 1 26 6 30 27 (1) 1 Year
+          Parks and Rec 25-0277R1 SB AD Devin Steward ARC Repair of Ball Field Lamps & Ballasts Groves Electrical Service, Inc. TX $55,110.00 7/1/2025 7 1 26 6 30 27 (1) 1 Year
+                                                                  Kept Companies                             
+          Parks and Rec 24-0168R2 RFP AD Wendy Pappas ARC for Power Washing Services TX $45,060.00 7/1/2024 7 1 26 6 30 27 NONE
+                                                                 (EnviroClean/FleetWash)                     
+          Parks and Rec 24-0187R2 RFP AD Wendy Pappas Grounds Maintenance of ROW and Median Properties Along I-30 Corridor Whitmore & Sons, Inc. TX $270,620.00 7/1/2024 7 1 26 6 30 27 NONE
+          Parks and Rec 26-0013 COOP AD Dan Withers 3-Year Contract for the Purchase of CarteGraph Solutions Software Vertosoft, LLC VA $1,026,589.00 11/1/2025 11 1 25 10 31 28 NONE
+          Parks and Rec 26-0111 SS AD Derek DeBusk 3-Yr RC for Hosted Recreation Management Software System Active Network, LLC TX $559,547.00 1/1/2026 1 1 26 12 31 28 NONE
+        Parks - Convention Center                                                                            
+                                    ARC Maintenance and Repair of Operable Walls for Esports Stadium Arlington
+        Parks - Convention Center 21-0122R4 SB AD Jacqui Boelter  Allied Airwall, LLc TX $450,505.00 7/1/2023 7 1 25 8 31 26 NONE
+                                              and Expo Center                                                
+                                     Twenty-Three Month Requirements Contract for Crowd Management and Flair Event Staffing, Inc., dba
+        Parks - Convention Center 24-0189 RFP AD Jacqui Boelter             TX  $172,940.00 11/1/2024 11 1 24 9 30 26 (3) 1 Year
+                                               Event Staffing     Ushers & More                              
+                                     Annual Requirements Contract for Temporary Labor Services for Facility  
+        Parks - Convention Center 25-0279 RFP AD Jacqui Boelter  Certified Personnel, LLC TX $450,000.00 1/1/2026 1 1 26 12 31 26 (2) 1 Year
+                                        Maintenance, Event Operations, and Event Cleaning                    
+        Parks - Convention Center 25-0150R1 PS AD Jacqui Boelter Annual Contract for Vending Services Affordable Vending Services, LLC TX Revenue 6/1/2026 6 1 26 5 30 27 (1) 1 Year
+                                                                Charter Communications dba                   
+        Parks - Convention Center 25-0253 COOP AD Keri Parker Berry Two-Year Contract - Broadband Fiber for eSports MO $27,832.00 7/1/2025 7 1 25 6 30 27 NONE
+                                                                   Spectrum                                  
+                                    Three-Year Revenue Contract for Audio-Visual and Rigging Services for the
+        Parks - Convention Center 25-0289 PS AD Keri Parker Berry Inspire Event Technologies, LLC TX Revenue 10/1/2025 10 1 25 9 30 28 (3) 1 Year
+                                          Esports Stadium Arlington and Expo Center                          
+                                    ARC for Food and Beverage Services at Esports Stadium Arlington and Expo 
+        Parks - Convention Center 24-0188 RFP AD Keri Parker Berry Levy Premium Food Service, LLC IL Revenue 1/1/2025 1 1 25 12 31 28 (3) 1 Year
+                                                Center                                                       
+         Parks - Animal Services                                                                             
+                               Ashley                          MWI Veterinary Supply Co., dba                
+         Parks - Animal Services 25-0012R1 SB AD ARC for Animal Services Medical Supplies ID $180,876.00 11/1/2024 11 1 25 10 31 26 (1) 1 Year
+                              Woolnough                           MWI Animal Health                          
+                               Ashley                                                                        
+         Parks - Animal Services 26-0070 SS AD Sole Source Purchase of SNAP Antigen Tests for Animal Services IDEXX Laboratories, Inc. $25,000.00 11/1/2025 11 1 25 10 31 26 NONE
+                              Woolnough                                                                      
+                               Ashley                                                                        
+         Parks - Animal Services 26-0101 PS AD ARC for Professional Veterinary Services Dr. Jenny Elkins, DVM $76,000.00 1/1/2026 1 1 26 12 31 26 NONE
+                              Woolnough                                                                      
+                               Ashley                          Patterson Veterinary Supply, Inc.,            
+         Parks - Animal Services 26-0158 PS AD ARC for Professional Veterinary Services $119,600.00 4/1/2026 4 1 26 3 31 27 NONE
+                              Woolnough                          dba RSVP Services, LLC                      
+           Parks - Golf                                                                                      
+           Parks - Golf 26-0092 IFQ AD Ryan Fussell ARC for Staffing Services for Utility Workers at Parks Facilities Qwick, Inc. $45,000.00 11/1/2025 11 1 25 10 31 26 NONE
+                               Michael                                                                       
+           Parks - Golf 26-0162 - AD         Resale Items for Parks Various Retailers NA $1,951,000.00 5/1/2026 5 1 26 4 30 27 NONE
+                               Berneburg                                                                     
+           Parks - Golf 26-0232 SS AD Ryan Fussell ARC for Kitchen Equipment Repair at Texas Rangers Golf Club Captive-Aire Systems, Inc. $45,000.00 6/1/2026 6 1 26 5 31 27 NONE
+                               Michael                                                                       
+           Parks - Golf 24-0115 COOP AD    Lease of Golf Carts and Visage GPS Club Car, LLC TX $1,447,416.00 7/15/2020 3 1 24 2 29 28 NONE
+                               Berneburg                                                                     
+        Planning and Development                                                                             
+                              Aimee Rockhill -                   Vector Disease Control                      
+        Planning and Development 23-0149R2 RFP DA ARC for Mosquito Control Services TX $150,000 10/1/2023 10 1 25 9 30 26 NONE
+                               Carpenter                          International, LLC                         
+        Planning and Development 25-0010 RFP DA John Chapman PS Contract for Comprehensive Plan Update Moore Iacofano Goltsman, Inc $640,000 11/26/2024 11 26 24 2 1 27 NONE
+           Police                                                                                            

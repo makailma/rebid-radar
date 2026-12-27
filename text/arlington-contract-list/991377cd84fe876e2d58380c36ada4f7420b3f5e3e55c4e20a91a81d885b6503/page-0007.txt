@@ -1,0 +1,77 @@
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                   Contract BID Contract                                              Contract    Renewals   
+          Department       Agent                Bid Name          Supplier Name State Contract Amt. BEGIN END
+                   Number Method Administrator                                       Origin Date  Remaining  
+                                     Sole Source Maintenance Agreement for the Polaris Integrated Library    
+           Library 26-0026 SS NL Lee Shqeir                     Innovative Interfaces, Inc. MI $104,226.00 11/1/2025 11 1 25 10 31 26 NONE
+                                            System Automation Software                                       
+           Library 26-0099 SS NL Lee Shqeir Sole Source ARC for Digital Media On-Line Services OverDrive, Inc. OH $385,700.00 1/1/2026 1 1 26 12 31 26 NONE
+           Library 26-0027A COOP NL Lee Shqeir AC for the Purchase of Library Materials and Related Services Ingram Library Services, Inc. TN $272,400.00 1/1/2026 1 1 26 12 31 26 NONE
+           Library 26-0027B COOP NL Lee Shqeir AC for the Purchase of Library Materials and Related Services Midwest Tape, LLC OH $80,000.00 1/1/2026 1 1 26 12 31 26 NONE
+           Library 26-0027C COOP NL Lee Shqeir AC for the Purchase of Library Materials and Related Services Brodart Co. PN $5,000.00 1/1/2026 1 1 26 12 31 26 NONE
+          Municipal Court                                                                                    
+                                                                Linebarger,Goggan, Blair &                   
+          Municipal Court 17-0019BR3 RFP NL Jake Medrano Collection Services - Court Fines and Fees TX Revenue 10/1/2017 10 1 24 9 30 26 NONE
+                                                                   Sampson, LLC                              
+          Municipal Court 10-0082 SS NL Jake Medrano Detection Warranty Smith Detection NJ $25,000.00 2/25/2015 3 1 16 4 9 27 NONE
+          Municipal Court 25-0199 SS NL Jake Medrano 3-YR Software Support and Maintenance for Incode Tyler Technologies TX $748,239.00 3/4/2025 4 1 25 3 31 28 NONE
+          Parks and Rec                                                                                      
+          Parks and Rec 23-0133AR2 RFP AD Devin Steward ARC for Electrical Services Fort Worth Electric TX $175,000.00 7/1/2023 7 1 25 8 30 26 NONE
+                                                                Green Foam Solutions, LLC, dba               
+          Parks and Rec 25-0378 COOP AD Devin Steward ARC for Concrete Repair Services for the Parks and Recreation Department TX $200,000.00 9/1/2025 9 1 25 8 31 26 NONE
+                                                                  LiftCrete Solutions                        
+                                                                The Paysage Group, LLC, DBA                  
+          Parks and Rec 24-0225R1 RFP AD Wendy Pappas ARC for Tree Maintenance and Removal Services TX $707,500.00 11/1/2024 9 1 25 8 31 26 (1) 1 Year
+                                                                 Smith Lawn and Tree                         
+                               Armando                                                                       
+          Parks and Rec 25-0227A SB AD ARC for the Purchase and Delivery of Fertilizers, Herbicides, and Insecticides Justin Seed Company, Inc. TX $20,865.00 10/1/2025 10 1 25 9 30 26 (2) 1 Year
+                               Belmares                                                                      
+                               Armando                                                                       
+          Parks and Rec 25-0227B SB AD ARC for the Purchase and Delivery of Fertilizers, Herbicides, and Insecticides DNL Collective Group, LLC TX $50,603.00 10/1/2025 10 1 25 9 30 26 (2) 1 Year
+                               Belmares                                                                      
+                               Armando                           Forwawteh I. Kalloh DBA                     
+          Parks and Rec 25-0227C SB AD ARC for the Purchase and Delivery of Fertilizers, Herbicides, and Insecticides TX $159,525.00 10/1/2025 10 1 25 9 30 26 (2) 1 Year
+                               Belmares                         Greenville Enterprises, LLC                  
+                               Armando                                                                       
+          Parks and Rec 25-0227D SB AD ARC for the Purchase and Delivery of Fertilizers, Herbicides, and Insecticides SiteOne Landscape Supply, LLC OH $214,526.00 10/1/2025 10 1 25 9 30 26 (2) 1 Year
+                               Belmares                                                                      
+          Parks and Rec 25-0003R1 SB AD Brad Johnson ARC for Irrigation Parts & Supplies Texas Irrigation Suppy TX $48,000.00 10/1/2024 10 1 25 9 30 26 (1) 1 Year
+                                     ARC for the Purchase and Delivery of Calcium Hypochlorite Tablets and   
+          Parks and Rec 25-0366 SB AD Devin Steward               Aqua-Rec, Inc. TX $150,120.00 10/1/2025 10 1 25 9 30 26 (2) 1 Year
+                                             Sodium Bisulfate Tablets                                        
+                                                               Protect Environmental Services,               
+          Parks and Rec 25-0041R1 SB AD Wendy Pappas ARC for Hazardous Waste & Illegal Dumping Removal Services $10,878.00 10/1/2024 10 1 25 9 30 26 (1) 1 Year
+                                                                    Inc.                                     
+          Parks and Rec 26-0057A PS AD James Helvey Jr. ARC for Tennis Umpiring Services Metroplex Tennis Association $15,000.00 10/1/2025 10 1 25 9 30 26 NONE
+                                                                Metroplex Tennis Officials                   
+          Parks and Rec 26-0057B PS AD James Helvey Jr. ARC for Tennis Umpiring Services $15,000.00 10/1/2025 10 1 25 9 30 26 NONE
+                                                                   Association                               
+                                                                Nasser Ozzie dba NTX Umpire                  
+          Parks and Rec 26-0012 PS AD Greg Guse ARC for Umpire Officiating Services TX $66,000.00 10/1/2025 10 1 25 9 30 26 NONE
+                                                                   Association                               
+                                                               Nomadic Capital, LLC dba Mean                 
+          Parks and Rec 25-0014AR1 SB AD Wendy Pappas ARC for the Purchase and Delivery of Plants TX $37,500.00 11/1/2024 11 1 25 10 31 26 (1) 1 Year
+                                                                Green Lawn and Landscape                     
+          Parks and Rec 25-0014BR1 SB AD Wendy Pappas ARC for the Purchase and Delivery of Plants DNL Collective Group, LLC TX $37,500.00 11/1/2024 11 1 25 10 31 26 (1) 1 Year
+          Parks and Rec 24-0009R2 SB AD Wendy Pappas ARC for the Purchase and Installation of Grass Sod King Ranch Turfgrass, LP TX $171,516.00 11/7/2023 11 1 25 10 31 26 NONE
+          Parks and Rec 26-0072 SS AD Devin Steward ARC for Skylogix Equipment Skylogix AZ $49,999.99 11/1/2025 11 1 25 10 31 26 NONE
+                                                                L.A.T.E., LLC, dba Superior                  
+          Parks and Rec 26-0003 RFP AD Wendy Pappas ARC for Landscape Bed Maintenance and Beautification TX $408,953.00 12/1/2025 12 1 25 11 30 26 (2) 1 Year
+                                                                   Landcare                                  
+                                                                 LPT, Inc., dba Landscape                    
+          Parks and Rec 26-0024 SB AD Wendy Pappas ARC for the Purchase, Delivery, and Planting of Trees TX $200,152.00 12/1/2025 12 1 25 11 30 26 (2) 1 Year
+                                                                 Professionals of Texas                      
+                                     Two-Year Annual Requirements Contract for Grounds Maintenance of        
+          Parks and Rec 23-0012R1 RFP AD Daniel Kay               Whitmore & Sons TX $1,340,992.00 1/1/2023 1 1 25 12 31 26 (1) 2 Year
+                                           Neighborhood and Community Parks                                  
+                               Armando                                                                       
+          Parks and Rec 26-0004 RFP AD  ARC for Portable Toilet Rental & Maintenance Service RT Solutions, LLC TX $111,317.00 2/1/2026 2 1 26 1 31 27 (2) 1 Year
+                               Belmares                                                                      
+          Parks and Rec 23-0169R2 SB AD Devin Steward AC for Janitorial Service Parks Unica Enterprises, LLC TX $822,468.00 2/13/2024 2 1 26 1 31 27 NONE
+          Parks and Rec 23-0019R1 RFP AD Daniel Kay Two-Year Contract for Bi-Weekly Grounds Maintenance of Linear Parks Back to Eden Lawn Service TX $247,891.00 2/1/2023 2 1 25 1 31 27 (1) 2 Year
+          Parks and Rec 25-0118AR1 SB AD Brad Johnson ARC for Irrigation Repairs and System Expansion Pace Construction Services, LLC $40,000.00 3/1/2025 3 1 36 2 28 27 (1) 1 Year
+          Parks and Rec 25-0118BR1 SB AD Brad Johnson ARC for Irrigation Repairs and System Expansion Whitmore & Sons, Inc. $60,000.00 3/1/2025 3 1 36 2 28 27 (1) 1 Year

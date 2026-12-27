@@ -1,0 +1,67 @@
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                   Contract BID Contract                                              Contract    Renewals   
+          Department       Agent                Bid Name          Supplier Name State Contract Amt. BEGIN END
+                   Number Method Administrator                                       Origin Date  Remaining  
+                                     Renewal of Two-Year Requirements Contract for Grounds Maintenance of    
+         Code - Clean Corridor 23-0029R2 RFP AD Raul Chavez       Whitmore & Sons TX $456,417.50 2/1/2023 2 1 26 1 31 28 NONE
+                                           Downtown and Municipal Facilities                                 
+        Economic Development                                                                                 
+          Corporation                                                                                        
+        Economic Developement        Professional Services Contract with M4 Realty Advisors, LLC- Renewal and
+                   26-0029 PS DA Marty Wieder                       M4          $211,200.00 10/20/2023 11 1 25 10 31 26 NONE
+          Corporation                        Modification of Contract                                        
+           Finance                                                                                           
+                                       Administration of the Texas Event Trust Fund and Major Event          
+           Finance 25-0040R1 PS DA Ethan Klos                      Event Values TX $90,000.00 9/17/2025 9 17 25 9 16 26 (1) 1 Year
+                                             Reimbursement Program                                           
+           Finance 26-0093 COOP DA Will Velasco Annual Agreement for Contract Routing Software Cobblestone Systems, Corp. $34,863.22 5/1/2024 10 1 25 9 30 26 NONE
+           Finance 25-0069 PS DA Will Velasco Annual Contract for Energy Consultant Priority Power Management, LLC TX $19,100.00 10/1/2025 10 1 25 9 30 26 NONE
+                                                                Linebarger,Goggan, Blair &                   
+           Finance 17-0019AR3 RFP DA Ethan Klos Collection Services - Delinquent Property Taxes TX Revenue 10/1/2017 10 1 24 9 30 26 NONE
+                                                                   Sampson, LLC                              
+           Finance 26-0050 PS DA Will Velasco ARC for PCard Reporting Gradient Solutions $30,000.00 10/1/2025 10 1 25 9 30 26 NONE
+           Finance 26-0020 PS DA Amy Mapes   ARC for Audit Services Forvis, LLC $293,500.00 10/1/2025 10 1 25 9 30 26 NONE
+           Finance 25-0037 PS DA Ethan Klos Professional Service Contract for Merchant Payment Processing Services Elavon, Inc. $175,000.00 10/1/2023 10 1 25 9 30 26 NONE
+           Finance 26-0044 COOP DA Will Velasco Procurement Bidding Platform Euna Soultions $49,990.00 10/1/2025 10 1 25 9 30 26 NONE
+           Finance 26-0132 PS DA Ethan Klos Annual Contract for Property and Sales Tax Compliance & Analysis Software Eight 20 Consulting, LLC $40,000.00 10/1/2026 10 1 25 9 30 26 Annual
+                                                                 Gabriel, Roeder, Smith &                    
+           Finance 26-0155 PS DA Amy Mapes    Actuarial Services            MI  $59,100.00 12/1/2023 1 1 26 12 30 26 NONE
+                                                                   Company                                   
+           Finance 25-0100 SS DA Mike Gilchrist Software Licensing & Maintenance for GovMax Sarasota County FL $76,574.00 1/1/2024 12 1 25 11 30 26 NONE
+           Finance 16-0134 PS DA Spenser Slider Electricity Supply TXU Energy TX $55,000,000.00 6/30/2016 6 1 17 12 31 26 NONE
+           Finance  -   PS DA  Ethan Klos   Legal Services for Bond Counsel Bracewell & Giuliani, LLP TX - 5/15/2012 5 15 12 - NONE
+           Finance 25-0162 PS DA Lisa Williams Two-Year Legal Services for Disclosure Counsel West & Associates TX - 2/7/2023 2 7 25 3 31 27 NONE
+           Finance 26-0193 PS DA Lisa Williams ARC for Arbitrage Rebate Compliance Services Hilltop Asset Management, LLC TX $35,000.00 4/1/2024 4 1 26 3 31 27 NONE
+                               Melody                                                                        
+           Finance 26-0231 PS DA             ARC for Courier Services Laser Security Response, Inc. $36,000.00 5/1/2023 5 1 26 4 30 27 NONE
+                              Champagne                                                                      
+           Finance 25-0025 PS DA Ethan Klos  Financial Advisor Services Hilltop Securities, Inc. - 3/4/2025 3 4 25 - NONE
+                                      Three-Year Professional Service Contract for Hotel Occupancy Tax       
+           Finance 25-0090 PS DA Ethan Klos                       MuniServices, LLC $225,000.00 12/1/2024 12 1 24 11 30 27 (2) 1 Year
+                                          Administration and Tax Compliance Review                           
+           Finance 25-0318 PS DA Ethan Klos Three-Year Professional Service Contract for Bond Disclosure Review Lumesis, Inc. $25,000.00 9/1/2017 5 1 25 4 30 28 NONE
+           Finance 25-0301 COOP DA Spenser Slider Three-Year and Three Months Software Agreement for Vendor Compliance Carahsoft Technology Corporation $238,385.00 6/30/2025 6 30 25 9 30 28 NONE
+           Finance 26-0056 PS DA Ethan Klos Three-Year Professional Services Contract for Franchise Fee Compliance Avenu Insights & Analytics, LLC $166,500.00 11/1/2025 11 1 25 10 31 28 NONE
+                                    Three-Year Contract for Lease and Subscription Based IT Accounting and Debt
+           Finance 26-0254 COOP DA Amy Mapes                    Fifth Asset, Inc., dba DebtBook $155,925.00 6/25/2025 6 25 26 6 25 29 NONE
+                                             Management Software                                             
+           Finance 20-0050B COOP DA Will Velasco Ten-Year Purchase of the Workday Software Subscription for ERP Precision Task Group $8,241,848.00 9/15/2020 10 1 20 9 30 30 NONE
+                                     Professional Services Contract for Employment Tax Services and Wage     
+           Finance 26-0113 PS DA Spenser Slider                    ADP, Inc.    $50,000.00 7/12/2024 7 12 24 - Recurring
+                                              Garnishment Services                                           
+          Finance- Fleet                                                                                     
+          Finance - Fleet 25-0381 COOP LD Zac White ARC for Fuel Card Services Program Corpay, Inc. LA $480,000.00 9/1/2025 9 1 25 9 30 26 NONE
+          Finance - Fleet 21-0003R2 RFP LD Zac White ARC for Fleet Maintenance Services King George Fleet Services TX $6,904,241.00 9/1/2021 9 1 25 9 30 26 NONE
+          Finance - Fleet 26-0116 SB LD Zac White ARC Hopper Loads of Gasoline and Diesel Fuel Offen Petroleum, LLC CO $111,092.00 3/1/2026 3 1 26 2 28 27 (2) 1 Year
+          Finance - Fleet 26-0115 SB LD Zac White ARC Transport Loads of Gasoline and Diesel Fuel Tartan Oil, LLC TN $2,656,806.00 3/1/2026 3 1 26 2 28 27 (2) 1 Year
+                                                                JDB Towing, LLC, dba Beard's                 
+          Finance - Fleet 25-0074R1 RFP LD Zac White ARC for Towing of City-Owned Vehicles TX $79,777.00 7/1/2025 7 1 26 6 30 27 (1) 1 Year
+                                                                    Towing                                   
+                                      AC for the Fleet Software System Maintenance, Hosting, and Global      
+          Finance - Fleet 26-0243 COOP LD Zac White               Asset Works, Inc. TX $163,333.00 7/1/2026 7 1 26 6 30 27 NONE
+                                          Positioning System Tracking Integration                            
+          Fire - Dispatch                                                                                    

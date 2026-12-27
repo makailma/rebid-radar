@@ -1,0 +1,71 @@
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                   Contract BID Contract                                              Contract    Renewals   
+          Department       Agent                Bid Name          Supplier Name State Contract Amt. BEGIN END
+                   Number Method Administrator                                       Origin Date  Remaining  
+           Citywide 26-0124 COOP LD Lisa Dahr Seven-Month Requirements Contract for Online Auction Services Rene Bates Auctioneers, Inc. TX Revenue 1/1/2026 1 1 26 8 31 26 NONE
+           Citywide 25-0321 COOP NL Natali Logue ARC for Foreign Language Line Services Language Lines Solutions CA $45,000.00 9/1/2025 9 1 25 8 31 26 NONE
+                                    ARC for Amazon Online Marketplace for the Purchase of Office Supplies and
+           Citywide 25-0174 COOP CY Christina Yorke               Amazon Business WA $548,228.00 9/1/2025 9 1 25 8 31 26 NONE
+                                               Equipment                                                     
+                               Aubrianna                                                                     
+           Citywide 26-0034 COOP AD  Annual Requirements Contract for Purchase and Delivery of Office Paper Staples, Inc IL $95,000.00 11/1/2025 11 1 25 10 31 26 NONE
+                               Deskeere                                                                      
+                                     Annual Requirements Contract for Maintenance, Repair and Operational    
+           Citywide 25-0282A COOP NL Will Velasco                Home Depot U.S.A., Inc. GA $360,000.00 11/1/2025 11 1 25 10 31 26 NONE
+                                                Supplies                                                     
+                                     Annual Requirements Contract for Maintenance, Repair and Operational    
+           Citywide 25-0282B COOP NL Will Velasco                  Mavich, LLC TX $250,000.00 11/1/2025 11 1 25 10 31 26 NONE
+                                                Supplies                                                     
+                                     Annual Requirements Contract for Commercial Wireless Services and       
+           Citywide 26-0077 COOP LD Lisa Dahr                     AT & T Mobility IL $1,200,000.00 11/18/2025 12 1 25 11 30 26 NONE
+                                            Equipment (Voice and Data)                                       
+                                                               The McClatchy Company, LLC dba                
+           Citywide 26-0123 IFQ LD Lisa Dahr ARC for Newspaper Advertising Services TX $75,000.00 1/1/2026 1 1 26 12 31 26 NONE
+                                                                The Fort Worth Star Telegram                 
+           Citywide 26-0211 COOP DA Dana Alcorn ARC for the Purchase of Various Electrical Supplies and Products Graybar Electric Co, Inc TX $600,000.00 6/1/2025 6 1 26 5 31 27 NONE
+                                                                JDB Towing, LLC dba Beards                   
+           Citywide 26-0245 PS LD Keri Parker Berry Citywide Non-Consent Towing Services TX $- 6/1/2026 6 1 26 9 30 27 (2) 1 Year
+                                                                    Towing                                   
+            CLA                                                                                              
+            CLA    24-0230 RFQ AD Natalie Raulston Federal Legislative Consultant Contract CapitalEdge Strategies, LLC $135,500.00 10/1/2020 10 1 24 9 30 26 2 (2) Year
+                                    Annual Contract for the GovQA Records Request Management Software and    
+            CLA    25-0382 COOP AD Jay Warren                  Carahsoft Technology Corporation VA $90,019.75 8/26/2025 10 1 25 9 30 26 NONE
+                                              Support Subscription                                           
+            CLA    26-0022 COOP AD Alex Busken Annual Contract for the PEAK Agenda and Meeting Management Software Granicus, LLC $98,848.73 11/1/2025 11 1 25 10 31 26 NONE
+            CLA    24-0224 COOP AD Kristen Waggener Three Year Website Design and Implementation Project Granicus, LLC $570,173.00 7/1/2024 7 1 24 10 31 26 NONE
+            CLA    22-0046R4 SB AD Kristen Waggener Renewal of Annual Requirements Contract for Printing Services John Sons Press TX $500,000.00 4/1/2022 4 1 26 5 31 27 NONE
+                                      Three-Year Sole Source Contract for an Artificial Intelligence-Based   
+            CLA    25-0211 SS AD Kristen Waggener                  Citibot, Inc $76,820.00 4/1/2025 4 1 25 3 31 28 NONE
+                                           Communication Platform Software                                   
+            CLA    26-0014 COOP AD Kristen Waggener Three-Year Contract for Social Media Archiving Pagefreezer Software, Inc $33,590.67 10/1/2025 10 1 25 9 30 28 NONE
+            CMO                                                                                              
+            CMO    26-0043 PS AD Donna King  Texas Christkindl Project Henry Lewczyk TX $49,900.00 9/9/2025 9 10 25 7 31 26 NONE
+          Code Compliance                                                                                    
+          Code Compliance 25-0011R1 RFP AD Misty Gutierrez Annual Requirements Contract for Mowing of Code Violation Properties Greenlist Service, LLC TX $102,525.00 3/1/2025 3 1 26 2 28 27 (1) 1 Year
+                                     Annual Requirements Contract for Nuisance Abatement and Property        
+          Code Compliance 26-0023 RFP AD Misty Gutierrez          Eddie Todd Prather TX $250,000.00 4/1/2026 4 1 26 5 31 27 (2) 1 Year
+                                           Securing Services for Code Violations                             
+                                                               Impact Promotional Services dba               
+                                    Annual Requirements Contract for the Purchase and Delivery of Uniforms for
+          Code Compliance 26-0191 COOP AD Ann Ebert            Got You Covered Work Wear and TX $50,000.00 4/1/2026 4 1 26 5 31 27 NONE
+                                              Code Compliance                                                
+                                                                   Uniforms                                  
+         Code - Clean Corridor                                                                               
+         Code - Clean Corridor 24-0172R1 RFP AD Raul Chavez Annual Requirements Contract for Freeway Mowing Lawn Patrol Service, Inc. TX $316,412.00 11/1/2024 11 1 25 10 31 26 (1) 1 Year
+                                      Annual Requirements Contract for Grounds Maintenance of the            
+         Code - Clean Corridor 23-0248R2 SB AD Raul Chavez        Whitmore & Sons TX $173,322.00 1/9/2024 1 1 26 12 31 26 NONE
+                                             Entertainment District                                          
+                                    Renewal of Annual Contract for Monthly Grounds Mowing and Maintenance    
+         Code - Clean Corridor 22-0003AR4 SB AD Raul Chavez        Terry Rutland TX $94,167.59 3/1/2023 3 1 26 2 28 27 NONE
+                                             of City-Owned Properties                                        
+                                    Renewal of Annual Contract for Monthly Grounds Mowing and Maintenance    
+         Code - Clean Corridor 22-0003BR4 SB AD Raul Chavez      Abescape Group, LLC TX $103,153.53 3/1/2023 3 1 26 2 28 27 NONE
+                                             of City-Owned Properties                                        
+         Code - Clean Corridor 25-0146AR1 RFP AD Raul Chavez Annual Contract for Grounds Maintenance of Medians and Rights-of-Way Whitmore and Sons, Inc. TX $756,713.00 5/14/2025 5 1 26 4 30 27 (1) 1 Year
+                                                               Nomadic Capital, LLC DBA Mean                 
+         Code - Clean Corridor 25-0146BR1 RFP AD Raul Chavez Annual Contract for Grounds Maintenance of Medians and Rights-of-Way TX $899,881.00 5/14/2025 5 1 26 4 30 27 (1) 1 Year
+                                                                Green Lawn and Landscape                     

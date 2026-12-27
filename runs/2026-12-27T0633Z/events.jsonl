@@ -1,0 +1,18 @@
+{"event": "start", "run_id": "2026-12-27T0633Z", "step": "probe", "ts": "2026-12-27T06:33:33Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0633Z", "step": "fetch:arlington-contract-list", "ts": "2026-12-27T06:33:33Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 1}, "event": "end", "run_id": "2026-12-27T0633Z", "step": "fetch:arlington-contract-list", "ts": "2026-12-27T06:33:39Z"}
+{"detail": {"urls": 2}, "event": "start", "run_id": "2026-12-27T0633Z", "step": "fetch:collin-county-eagenda", "ts": "2026-12-27T06:33:39Z"}
+{"detail": {"failed": 1, "status": "ok", "stored": 1}, "event": "end", "run_id": "2026-12-27T0633Z", "step": "fetch:collin-county-eagenda", "ts": "2026-12-27T06:33:45Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0633Z", "step": "fetch:mckinney-transparency", "ts": "2026-12-27T06:33:45Z"}
+{"detail": {"failed": 1, "status": "nothing_stored", "stored": 0}, "event": "end", "run_id": "2026-12-27T0633Z", "step": "fetch:mckinney-transparency", "ts": "2026-12-27T06:33:46Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0633Z", "step": "fetch:mckinney-legistar", "ts": "2026-12-27T06:33:46Z"}
+{"detail": {"failed": 1, "status": "nothing_stored", "stored": 0}, "event": "end", "run_id": "2026-12-27T0633Z", "step": "fetch:mckinney-legistar", "ts": "2026-12-27T06:33:46Z"}
+{"detail": {"urls": 2}, "event": "start", "run_id": "2026-12-27T0633Z", "step": "fetch:dallas-council-agenda", "ts": "2026-12-27T06:33:46Z"}
+{"detail": {"failed": 1, "status": "ok", "stored": 1}, "event": "end", "run_id": "2026-12-27T0633Z", "step": "fetch:dallas-council-agenda", "ts": "2026-12-27T06:33:50Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0633Z", "step": "fetch:legistar-api-mckinney", "ts": "2026-12-27T06:33:50Z"}
+{"detail": {"failed": 1, "status": "nothing_stored", "stored": 0}, "event": "end", "run_id": "2026-12-27T0633Z", "step": "fetch:legistar-api-mckinney", "ts": "2026-12-27T06:33:50Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0633Z", "step": "fetch:legistar-api-dallas", "ts": "2026-12-27T06:33:50Z"}
+{"detail": {"failed": 1, "status": "nothing_stored", "stored": 0}, "event": "end", "run_id": "2026-12-27T0633Z", "step": "fetch:legistar-api-dallas", "ts": "2026-12-27T06:33:50Z"}
+{"event": "start", "run_id": "2026-12-27T0633Z", "step": "manifest", "ts": "2026-12-27T06:33:50Z"}
+{"detail": {"status": "ok"}, "event": "end", "run_id": "2026-12-27T0633Z", "step": "manifest", "ts": "2026-12-27T06:33:50Z"}
+{"detail": {"sources_stored": 3, "sources_total": 7, "status": "ok"}, "event": "end", "run_id": "2026-12-27T0633Z", "step": "probe", "ts": "2026-12-27T06:33:50Z"}

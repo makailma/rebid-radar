@@ -1,0 +1,75 @@
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                   Contract BID Contract                                              Contract    Renewals   
+          Department       Agent                Bid Name          Supplier Name State Contract Amt. BEGIN END
+                   Number Method Administrator                                       Origin Date  Remaining  
+                                      Contract for the Purchase, Programming, Support Subscription, and      
+          Fire - Dispatch 25-0386B COOP CY Lupe Alba Installation of Public Safety Communication Radios, and Upgrade of the Motorola Solutions, Inc. IL $3,877,220.65 8/5/2025 9 1 25 8 31 26 NONE
+                                             System Network Transport                                        
+          Fire - Dispatch 18-0001 COOP CY Lupe Alba Ten-Year Contract for Maintenance of Radio Communications Equipment Motorola Solutions, Inc. IL $11,364,426.80 10/1/2017 10 1 25 9 30 26 NONE
+                                                                Intergraph Corporation dba                   
+          Fire - Dispatch PO PO CY Lupe Alba  Mapping Services              AL  $46,277.32 2/1/2023 2 1 23 12 31 26 NONE
+                                                               Hexagon's Safety Infrastructure               
+                                     Contract for the Purchase and Implementation of an AI Non-Emergency     
+          Fire - Dispatch 26-0061 COOP CY Lupe Alba                Carbyne, Inc $73,400.00 2/1/2026 2 1 26 1 31 27 (3) 1 Years
+                                              Response Solution                                              
+                                      Sole Source Contract for Software Maintenance for the Public Safety Intergraph Corporation dba
+          Fire - Dispatch 26-0069 SS CY Lupe Alba                           AL  $636,872.40 2/1/2026 2 1 26 1 31 27 NONE
+                                           Computer-Aided Dispatch System Hexagon's Safety Infrastructure    
+                       Resoluti       First Amendment to License Agreement for the Lake Arlington Radio      
+          Fire - Dispatch 24-0169 CY Lupe Alba                   American Towers, LLC $360,497.25 5/7/2024 9 7 24 9 6 29 (3) 5 Years
+                        on                   Communication Tower                                             
+           Fire - Ops                                                                                        
+                                    Renewal of the Annual Requirements Contract for Repair and Maintenance   
+           Fire - Ops 21-0097R4 SB CY Irish Hancock              Joe Goddard Enterprises OK $75,000.00 6/1/2021 6 1 25 8 31 26 NONE
+                                             Services for Outdoor Sirens                                     
+                                      Annual Contract for the Sole Source Purchase of Incident Record        
+           Fire - Ops 26-0010 SS CY Jeff Jackson Management System Software and Electronic Health Record Software for the ESO Solutions, Inc TX $80,000.00 10/1/2025 10 1 25 9 30 26 NONE
+                                              Fire Department                                                
+                                    Annual Requirements Contract for Uniforms, Alterations, Embroidery Services Impact Promotional Services dba
+           Fire - Ops 26-0074 COOP CY John Yovanovitch                      TX  $500,000.00 12/1/2025 12 1 25 11 30 26 NONE
+                                          and Accessories for the Fire Department Got You Covered            
+           Fire - Ops 23-0156R2 RFP CY Jeff Durand Firefighter Health & Fitness Assessments Front Line Mobile Health TX $450,000.00 11/28/2023 12 1 25 11 30 26 NONE
+                                    Professional Services Contract for Resiliency Management Training and    
+           Fire - Ops 26-0094 PS CY Erik Kendel                  RGI Readiness Group, LLC TX $129,500.00 1/1/2026 1 1 26 12 31 26 NONE
+                                       Mental Health Services for the Arlington Fire Department              
+                                     Annual Requirements Contract for the Cleaning, Inspection, and Repair of
+           Fire - Ops 26-0009 ILA CY John Yovanovitch             Fire-Dex GW, LLC OH $95,000.00 4/1/2026 4 1 26 1 31 27 NONE
+                                           Bunker Gear for the Fire Department                               
+                                    Annual Requirements Contract for the Purchase of Bunker Gear for the Fire North America Fire Equipment
+           Fire - Ops 26-0109 COOP CY John Yovanovitch                      AL  $470,048.00 5/1/2026 5 1 26 4 30 27 NONE
+                                               Department,      Company, Inc., dba NAFECO                    
+                                    Two-Year Professional Services Contract for the Medical Direction and Health
+           Fire - Ops 25-0272 RFP CY Jeff Durand               Questcare Medical Services, PLLC IL $277,000.00 6/24/2025 7 1 25 6 30 27 2 Year
+                                              Authority Services                                             
+                                    Annual Requirements Contract for Public Safety and Firehouse Supplies and
+           Fire - Ops 26-0249 COOP CY John Yovanovitch           Casco Industries, Inc. LA $200,000.00 7/1/2026 7 1 26 6 30 27 NONE
+                                         Equipment for the Arlington Fire Department                         
+                                     Three-Year Revenue Contract for Inspection, Testing, and Maintenance    
+           Fire - Ops 25-0387 PS CY Morkita Anthony                Brycer, LP IL Revenue 10/1/2025 10 1 25 9 31 28 (2) 1 Year
+                                           Report System for the Fire Department                             
+        Housing Authority/Grants                                                                             
+                                                               Customized Computer Services,                 
+         Housing Authority 26-0065 IFQ LD Borhan Uddin IT Support Services for the Housing Authority TX $60,000.00 9/1/2023 9 1 25 8 31 26 (2) 1 Year
+                                                                   Inc. DBA CCSI                             
+                                                                Raven Electrical & Plumbing                  
+         Housing Authority 25-0213AR1 SB LD Borhan Uddin ARC for Emergency Plumbing Services for the Housing Department TX $25,000.00 6/1/2025 6 1 26 5 31 27 (1) 1 Year
+                                                                    Services                                 
+         Housing Authority 25-0213BR1 SB LD Borhan Uddin ARC for Emergency Plumbing Services for the Housing Department Concord Commercial Services, Inc. TX $24,999.00 6/1/2025 6 1 26 5 31 27 (1) 1 Year
+            HR                                                                                               
+            HR    22-0124AR1 RFP CY Latesha Dejua Temporary Employment Services Abacus Corporation TX $200,000.00 8/1/2022 8 1 24 7 31 26 (1) 2 Year
+            HR    22-0124BR1 RFP CY Latesha Dejua Temporary Employment Services Cornerstone Staffing $2,500,000.00 8/1/2022 8 1 24 7 31 26 (1) 2 Year
+            HR     24-0199E IFQ CY Scott Kiedaisch RC for FSA & Cobra Administrator WEX Health, Inc. 1/1/2025 $49,822.08 1/1/2025 1 1 25 9 30 26 (2) 1 Year
+                                                               Health Care Service Corporation, a            
+                                                               Mutual Legal Reserve Company                  
+            HR     25-0278 RFP CY Scott Kiedaisch Annual Contract for Specific Stop Loss Coverage TX $1,539,907.00 10/1/2025 10 1 25 9 30 26 (2) 1 Year
+                                                                dba Blue Cross Blue Shield of                
+                                                                    Texas                                    
+                                                               Industrial/Organization Solutions,            
+            HR     25-0353 RFP CY Mary Dennis                                IL $108,235.00 11/1/2025 11 1 25 10 31 26 (2) 1 Year
+                                                                 Inc. dba I/O Solutions                      
+                                     Annual Contract for Testing Services for the Arlington Fire Department  
+            HR    20-0035CR1 RFP CY Scott Kiedaisch Employee Benefit Plan Admin/Insurance FMLA, LTC Other The Standard OR $1,880,100.00 1/1/2021 1 1 24 12 31 26 (1) 1 Year

@@ -1,0 +1,65 @@
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                   Contract BID Contract                                              Contract    Renewals   
+          Department       Agent                Bid Name          Supplier Name State Contract Amt. BEGIN END
+                   Number Method Administrator                                       Origin Date  Remaining  
+                                                               Xcessories Squared Development                
+          PW - Traffic Ops 25-0347 SB DA Oscar Valle ARC for Breakaway Signs Posts IL $62,607.00 10/1/2025 10 1 25 9 30 26 (2) 1 Year
+                                                                   & Mfg., Inc                               
+          PW - Traffic Ops 21-0173R4 SB DA Oscar Valle Traffic Control Signs and Materials Vulcan, Inc. AL $82,689.40 11/30/2021 11 1 25 10 31 26 NONE
+          PW - Traffic Ops 26-0103 SB DA Oscar Valle ARC for Traffic Signal Heads and Components MoboTrex, LLC IA $229,945.00 3/1/2026 3 1 26 2 28 27 2 (1 year)
+                                     Sole Source Requirements Contract for the Purchase of Traffic Signal and
+          PW - Traffic Ops 26-0150 SS DA Oscar Valle             Valmont Industries, Inc. NE $850,000.00 4/1/2026 4 1 26 3 31 27 NONE
+                                              Streetlight Poles                                              
+          PW - Traffic Ops 25-0176R1 SB DA Shabani Oudkerk ARC for the Purchase and Installation of Pavement Markings Stripe-A-Zone, LLC TX $915,505.00 5/1/2025 5 1 26 4 30 27 (1) 1 Year
+          PW - Traffic Ops 24-0159R2 RFP DA Oscar Valle ARC for Streetlight Pole Painting Cobalt Coatings MN $230,000.00 7/1/2024 7 1 26 6 30 27 NONE
+          Transportation                                                                                     
+          Transportation 23-0173R1 BV CY Trent Ballard ARC for ATCT Equipment and Maintenance for Airport Wolen, LLC TX $49,000.00 9/1/2023 9 1 25 8 31 26 NONE
+                                                                WHC DFW, LLC, and Irving                     
+          Transportation 24-0185 RFP CY Nathaniel Wallace Two-Year Requirements Contract for Supplemental Vehicle Services TX $5,342,400.00 9/17/2024 10 1 24 9 30 26 (2) 1 Year
+                                                                   Holdings, Inc.                            
+          Transportation 22-0031R1 RFP CY Ann Foss Demand Response Rideshare Services Via Transportation Inc NY $20,791,648.32 12/12/2017 1 1 25 12 31 26 (3) 2 Year
+          Transportation 24-0089 RFP CY Trent Ballard Five-Year Requirements Contract for Aviation Fuel Provider Titan Aviation Fuels $25,000,000.00 3/5/2024 3 6 24 2 28 29 (2) 2 Year
+          Water - Admin                                                                                      
+                                    Sole Source Purchase of Annual Support and Hosting Fees for the Meter Data
+          Water - Admin 24-0300 SS DA John Morgan              N. Harris Computer Corporation $53,689.00 8/4/2023 10 1 25 9 30 26 None
+                                            Management (MDM) System                                          
+          Water - Admin 19-0132R1 SB DA Matt Peters Remittance Processing Software and Hardware RT Lawrence CA $149,471.00 12/17/2019 3 1 26 2 28 27 (1) 1 Year
+                                    Three-Year Sole Source Contract for the Purchase, Installation, and Support of
+          Water - Admin 25-0060 SS DA John Morgan                Aveva Software, LLC $115,072.32 3/1/2024 3 1 24 2 28 27 NONE
+                                              AVEVA-PI Software                                              
+                                                                Formmaker Software, Inc., dba                
+          Water - Admin 22-0047R3 RFP DA Medria Browhow Annual Requirements Contract for Printing Services for Water Billing TX $280,418.00 4/1/2022 4 1 26 3 31 27 NONE
+                                                                    KUBRA                                    
+          Water - Admin 26-0259 SS DA John Morgan ARC for Sole Source Purchase of SmartCover System Badger Meter $81,301.00 5/30/2024 6 1 26 5 31 27 NONE
+          Water - Admin 23-0176 COOP DA Craig Gantt IVR - 5 Year Annual Maint Selectron Technologies OR $400,000.00 3/29/2023 5 1 23 4 30 28 NONE
+          Water - Admin 24-0103 SS DA Matt Peters 5-Year Water Billing System Maintenance Support & Licensing Systems & Software $4,077,268.00 1/1/2024 1 1 24 12 31 28 NONE
+          Water - Admin 26-0128 PS DA Catherine Pica Subscriber Service Agreement with Online Utility Exchange Online Information Services, Inc $30K Annually 3/29/2011 3 29 11 - NONE
+         Water - Laboratory                                                                                  
+         Water - Laboratory 22-0024R4 SB DA Ann Lawson Laboratory Supplies (Chemicals) Fox Scientific, Inc. TX $60,000.00 12/1/2021 12 1 25 11 30 26 NONE
+         Water - Laboratory 26-0161 SS DA Ann Lawson Annual Requirements Contract for the Purchase of Colilert and Vessels Idexx Laboratories, Inc. $60,000.00 3/1/2026 3 1 26 2 28 27 NONE
+                                    Purchase, Installation and a Five-Year Maintenance Agreement for a Per- and
+         Water - Laboratory 26-0125 RFP DA Ann Lawson Polyfluoroalkyl Substances Instrumentation for the Arlington Water Utilities Agilent Technologies $436,071.00 4/1/2026 4 1 26 3 31 31 NONE
+                                               Department                                                    
+         Water - Treatment                                                                                   
+                                                                Tony Neves dba North Texas                   
+         Water - Treatment 25-0172 SB DA Neri Vazquez ARC for Emergency Generator Services $52,937.50 6/1/2025 6 1 25 7 31 26 (2) 1 Year
+                                                                  Power Systems                              
+         Water - Treatment 25-0247 SB DA Neri Vazquez Liquid Aluminum Sulfate Chameleon Industries, Inc TX $2,024,000.00 9/1/2025 9 1 25 8 31 26 (2) 1 Year
+                                    ARC for the SS Purchase of Repair Services and Water Instrumentation and 
+         Water - Treatment 25-0341 SS DA Cijo Jose               HACH Company, Inc IL $600,000.00 9/1/2025 9 1 25 8 31 26 NONE
+                                              Testing Supplies                                               
+         Water - Treatment 25-0338 PS DA Cijo Jose ARC for SCADA Support Services Signature Automation TX $60,000.00 9/2/2025 10 1 25 9 30 26 NONE
+         Water - Treatment 25-0304 RFP DA Cijo Jose ARC for Electrical Services for Water Treatment Plants and Remote Sites Prime Controls, LP $175,000.00 12/1/2025 12 1 25 11 30 26 (2) 1 Year
+         Water - Treatment 25-0304 RFP DA Cijo Jose ARC for Electrical Services for Water Treatment Plants and Remote Sites Winston Electric, Inc. $175,000.00 12/1/2025 12 1 25 11 30 26 (2) 1 Year
+         Water - Treatment 25-0388 SB DA Cijo Jose ARC Grounds Maint of Lake Arlington Dam and Surrounding Areas Lawn Patrol Services, Inc. TX $69,290.00 1/1/2026 1 1 26 12 31 26 (2) 1 year
+         Water - Treatment 25-0337 RFP DA Neri Vazquez ARC fo Grounds Maintenance for Water Treatment Plants and Remote Sites GMG Landscape Solutions, LLC $152,429.00 1/1/2026 1 1 26 12 1 26 (2) 1 year
+         Water - Treatment 26-0059 SB DA Neri Vazquez Liquid Chlorine PVS DX, Inc. TX $1,032,590.00 1/1/2026 1 1 26 12 31 26 (2) 1 year
+         Water - Treatment 26-0058A RFP DA Neri Vazquez ARC for Testing and Maintenance of Electrical Systems for Water Utilities Shermco Industries, Inc. $116,400.00 2/1/2026 2 1 26 1 31 27 (2) 1 Year
+         Water - Treatment 24-0033R2 SB DA Cijo Jose Caustic Soda Petra Chemical Company TX $1,132,535.00 1/23/2024 3 1 26 2 28 27 NONE
+         Water - Treatment 24-0015R2 SB DA Neri Vazquez Anhydrous Ammonia and Kennedale Chemicals DPC Industries Inc. TX $358,173.00 1/23/2024 3 1 26 2 28 27 NONE
+         Water - Treatment 24-0016R2 SB DA Cijo Jose Flocculent Polymer Polydyne GA $177,800.00 1/23/2024 3 1 26 2 28 27 NONE
+         Water - Treatment 24-0079R2 SB DA Cijo Jose ARC for the Purchase and Delivery of Hydrofluosilic Acid Pencco, Inc. TX $107,136.00 2/2/2023 3 1 26 2 28 27 NONE

@@ -1,0 +1,78 @@
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                   Contract BID Contract                                              Contract    Renewals   
+          Department       Agent                Bid Name          Supplier Name State Contract Amt. BEGIN END
+                   Number Method Administrator                                       Origin Date  Remaining  
+                                                                 System Soft Technologies                    
+                                     Annual Requirements Contract for Temporary Personnel Services for Inc./Internal Data Resources
+            IT     26-0019 COOP LD Bryce Carter                                $1,250,000.00 3/24/2026 4 1 26 3 31 27 NONE
+                                             Information Technology Inc./GTS Technology Solutions            
+                                                                Inc./Midtown Personnel Inc.                  
+            IT     26-0178 SS LD Deborah Moore Amanda Software Maintenance Granicus, LLC TX $179,154.00 4/7/2026 5 1 26 4 30 27 NONE
+                               Dustin                                                                        
+            IT     26-0179 COOP LD    Annual Requirements Contract for Local Analog Telephone Services AT&T TX $264,000.00 4/7/2026 6 1 26 5 31 27 NONE
+                              Ledgerwood                                                                     
+                               Dustin Annual Requirements Contract for Local Digital & Long-Distance Telephone
+            IT     26-0180 COOP LD                                  DIR     TX  $280,400.00 4/7/2026 7 1 26 6 30 27 NONE
+                              Ledgerwood      and Internet Services                                          
+                                                               Dell/SHI/CDW/Insight/NetSync/E                
+                                     Annual Requirements Contract for the Purchase of Software, Software SRI/PTG
+            IT    26-0201a-k COOP LD Deborah Moore                          TX $1,925,220.00 5/5/2026 7 1 26 6 30 27 NONE
+                                           Maintenance, and Related Services /Carasoft/CyberOne/Microsoft/U  
+                                                                    nisys                                    
+                                    Annual Requirements Contract for the Purchase of Information Technology  
+                               Dustin                          Dell/Kudelski/EdgeTeam/NetSync                
+            IT     26-0202a-f COOP LD       Hardware and Related Services   TX $2,110,000.00 5/5/2026 7 1 26 6 30 27 NONE
+                              Ledgerwood                        / Summus/General Datatech                    
+                                    Annual Requirements Contract for the Milestone Video Management System Electripro, Inc. dba Integrated
+            IT     26-0203 COOP LD Steven Anderson                          TX  $750,000.00 6/25/2026 7 1 26 6 30 27 NONE
+                                         (VMS) Maintenance, Repairs, and Support Services Technologies and Design
+                                    Annual Contract for Maintenance and Support Services for the Eproval Permit
+            IT     26-0278 COOP LD Diane Collier                SHI Government Solutions Inc. TX $50,000.00 6/25/2026 10 1 26 9 30 27 NONE
+                                             Software for the PDS Dept.                                      
+                                     Three-Year Contract for Information Technology Research Advisory and    
+            IT     25-0086 COOP LD Enrique Martinez             Info-Tech Research Group NV $317,234.46 10/22/2024 11 1 24 10 31 27 NONE
+                                              Consulting Services                                            
+                                    Professional Services Contract for the Implementation of Salesforce Software Carahsoft Technology Corp - Vivid
+            IT     25-0394 COOP LD Tammi Nealy                                 $3,496,439.00 12/1/2025 12 1 25 11 30 27 NONE
+                                         – Licensing, Permitting, and Inspection Platform GovTech            
+                                     Three-Year Contract for the Purchase, Implementation, and Support of    
+            IT     25-0142 COOP LD Danny Scott                   IQ Business Group, Inc. VA $1,010,225.00 12/17/2024 1 1 25 12 31 27 NONE
+                                            eDiscovery Software Solution                                     
+                                    Three-Year Contract for Information Technology Asset Management Software 
+            IT     25-0383 COOP LD Deborah Moore                  Unisys Corporation PA $138,378.00 8/26/2025 9 1 25 8 31 28 NONE
+                                              and Support Services                                           
+                                      Three-Year Contract for the Software and Hardware Support and          
+            IT     25-0355 COOP LD Deborah Moore                  TimeClock Plus,LLC TX $107,279.00 8/26/2025 10 1 25 9 30 28 NONE
+                                          Maintenance Subscription for Timeclocks                            
+                                     Three-Year Contract for the Purchase, Implementation, and Maintenance   
+            IT     25-0242 COOP LD Stuart Littleton             SHI Government Solutions Inc. TX $175,125.78 6/10/2025 7 1 25 9 30 28 NONE
+                                        Services for PowerEngage Citizen Engagement Software                 
+            IT     25-0358 COOP LD Deborah Moore Three-Year Contract for the Subscription of Workday Success Plans Precision Task Group, Inc. TX $420,000.00 8/26/2025 10 1 25 9 30 28 NONE
+            IT     23-0222 COOP LD Deborah Moore Three-Year Requirements Contract for the Citizen Reporting Tool Carahsoft Technology Corp. MN $261,615.00 6/8/2023 8 1 23 9 30 28 NONE
+            IT     22-0204 RFP LD Logan Atwood Managed Print Services Imagenet Consulting LLC OK $2,680,000.00 10/1/2023 11 1 23 10 30 28 (2) 2 Year
+                               Dustin Three-Year Contract for a Microsoft Enterprise Licensing Agreement with
+            IT     25-0415 COOP LD                              SHI Government Solutions Inc. TX $4,757,598.00 9/16/2025 11 1 25 10 31 28 NONE
+                              Ledgerwood    Server and Cloud Enrollment                                      
+            IT     25-0393 COOP LD Tammi Nealy Three-Year Sole Source Contract for Blitz Software Subscription Blitz Permit, Inc. $540,000.00 12/1/2025 12 1 25 11 30 28 NONE
+                                     Contract for the Support and Maintenance Subscription for the Laserfiche
+            IT     26-0078 COOP LD Deborah Moore                 Cities Digital, Inc. dba CDI WI $911,897.00 11/18/2025 12 1 25 11 30 28 NONE
+                                                Software                                                     
+                                    Implementation and Maintenance of Law Enforcement Internal Records and   
+            IT     24-0105 RFP LD Stuart Littleton               Axon Enterprise, Inc. AZ $450,000.00 12/10/2024 12 10 24 12 30 28 (2) 3 Year
+                                          Performance Management Solution for PD                             
+            IT     25-0322 COOP LD Logan Atwood 4YR Lease Agreement of Personal Computers and Related Equipment Dell Marketing L.P. TX $1,346,879.00 9/16/2025 10 1 25 9 30 29 NONE
+                                     Five-Year Contract for the Purchase and Implementation Services of the TeamDynamix Holdings, Inc. dba
+            IT     25-0384 COOP LD Deborah Moore                            OH  $861,254.00 9/2/2025 10 1 25 9 30 30 NONE
+                                    TeamDynamix Information Technology Service Management (ITSM) Software TeamDynamix Solutions LLC
+            IT     25-0407 COOP LD Diane Collier Five-Year Contract for a Forensic Storage Solution and Related Services Summus Industries, Inc. TX $885,000.00 9/16/2025 10 1 25 9 30 30 NONE
+                                     Five-Year Contract for Subscription of Salesforce Software for Permitting, Carahsoft Technology Corp -
+            IT     25-0392 COOP LD Tammi Nealy                                 $2,956,141.00 12/1/2025 12 1 25 11 30 30 NONE
+                                             Licensing and Inspections SalesForce                            
+           Library                                                                                           
+                                     Sole Source Purchase of Software Maintenance for the Arlington Public   
+           Library 26-0025 SS NL Lee Shqeir                       EnvisionWare, Inc. GA $51,188.00 11/1/2025 11 1 25 10 31 26 NONE
+                                              Library RFID System                                            

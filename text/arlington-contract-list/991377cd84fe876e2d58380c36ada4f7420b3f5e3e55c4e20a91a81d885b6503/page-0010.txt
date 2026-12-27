@@ -1,0 +1,70 @@
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                   Contract BID Contract                                              Contract    Renewals   
+          Department       Agent                Bid Name          Supplier Name State Contract Amt. BEGIN END
+                   Number Method Administrator                                       Origin Date  Remaining  
+                                    5YR Contract for the Purchase, Maintenance, and Support of Interview Room,
+           Police  25-0263 COOP NL Matt Riddle                   Motorola Solutions, Inc. IL $5,493,654.00 8/5/2025 9 1 25 8 31 30 NONE
+                                          Body Worn, and In-Car Camera Systems                               
+                                    5YR Contract for the Purchase, Implementation, Maintenance, and Support  
+           Police  26-0175 COOP NL Spence Kimbro                 Motorola Solutions, Inc. IL $1,600,000.00 3/24/2026 4 1 26 3 31 31 NONE
+                                      Services for Radar Unmanned Aircraft Detection Software (SkySafe)      
+                                    5YR Professional Services Contract for Forensic Lab Testing for the Arlington Armstrong Forensic Laboratory,
+           Police  26-0154 PS NL Curtis Petties                             TX $3,639,667.00 4/7/2026 4 8 26 4 30 31 NONE
+                                              Police Department     Inc.                                     
+                                     6YR Contract for the Purchase, Maintenance, and Support of Unmanned     
+           Police  26-0095 COOP NL Spence Kimbro                 Motorola Solutions, Inc. IL $3,199,960.00 2/24/2026 3 1 26 2 28 32 NONE
+                                        Aircrafts for a Law Enforcement Takeoff Program (Brinc)              
+          Public Works                                                                                       
+                                     Two-Year PS Contract for Intelligent Transportation System Evaluation   
+            PW     24-0245 RFP DA Chris Funches                   Transcore ITS, LLC $580,485 9/9/2024 9 9 24 8 31 26 NONE
+                                                Services                                                     
+            PW     26-0052 COOP DA Chris Funches Retroactive Agreement for Traffic Analystic Software Vertosoft, LLC $134,000 11/4/2025 10 25 24 9 18 26 NONE
+                                    Environmental Collection Center (ECC) Household Hazardous Waste Collection
+            PW     26-0042 ILA DA Nina Sherer                     City of Fort Worth $625,000 9/14/2017 10 21 25 10 31 26 NONE
+                                                Program                                                      
+          PW - Stormwater 24-0223R1 RFQ DA Lee Jeffrey Professional Services Contract for Stormwater GIS Technical Support Halff Associates, Inc. $500,000 12/1/2024 12 1 25 11 30 26 (1) 1 Year
+            PW     26-0054 COOP DA Chris Funches Two-Year Contract for Work Zone Management Software One Network USA, Inc. $394,000 11/1/2025 11 1 25 10 31 27 NONE
+            PW     24-0056 RFQ DA Sabino Martin ARC For Testing of Construction Materials and Geotechnical Services TEAM Consultants, Inc. TX $1,750,000.00 4/1/2024 4 1 26 3 31 27 None
+                                                                 International Cybernetics                   
+            PW     25-0308 PS DA Leah Sattler Three-Year PS Contract for Pavement Survey Services Company LPdba IMS Infrastucture FL $283,954 7/1/2025 7 1 25 6 30 28 NONE
+                                                                 Management Services                         
+          PW - Streets                                                                                       
+          PW - Streets 25-0228B SB DA Shea Sumner ARC for Concrete Materials Cowtown Redi Mix, Inc. $449,900.00 9/1/2025 9 1 25 8 31 26 (2) 1 Year
+          PW - Streets 25-0228A SB DA Shea Sumner ARC for Concrete Materials Legacy Ready Mix, LLC $367,600.00 9/1/2025 9 1 25 8 31 26 (2) 1 Year
+          PW - Streets 25-0315 SB DA Shea Sumner ARC for Cold Patch Asphalt Pavement Services Corporation TX $48,000.00 9/1/2025 9 1 25 8 31 26 (2) 1 Year
+                                                                 Professional Coating                        
+          PW - Streets 25-0287 SB DA Shea Sumner ARC for Liquid Asphalt Emulsion (PHPM-50) for Potholes TX $53,410.00 9/1/2025 9 1 25 8 31 26 (2) 1 Year
+                                                                  Technologies, Inc.                         
+                                                                Straight Line Sawing & Sealing,              
+          PW - Streets 25-0314 SB DA Shea Sumner ARC for Crack Sealing Services TX $438,500.00 10/1/2025 10 1 25 9 30 26 (2) 1 Year
+                                                                    Inc.                                     
+          PW - Streets 24-0003AR2 SB DA Shea Sumner ARC for Hot Mix Asphaltic Concrete Austin Asphalt, Inc. TX $700,000.00 12/1/2023 12 1 25 11 30 26 NONE
+          PW - Streets 24-0003BR2 SB DA Shea Sumner ARC for Hot Mix Asphaltic Concrete TexasBit TX $700,000.00 12/1/2023 12 1 25 11 30 26 NONE
+                                                               Reynolds Asphalt & Construction               
+          PW - Streets 24-0003CR2 SB DA Shea Sumner ARC for Hot Mix Asphaltic Concrete TX $700,000.00 12/1/2023 12 1 25 11 30 26 NONE
+                                                                    Co.                                      
+                                     ARC for Irrigation Relocation, Grass Replacement, and Other Landscaping Northeast Service, Inc., dba
+          PW - Streets 26-0011 RFP DA Amy Powell                            TX  $400,000.00 2/11/2026 2 11 26 1 31 27 (2) 1 Year
+                                                Services         Horton Tree Service                         
+                                                                PJM Construction, LLC dba                    
+          PW - Streets 25-0182R1 SB DA Shea Sumner ARC for Pavement Leveling Services TX $413,120.00 5/1/2025 5 1 26 4 30 27 (1) 1 Year
+                                                                   FoamWorks                                 
+          PW - Streets 25-0191R1 SB DA Shea Sumner ARC for Speed Cushions Traffic Logix Corporation $62,084.00 5/1/2025 5 1 26 4 30 27 (1) 1 Year
+          PW - Streets 25-0187R1 SB DA Regan Smith ARC for Channel Mowing Texas Pipeline Services, LLC TX $39,900.00 5/1/2025 5 1 26 4 30 27 (1) 1 Year
+                                                                PJM Construction, LLC dba                    
+          PW - Streets 24-0153R2 SB DA Regan Smith ARC for Soil Stabilizer and Pipe Sealer $45,750.00 6/1/2024 6 1 25 5 31 27 NONE
+                                                                   FoamWorks                                 
+          PW - Streets 26-0257 IFQ DA Shea Sumner Public Works Contract for Traffic Barricades Rental and Services Site Barricades $64,260.00 6/1/2026 6 1 26 5 31 27 NONE
+                                                               Sweeping Corporation of America,              
+          PW - Streets 25-0229R1 SB DA Regan Smith ARC for Street Sweeping Services TX $311,383.00 7/1/2025 7 1 26 6 30 27 (1) 1 Year
+                                                                    LLC                                      
+          PW- Traffic Ops                                                                                    
+          PW - Traffic Ops 23-0162R2 SB DA Oscar Valle ARC for Meter Pedestals Electrol Systems, Inc TX $37,025.00 8/1/2023 8 1 24 7 31 26 NONE
+          PW - Traffic Ops 26-0120 COOP DA Oscar Valle ARC for LED Fixtures and Highway High Mast Lighting Trastar, Inc TX $250,000.00 3/1/2026 3 1 26 8 31 26 NONE
+          PW - Traffic Ops 25-0345 COOP DA Oscar Valle ARC for Traffic Parts and Ethernet Switches Consolidated Traffic Controls, Inc. TX $127,970.00 9/1/2025 9 1 25 8 31 26 NONE
+          PW - Traffic Ops 24-0157R1 RFP DA Oscar Valle ARC for Boring Services L&M Aerial & Underground TX $398,750.00 9/1/2024 9 1 25 8 31 26 (1) 1 Year
+          PW - Traffic Ops 25-0346 SB DA Oscar Valle ARC for Bollard Maintenance and Repair Aspire Solar Power & Security, LLC TX $59,565.00 10/1/2025 10 1 25 9 30 26 (2) 1 Year

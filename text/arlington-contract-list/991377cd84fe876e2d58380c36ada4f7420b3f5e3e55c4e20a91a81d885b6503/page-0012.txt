@@ -1,0 +1,46 @@
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                   Contract BID Contract                                              Contract    Renewals   
+          Department       Agent                Bid Name          Supplier Name State Contract Amt. BEGIN END
+                   Number Method Administrator                                       Origin Date  Remaining  
+         Water - Treatment 24-0017 RFP DA Neri Vazquez Motor Maintenance Brandon & Clark TX $169,147.00 12/11/2018 4 1 26 3 31 27 NONE
+                                    ARC for Gardening Services for Water Treatment Facilities and Surrounding
+         Water - Treatment 26-0106 RFP DA Neri Vazquez           Nomadic Capital, LLC $99,000.00 3/2/2024 4 1 26 3 31 27 (2) 1 Year
+                                                Areas                                                        
+         Water - Treatment 25-0137 SB DA Neri Vazquez Liquid Oxygen Airgas USA, LLC TX $722,800.00 6/1/2025 6 1 26 5 31 27 (1) 1 Year
+         Water - Treatment 25-0079 SB DA Neri Vazquez Granular Activated Carbon (GAC) Calgon Carbon Corp. PA $1,103,600.00 6/1/2025 6 1 26 5 31 27 (1) 1 Year
+         Water - Treatment 24-0002R2 SB DA Neri Vazquez ARC for Submersible Pump Maintenance and Repair Global Pump Solutions, LLC $144,475.00 7/1/2024 7 1 26 6 30 27 NONE
+         Water - Treatment 26-0200 SB DA Cijo Jose ARC for Ozone Generator Maintenance and Cleaning Coast to Coast Ozone Services, LLC TX $152,000.00 6/23/2026 7 1 26 6 30 27 (2) 1 Year
+         Water - Warehouse                                                                                   
+         Water - Warehouse 24-0081 SB DA Kevin Drennan Water Meters Metron-Farnier CO $2,000,000.00 8/1/2024 8 1 25 7 31 26 (2) 1 year
+         Water - Warehouse 25-0340 SS DA John Morgan Sensus MIUs Aqua Metric Sales, Inc CA $2,262,000.00 8/22/2018 9 1 25 8 31 26 NONE
+         Water - Warehouse 25-0410 COOP DA Kevin Drennan ARC for Rental of Traffic Barricades Buyers Barricades, Inc. $105,194.00 9/3/2025 9 3 25 8 31 26 NONE
+         Water - Warehouse 25-0209 RFP DA Kevin Drennan ARC for Concrete Repair Services Legendary Services, Inc TX $418,385.00 9/2/2025 9 2 25 8 31 26 (2) 1 Year
+         Water - Warehouse 25-0339A SB DA Kevin Drennan ARC for Water Repair Parts BenMark Supply Company, Inc. TX $39,350.00 11/4/2025 11 1 25 10 31 26 (2) 1 Year
+         Water - Warehouse 25-0339B SB DA Kevin Drennan ARC for Water Repair Parts Apsco Supply TX $469,351.15 11/4/2025 11 1 25 10 31 26 (2) 1 Year
+         Water - Warehouse 25-0339C SB DA Kevin Drennan ARC for Water Repair Parts Ferguson US Holdings, Inc. TX $617,087.90 11/4/2025 11 1 25 10 31 26 (2) 1 Year
+         Water - Warehouse 25-0339D SB DA Kevin Drennan ARC for Water Repair Parts Core & Main LP TX $628,733.50 11/4/2025 11 1 25 10 31 26 (2) 1 Year
+         Water - Warehouse 23-0026R2 SB DA Kevin Drennan ARC for Plastic Meter Boxes and Lids Core & Main, LP TX $622,794.00 11/29/2022 12 1 24 12 31 26 NONE
+         Water - Warehouse 25-0371 RFP DA Kevin Drennan ARC for Repair Services Gra-Tex Utilities, Inc. TX $700,000.00 2/1/2026 2 1 26 1 31 27 (2) 1 year
+         Water - Warehouse 26-0140 SS DA Kevin Drennan Water Meters Badger Meter, Inc AR $2,966,591.00 2/1/2026 2 1 26 1 31 27 None
+         Water - Warehouse 25-0371 RFP DA Kevin Drennan ARC for Repair Service for AWU Gra-Tex, Inc. TX $700,000.00 2/1/2026 2 1 26 1 31 27 (2) 1 Year
+         Water - Warehouse 24-0018R2 SB DA Kevin Drennan ARC for Fire Hydrants ACT Pipe & Supply, Inc. TX $527,525.00 1/8/2019 3 1 26 2 28 27 NONE
+         Water - Warehouse 25-0210 SB DA Kevin Drennan ARC for Resilient Wedge Gate Valves BenMark Supply Company TX $621,788.00 6/1/2025 6 1 26 5 31 27 (1) 1 year
+                                                                Scheele Engineering Corp dba                 
+         Water - Warehouse 26-0226 SB DA Kevin Drennan ARC for High-Density Polyethylene (HDPE) Water Pipe TX $625,940.00 7/1/2026 7 1 26 6 30 27 (2) 1 Year
+                                                                    SECOR                                    
+                                                                 Lone Star Trucking and                      
+         Water - Warehouse 26-0198 SB DA Kevin Drennan ARC for Fill Materials   $386,425.00 7/1/2026 7 1 26 6 30 27 (2) 1 year
+                                                                  Excavation, LLC                            
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
+                                                                                                             
