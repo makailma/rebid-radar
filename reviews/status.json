@@ -1,0 +1,7 @@
+{
+  "status": "under review",
+  "since": "2026-12-27",
+  "gate": "G1",
+  "verdict": "FAIL",
+  "review": "reviews/2026-12-27.md"
+}
