@@ -1,0 +1,33 @@
+# Contract lists the pipeline reads with a parser. One entry per source id in config/sources.yaml.
+#
+# The columns block states facts about the file's layout. The pipeline's second reading and the
+# verifier both read it, and each checks it against the file with its own code.
+#
+# field: the record field a column fills. A column with no field is never read into a record.
+# rule: how the printed text becomes a value. No rule means the text is kept as printed.
+
+registers:
+  - source_id: arlington-contract-list
+    parser: arlington_v1
+    record_prefix: arlington
+    # A row in this list does not say the contract is current, so the action does not say it either.
+    action: listed contract
+    amount_basis: as listed
+    columns:
+      - {name: Department, field: department}
+      - {name: Contract Number, field: contract_number}
+      - {name: BID Method, field: bid_method}
+      - {name: Agent}                    # staff initials. Never read.
+      - {name: Contract Administrator}   # staff name. Never read.
+      - {name: Bid Name, field: bid_name}
+      - {name: Supplier Name, field: vendor}
+      - {name: State, field: vendor_state}
+      - {name: Contract Amt., field: amount, rule: USD}
+      - {name: Contract Origin Date, field: origin_date, rule: M/D/YYYY}
+      - {name: BEGIN, field: term_start, rule: M D YY}
+      - {name: END, field: term_end, rule: M D YY}
+      - {name: Renewals Remaining, field: renewals_left}
+    # The most words the unread columns hold in one row.
+    unread_max_words: 6
+    # One match per contract row: the origin date followed by the begin date.
+    row_marker: '(?<= )\d{1,2}/\d{1,2}/\d{4} \d{1,2} \d{1,2} \d{2}(?= )'

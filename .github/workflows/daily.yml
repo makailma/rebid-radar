@@ -1,0 +1,63 @@
+name: daily
+
+# Daily run. Fetches each launch source that has a parser, reads it and stages its rows.
+# The verifier then checks every staged record and publishes only the sources that passed.
+# The run log is committed whether the verifier passed or not. A failed verifier fails the job.
+
+on:
+  schedule:
+    - cron: "7 11 * * *" # 11:07 UTC, every day
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-writer
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Test
+        run: python -m pytest -q
+
+      - name: Fetch, read and stage
+        id: run
+        run: python -m pipeline.daily
+
+      - name: Verify and publish
+        id: verify
+        continue-on-error: true
+        env:
+          RUN_ID: ${{ steps.run.outputs.run_id }}
+        run: python -m verify.verify --run-id "${RUN_ID}"
+
+      - name: Commit the run
+        if: ${{ always() && steps.run.outputs.run_id != '' }}
+        env:
+          RUN_ID: ${{ steps.run.outputs.run_id }}
+          VERIFIER: ${{ steps.verify.outcome }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add raw text runs data
+          git commit -m "run ${RUN_ID}: daily, verifier ${VERIFIER}"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Fail when the verifier did not pass
+        if: ${{ steps.verify.outcome != 'success' }}
+        run: exit 1
