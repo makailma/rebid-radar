@@ -1,0 +1,14 @@
+{"event": "start", "run_id": "2026-12-27T0651Z", "step": "probe", "ts": "2026-12-27T06:51:29Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0651Z", "step": "fetch:arlington-contract-list", "ts": "2026-12-27T06:51:29Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 1}, "event": "end", "run_id": "2026-12-27T0651Z", "step": "fetch:arlington-contract-list", "ts": "2026-12-27T06:51:35Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0651Z", "step": "fetch:collin-county-eagenda", "ts": "2026-12-27T06:51:35Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 1}, "event": "end", "run_id": "2026-12-27T0651Z", "step": "fetch:collin-county-eagenda", "ts": "2026-12-27T06:51:38Z"}
+{"detail": {"urls": 2}, "event": "start", "run_id": "2026-12-27T0651Z", "step": "fetch:collin-county-awards", "ts": "2026-12-27T06:51:38Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 2}, "event": "end", "run_id": "2026-12-27T0651Z", "step": "fetch:collin-county-awards", "ts": "2026-12-27T06:51:44Z"}
+{"detail": {"urls": 4}, "event": "start", "run_id": "2026-12-27T0651Z", "step": "fetch:dallas-par", "ts": "2026-12-27T06:51:44Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 4}, "event": "end", "run_id": "2026-12-27T0651Z", "step": "fetch:dallas-par", "ts": "2026-12-27T06:51:59Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0651Z", "step": "fetch:fort-worth-council-agenda", "ts": "2026-12-27T06:51:59Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 1}, "event": "end", "run_id": "2026-12-27T0651Z", "step": "fetch:fort-worth-council-agenda", "ts": "2026-12-27T06:52:03Z"}
+{"event": "start", "run_id": "2026-12-27T0651Z", "step": "manifest", "ts": "2026-12-27T06:52:03Z"}
+{"detail": {"status": "ok"}, "event": "end", "run_id": "2026-12-27T0651Z", "step": "manifest", "ts": "2026-12-27T06:52:03Z"}
+{"detail": {"sources_stored": 5, "sources_total": 5, "status": "ok"}, "event": "end", "run_id": "2026-12-27T0651Z", "step": "probe", "ts": "2026-12-27T06:52:03Z"}
