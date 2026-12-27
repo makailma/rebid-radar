@@ -180,9 +180,26 @@ sources:
   - id: keller-contracts
     agency: City of Keller
     kind: page
-    status: candidate
+    status: paused
+    note: "Run 2026-12-27T0645Z. robots.txt could not be read, so the bot stayed out."
     urls:
       - https://www.cityofkeller.com/about-us/departments-a-g/finance/financial-transparency/contracts-and-procurement
     follow:
       match: "(?i)award|contract|\\.(pdf|xlsx?|csv)$"
       max: 5
+
+  # Added 2026-12-27 after run 2026-12-27T0645Z. Last M0 round.
+
+  - id: grand-prairie-awards-sheet
+    agency: City of Grand Prairie
+    kind: register
+    status: candidate
+    urls:
+      - https://grandprairietexas.sharepoint.com/:x:/s/AuditServicesSharePoint/IQDtEK9jo1ZRRrCiDloSi0abAfzNDsTwSHrDHBB3PMuPlB8?e=bg1CVh
+
+  - id: fort-worth-council-agenda
+    agency: City of Fort Worth
+    kind: agenda
+    status: candidate
+    urls:
+      - https://www.fortworthtexas.gov/files/assets/public/v/3/city-secretary/documents/calendar/2025-agendas/city-council/evening-meetings/09-16-2025-city-council-agenda.pdf
