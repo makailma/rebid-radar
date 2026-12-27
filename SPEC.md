@@ -43,56 +43,78 @@ Working line, used once on the home page: Who holds the contract, what it pays, 
 
 ## 4. Records (R)
 
-One record is one contract row, one agenda item or one award letter. Records live in data/records/ as JSONL.
+One record is one contract row, one agenda item or one award letter. Rows waiting for the verifier live in
+data/staging/<source_id>.jsonl. Verified records live in data/records/<source_id>.jsonl. Only the verifier
+writes data/records/.
 
 ```json
 {
-  "record_id": "arlington-00-0000AR0",
+  "record_id": "arlington-00-0000-1a2b3c4d",
+  "source_id": "arlington-contract-list",
   "agency": "City of Arlington",
-  "trade": "mowing",
-  "action": "current contract",
-  "vendor":        {"value": "Example Lawn Co.", "quote": "Example Lawn Co.", "page": 3},
-  "amount":        {"value": 80000.00, "quote": "$80,000.00", "page": 3, "basis": "as listed", "rule": "USD"},
-  "term_end":      {"value": "2027-02-28", "quote": "2 28 27", "page": 3, "rule": "M D YY"},
-  "renewals_left": {"value": "1", "quote": "1", "page": 3},
+  "action": "listed contract",
+  "row": {"page": 3, "line": 41},
+  "bid_name":      {"value": "Mowing of City Parks", "quote": "Mowing of\nCity Parks", "page": 3, "lines": [40, 42], "rule": "TEXT"},
+  "vendor":        {"value": "Example Lawn Co.", "quote": "Example Lawn Co.", "page": 3, "lines": [41], "rule": "TEXT"},
+  "amount":        {"value": 80000.00, "quote": "$80,000.00", "page": 3, "lines": [41], "rule": "USD", "basis": "as listed"},
+  "term_end":      {"value": "2027-02-28", "quote": "2 28 27", "page": 3, "lines": [41], "rule": "M D YY"},
+  "renewals_left": {"value": "(1) 1 Year", "quote": "(1) 1 Year", "page": 3, "lines": [41], "rule": "TEXT"},
+  "trade":         {"value": ["mowing-and-grounds"], "computed": true, "inputs": ["bid_name"], "rule": "MATCH WORDS",
+                    "matched": {"mowing-and-grounds": "mowing"}},
   "source_url": "https://...",
   "source_sha256": "...",
-  "fetched_at": "2026-12-27T11:00:00Z",
+  "source_path": "raw/arlington-contract-list/<sha256>.pdf",
+  "fetched_at": "2026-12-27T06:33:37Z",
+  "run_id": "2026-12-27T0633Z",
   "method": "parser",
-  "run_id": "2026-12-27T1100Z",
+  "parser": "arlington_v1",
   "verified": true
 }
 ```
 
-- R1. Every published field is an object with value, quote and page. The quote is the exact characters the
-  stored text shows. A field with no quote is not published.
+- R1. Every published field is an object with value, quote, page and lines. The quote is the exact characters
+  the stored text shows. A quote that wraps keeps each of its lines, and lines gives the line number of each in
+  the stored page text. A field with no quote is not published.
 - R2. A number or date is read as written. It is never rounded, estimated, inferred or filled in. When the
   value differs in form from the quote, the field names the rule that turns one into the other.
 - R3. Rules are named and tested. Starting set: `USD` (strip `$` and commas, keep every digit),
-  `M D YY`, `M/D/YYYY`, `MONTH D, YYYY`, `INT`. A rule that can read a quote two ways rejects the quote.
-- R4. A computed value is labeled computed and lists its inputs by field name. Example: days until term end.
+  `M D YY` (the year is 20YY), `M/D/YYYY`, `MONTH D, YYYY`, `INT`, and `TEXT` (the value is the quote with line
+  breaks read as spaces). A rule that can read a quote two ways rejects the quote. When a rule cannot read a
+  quote, such as an amount printed as "Revenue" or a date printed as "9 31 28", the value is null and the page
+  shows the quote as printed. config/registers.yaml sets the rule for each column.
+- R4. A computed value is labeled computed and lists its inputs by field name. Examples: days until term end,
+  and the trade label, which comes from the match words in config/trades.yaml applied to the quoted bid name.
 - R5. Vendor names appear exactly as the record shows them. Nothing is added about a person: no home address,
-  phone, email or owner lookup. Staff contact details never reach a record or a page.
+  phone, email or owner lookup. Staff contact details never reach a record or a page. A column that holds
+  staff names or initials is never read. config/registers.yaml marks it by giving it no field.
 - R6. One agenda item or letter makes one record. Two are never merged.
-- R7. action uses the record's own word: award, renewal, amendment, rejection or current contract.
+- R7. action uses the record's own word: award, renewal, amendment, rejection or current contract. A row of a
+  contract list that does not say the contract is current gets "listed contract".
 - R8. amount.basis says what the amount covers, in the record's words: annual, total, not to exceed, or
   as listed when the record does not say.
 - R9. method is parser, extractor or extractor+ocr. An Extractor record follows the same schema and passes
   the same checks.
 - R10. The text does not state it, the field stays empty, and the page says so: "The agenda does not state an
-  end date."
+  end date." A cell that holds only a dash is an empty cell.
+- R11. fetched_at and run_id name the first fetch that stored this exact source file, as raw/index.jsonl
+  records it. A later fetch that returns the same file changes no record. The run log gives the latest fetch.
+- R12. A row is staged only when a second PDF reader shows its cells as one run, in column order. The parser
+  reads cells with pdfplumber. pipeline/crossread.py reads the same file with pypdf. A row the second reader
+  does not show that way is dropped with a reason. Nothing is repaired.
+- R13. A parser that meets a layout it was not written for stops. The source is held and the run says why.
 
 ## 5. Verifier (V)
 
-verify/verify.py runs on every run. All eleven checks must pass or nothing publishes.
+verify/verify.py runs on every run. All eleven checks must pass or nothing publishes. The unit is the source:
+one failed record holds its whole source at the last good records. The fixtures are in tests/test_verify.py.
 
 | Check | What it proves | A fixture that must fail it |
 |---|---|---|
 | V1 Source stored | Each record's source file exists and its hash matches the manifest. | A raw file with one byte changed. |
-| V2 Quote exists | Each quote appears word for word on the stated page of the stored text. | A quote with one character changed, and a right quote on the wrong page. |
-| V3 Number matches quote | The stored value equals the quote's digits under the named rule. | A value off by one cent, and a date off by one day. |
-| V4 No bare values | Every published field has a quote, or is labeled computed with its inputs. | A field with a value and no quote. |
-| V5 Rows reconcile | Rows in equal rows published plus rows dropped, each drop with a reason. | A manifest whose counts are off by one, and a drop with no reason. |
+| V2 Quote exists | Each quote appears word for word on the stated page and lines of the stored text. A second reading of the source file shows the row's cells as one run, in column order. | A quote with one character changed, and a right quote on the wrong page. Also a right quote on the wrong line, and two rows with their suppliers swapped. |
+| V3 Number matches quote | The stored value equals the quote's digits under the rule set for the column. | A value off by one cent, and a date off by one day. Also a readable amount with no value, and an amount relabeled as text. |
+| V4 No bare values | Every published field has a quote, or is labeled computed with its inputs. No field outside the columns the list is read for. | A field with a value and no quote. Also a computed field with no inputs, and a staff column in a record. |
+| V5 Rows reconcile | Rows in equal rows staged plus rows dropped, each drop with a reason. The verifier's own count of rows in the source equals rows in. | A manifest whose counts are off by one, and a drop with no reason. Also a row left out of every count. |
 | V6 Page fidelity | Each page shows exactly its records. Headline counts equal row counts. Every row has a source link. | A page with one row removed, and a row with no link. |
 | V7 Freshness | The as-of date equals the fetch date. A source past its usual update cycle is flagged on the page. | A page dated a day after its fetch. |
 | V8 Site rules | Non-government notice present. No emails or phone numbers. robots.txt and sitemap valid. Pages read with scripts off. | A page with the notice removed, and a page holding a phone number. |
@@ -104,26 +126,40 @@ Verifier design:
 
 - V-D1. The verifier imports nothing from pipeline/. It has its own code to read text, find a quote, and turn
   a quote into a number or date. A test fails if verify/ imports pipeline/.
-- V-D2. Its inputs are files only: data/records/, raw/, text/, runs/<run_id>/manifest.json, events.jsonl and
-  site/. It does not call the pipeline or trust a "verified" flag. It sets that flag.
+- V-D2. Its inputs are files only: data/staging/, raw/, text/, config/, runs/<run_id>/manifest.json,
+  events.jsonl and site/. It does not call the pipeline or trust a "verified" flag. It sets that flag: it is the
+  only writer of data/records/, and it writes a source there only when every check passed for it. The pipeline
+  never writes data/records/. Test: tests/test_daily.py.
 - V-D3. A check that cannot fail is a defect. Each check has at least one fixture under tests/ that must fail
   it, listed in the table above, and one test asserts that every check V1 to V11 has such a fixture.
-- V-D4. Each check returns pass or fail with the record IDs or files that failed. Results go in the manifest
-  under checks. A fail stops the build step, so the site keeps its last good pages.
+- V-D4. Each check returns pass or fail with the record IDs or files that failed. Results go in
+  runs/<run_id>/checks.json, written once. The manifest is written before the verifier runs and names that
+  file. A fail holds the source, so the site keeps its last good pages, and fails the run's job on GitHub.
 - V-D5. V2 compares after one normalization only: runs of spaces and line breaks become one space. Case,
   punctuation and digits must match exactly.
 - V-D6. Checks arrive with their phase: V1 to V5 in M1, V6 to V11 in M2. A check not yet built is listed in
   the manifest as not built, never as passed.
+- V-D7. The second reading in V2 uses pypdf on the raw file, not the stored text. It proves that a name and an
+  amount sit in the same row, which a quote search alone cannot. Marks for an empty cell are left out of both
+  sides. Columns that are never read count as a gap of a few words, set in config/registers.yaml.
+- V-D8. config/registers.yaml states each list's columns, rules and row marker. The pipeline and the verifier
+  both read it and share no code.
+- V-D9. Known limit: the second reading proves the cells between a row's first and last read cell. It does not
+  prove that the last cell is present. A record that left out its renewals cell would pass. The parser tests
+  count that field on the stored file instead.
 
 ## 6. Run log (L)
 
-- L1. Each run writes runs/<run_id>/manifest.json: run ID, kind, code commit, config hash, every source with
-  URL, HTTP status, bytes and hash, rows in, rows published, rows dropped by reason, every output file with
-  its hash, and the result of each verifier check.
+- L1. Each run writes runs/<run_id>/manifest.json: run ID, kind, code commit, config hashes, every source with
+  URL, HTTP status, bytes and hash, rows in, rows staged, rows dropped with each reason, every output file with
+  its hash, and the path of the checks file.
 - L2. Each run writes runs/<run_id>/events.jsonl: one line for each step start and end.
 - L3. Both are append-only. A run folder is created once and never reused. Test: tests/test_probe.py.
 - L4. Each run commits under its run ID. Git history is the audit trail.
 - L5. The run ID is the UTC start time to the minute, such as 2026-12-27T1100Z.
+- L6. Each daily run writes runs/<run_id>/checks.json: the result of every check V1 to V11 by source, the
+  verdict for each source, and what was published. A check not yet built says "not built".
+- L7. A daily run commits its log whether the verifier passed or not.
 
 ## 7. Pages (W)
 

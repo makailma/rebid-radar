@@ -3,7 +3,7 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-27, by the Builder in the kickoff chat.
+Last updated: 2026-12-27, by the Builder in the kickoff chat, after the first daily run.
 
 ## Driver status
 
@@ -11,30 +11,44 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 ## Now
 
-- Phase: M1 Registers. M0 is done. G0 closed on 2026-12-27.
+- Phase: M1 Registers. Steps 1 to 3 are done for Arlington. G1 is open.
 - Repo: https://github.com/makailma/rebid-radar, public. It uses SHA-256 object hashes.
-- Working: the probe ran 5 times on the GitHub runner. 14 tests pass.
-- Weak: Arlington carries the launch. Dallas has at least 16 complete entries and Fort Worth has 1.
-- Stale: the Arlington file was last modified on 2026-07-10. See R-6.
+- Working: the daily run passed on the GitHub runner once, run 2026-12-27T0751Z. 339 rows in, 338 verified and
+  published to data/records/arlington-contract-list.jsonl, 1 dropped with a reason. V1 to V5 pass. 124 tests pass.
+- Dropped row: contract 25-0267 on page 1. The second PDF reader does not show its cells in order.
+- Weak: 47 of the 338 rows match one of the 12 trades. 5 trades reach 5 rows: mowing 14, concrete 9, HVAC 5,
+  janitorial 5, electrical 5. See R-7.
+- Stale: the Arlington file was last modified on 2026-07-10. 127 of its 333 dated rows have ended. See R-6.
+- Dallas and Fort Worth are launch agencies with no parser. The daily run lists them as "no parser yet" and
+  does not fetch them.
 
 ## Next step
 
 M1, one step per run, in this order:
 
-1. pipeline/parse_registers.py for arlington-contract-list, with tests. Handle names and bid titles that wrap
-   above and below the row, amounts, the M D YY begin and end dates, renewals, and rows marked "Recurring".
-   Count rows in, published and dropped, each drop with a reason. The M0 count of 317 came from a one-line
-   pattern. The parser's own count replaces it.
-2. verify/verify.py with V1 to V5, sharing no code with pipeline/, and a failing fixture for each check.
-3. .github/workflows/daily.yml for sources with status: launch, with the full run log.
-4. A parser for dallas-par. It has at least three layouts: Amount and Term in one block (August, October), Term
+1. Done. pipeline/parse_registers.py reads arlington-contract-list by table cell.
+2. Done. verify/verify.py has V1 to V5, shares no code with pipeline/, and each check has fixtures that fail it.
+3. Done. .github/workflows/daily.yml runs at 11:07 UTC every day and by hand.
+4. Read the latest daily runs first. Each is a commit named "run <run_id>: daily, verifier <outcome>". Count the
+   straight passes in the G1 row below. If a run failed, read runs/<run_id>/checks.json and fix the cause with
+   a test before anything else. Never change a fixture to make a check pass.
+5. A parser for dallas-par. It has at least three layouts: Amount and Term in one block (August, October), Term
    split over two lines (April), and a table (March). Known trap: in the October report one item says $119,589
    in its text and $119,598 in its Amount field. Such a row is dropped with a reason, or shows both quotes.
    Never pick one silently. New reports appear at new URLs, so find a page on dallascityhall.com that lists
-   them and that robots.txt allows.
-5. Fort Worth council agendas are prose, so they wait for the Extractor at M4. Until then the source is only
-   fetched and stored.
-6. G1: 3 straight runs with V2 and V3 passing, then a Reviewer pass on 15 records.
+   them and that robots.txt allows. Add the list's columns, rules and row marker to config/registers.yaml, a
+   parser to pipeline/parse_registers.py, and tests on the stored files. The verifier must pass it unchanged,
+   or gain a tested change. If the reports cannot be read by rule, leave them for the Extractor at M4 and say so
+   here.
+6. Fort Worth council agendas are prose, so they wait for the Extractor at M4. Until then the source is not
+   fetched by the daily run.
+7. G1: 3 straight daily runs with V2 and V3 passing, counted after the last parser change. Then a Reviewer pass
+   on 15 records, in a separate session that has not seen the build chat. Ask the project's coordinator for
+   that session. The Builder and the Driver do not write the review.
+
+How the daily run works: pipeline/daily.py fetches, reads and writes data/staging/. verify/verify.py checks
+every staged record and writes runs/<run_id>/checks.json. It alone writes data/records/, and only for a source
+where every check passed. A source that fails keeps its last good records.
 
 An entry counts as active only if its end date is on or after the as-of date. A past end date is shown as past.
 It does not prove the contract ended, because a renewal may not be in the file yet.
@@ -44,7 +58,7 @@ It does not prove the contract ended, because a renewal may not be in the file y
 | Gate | Status | Failures | Evidence |
 |---|---|---|---|
 | G0 | closed, passed, 2026-12-27 | 0 | 9 sources stored in runs/2026-12-27T0648Z/manifest.json and 9 in runs/2026-12-27T0637Z/manifest.json. Counts below. |
-| G1 | open | 0 | |
+| G1 | open | 0 | Straight passing daily runs: 1 of 3 (2026-12-27T0751Z). Reviewer pass on 15 records: not requested yet. |
 | G2 | not started | 0 | |
 | G3 | not started | 0 | |
 | G4 | not started | 0 | |
@@ -114,7 +128,16 @@ Makai's own accounts. Subscriber data never enters the repo. Everything fetched 
 | 2026-12-26 | Where a gate fix plan lives | A file in reviews/, linked from this file by the Driver. | The Reviewer may not edit STATE.md. |
 | 2026-12-27 | Launch agencies | Arlington, Dallas, Fort Worth. | Pack default: most rows with vendor, amount and end date. |
 | 2026-12-27 | Extra probe rounds | 5 rounds, not the 2 planned. | After round 2 only Arlington had complete rows. |
-| 2026-12-26 | Driver time | 12:43 UTC daily. | Makai's time zone is not known to the build. |
+| 2026-12-26 | Driver time | 12:43 UTC daily, which is 6:43 AM Central. | Makai is on Central time. The daily run is at 11:07 UTC, before it. |
+| 2026-12-27 | A failed record | Holds its whole source at the last good records. | Pack rule: all checks pass or nothing publishes. The unit is the source, per the pack's line on a failed source. |
+| 2026-12-27 | A row the tools cannot agree on | Dropped by the pipeline with a reason, before the verifier. | A second PDF reader (pypdf) must show the row's cells in order. Costs 1 of 339 Arlington rows. |
+| 2026-12-27 | Second reading in V2 | The verifier reads the raw file again with pypdf. | A quote search cannot prove a name and an amount are in the same row. The fixture swaps two suppliers. |
+| 2026-12-27 | Record dates | fetched_at and run_id name the first fetch of the stored file. | An unchanged file then changes no record, so a diff of data/records shows real changes only. |
+| 2026-12-27 | Action word for list rows | "listed contract", not "current contract". | A list row does not say the contract is current, and 127 listed end dates have passed. |
+| 2026-12-27 | Empty and odd cells | A lone dash is an empty cell. "Revenue", "$30K Annually" and "9 31 28" keep their quote and get no value. | Read as written. Nothing is guessed. |
+| 2026-12-27 | Staff columns | Agent and Contract Administrator are never read. | Hard rule 4. A test checks no record holds them. |
+| 2026-12-27 | Daily schedule | Added in M1, not M3. One PDF a day. | G1 needs straight runs, and a daily fetch shows when Arlington updates its file. |
+| 2026-12-27 | Sources without a parser | Not fetched by the daily run. | A fetch with no reader adds load on the agency and nothing else. |
 
 ## Limits confirmed in M0
 
@@ -150,15 +173,23 @@ Read from GitHub's docs on 2026-12-26.
 - R-5. The Driver is not on its planned model. A scheduled task in this project takes no model or effort of
   its own. Each run uses the project's model and effort. The plan calls for Opus 5.6 at Extra high. Only
   Makai can change the project's model. The same will hold for the Reviewer and the Extractor.
-- R-6. Arlington's file was last modified on 2026-07-10. Of 326 rows with dates, 125 end before 2026-12-27 and
-  113 end in the next 180 days. The site must show the file's date and must not call a past row active.
-- R-7. Few trades will reach the 5-row minimum at launch. By simple word match in Arlington: mowing 15 lines,
-  concrete 10, electrical 7, janitorial 5, HVAC 5, plumbing 4, and the rest 2 or fewer. M1 settles the counts.
+- R-6. Arlington's file was last modified on 2026-07-10. Of 333 verified rows with an end date, 127 end before
+  2026-12-27 and 115 end in the next 180 days. The site must show the file's date and must not call a past row active.
+- R-7. Few trades reach the 5-row minimum. Verified Arlington rows by trade: mowing 14, concrete 9, HVAC 5,
+  janitorial 5, electrical 5, plumbing 3, security 2, and roofing, pest control, tree trimming and painting 1
+  each. Fencing has none. 291 of 338 rows match no trade: software, vehicles, professional services and the
+  like. The match words in config/trades.yaml have not been tuned against these rows yet. Do that in M2, with
+  each change in CHANGELOG.md.
 - R-8. Two of the three launch agencies add little until the Extractor runs at M4. G2 and G3 will be judged on
   a site that is mostly Arlington.
 - R-9. The repo uses SHA-256 object hashes. Actions works with it. GitHub Pages is not tested yet. Test it early
   in M2. Git prints "push negotiation failed" on push and the push still succeeds.
 - R-10. raw/ is 26 MB after 5 rounds. The council reports are 2 to 6 MB each.
+- R-11. A scheduled workflow in a public repo is turned off by GitHub after 60 days with no repo activity. The
+  daily run commits every day, which counts. If runs stop, check Actions first.
+- R-12. The Arlington parser stops on any header or table change. That is by design. When Arlington changes
+  the file's layout the source holds at its last good records until the parser is updated.
+- R-13. The test step now takes about a minute in every workflow run, because the fixtures run the real file.
 
 ## Model plan
 

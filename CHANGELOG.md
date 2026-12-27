@@ -2,6 +2,32 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-27, kickoff chat continued: M1 for Arlington (Builder, Fable 5.2)
+
+The model plan names Opus 5.6 at Extra high for M1 coding. This chat ran on Fable 5.2.
+
+Failed
+- 1 of 339 Arlington rows is not published: contract 25-0267 on page 1. The second PDF reader does not show its
+  cells in order, so the pipeline dropped it with that reason.
+- 291 of 338 verified rows match none of the 12 trades. Only 5 trades have 5 rows or more.
+- 13 rows have no dollar value: 8 say "Revenue", 1 says "$30K Annually", 4 show a dash. 1 end date reads
+  "9 31 28", which is not a real day. Each keeps its quote and gets no value.
+- G1 is open. 1 of 3 straight passing runs. No Reviewer pass yet.
+- Dallas and Fort Worth have no parser, so nothing of theirs is published.
+
+Passed
+- pipeline/parse_registers.py reads the Arlington list by table cell: 339 rows in, 0 dropped by the parser.
+- pipeline/crossread.py: a second reading with pypdf confirms 338 rows.
+- verify/verify.py: V1 to V5, no code shared with pipeline/. 30 fixtures in tests/test_verify.py each fail
+  their check, and one test asserts every built check has one.
+- .github/workflows/daily.yml: runs at 11:07 UTC and by hand. Run 2026-12-27T0751Z passed on the runner and
+  published 338 records to data/records/arlington-contract-list.jsonl.
+- 124 tests pass.
+- SPEC.md sections 4, 5 and 6 updated to the record shape, the second reading and checks.json.
+
+Blocked on Makai
+- Nothing new.
+
 ## 2026-12-27, kickoff chat (Builder, Fable 5.2, then Opus 5.6 from probe round 3)
 
 Failed

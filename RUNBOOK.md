@@ -18,6 +18,29 @@ The probe fetches every source in config/sources.yaml that is not paused, from t
 - To try it on a laptop: `pip install -r requirements.txt`, then `python -m pytest -q`, then
   `python -m pipeline.probe`. A laptop run is a test. Only a runner run counts for gate G0.
 
+## Run and read the daily run
+
+The daily run fetches each launch source that has a parser, stages its rows, and runs the verifier.
+
+- It runs at 11:07 UTC every day. To start it by hand: on GitHub, Actions, daily, Run workflow. Or:
+  `gh api -X POST repos/makailma/rebid-radar/actions/workflows/daily.yml/dispatches -f ref=main`
+- It commits as "run <run_id>: daily, verifier success" or "verifier failure". A failure also fails the job.
+- runs/<run_id>/manifest.json: what was fetched, rows in, staged and dropped, each drop with its reason.
+- runs/<run_id>/checks.json: each check by source, the failing record IDs, and what was published.
+- data/staging/<source_id>.jsonl: what the pipeline read. data/records/<source_id>.jsonl: what passed. Only the
+  verifier writes data/records/.
+- A source that fails any check is held. Its file in data/records/ stays as it was.
+- On a laptop: `python -m pipeline.daily`, then `python -m verify.verify --run-id <run_id>`. A laptop run is a
+  test. Do not commit its runs/ folder.
+
+## Add a contract list
+
+1. Probe the source first. See "Add an agency".
+2. Add an entry to config/registers.yaml: the columns left to right, the field and rule for each, and a row
+   marker. Give no field to a column that holds staff names.
+3. Add a parser to pipeline/parse_registers.py and name it in PARSERS. It stops on a layout it does not know.
+4. Add tests that read the stored file. Run the verifier on it. Add a fixture for any new way to fail.
+
 ## Add an agency
 
 1. Find the agency's own public page or file for contracts, awards or agendas. No login, no paywall.
@@ -38,8 +61,8 @@ A FAIL review sets reviews/status.json to "under review". The next build shows t
 1. Read the review in reviews/. Each finding names a file and line or a record ID.
 2. Do not edit or delete the review, any log, or any raw file.
 3. Fix the cause in code or config, with a test that fails before the fix and passes after it.
-4. A wrong published value: the record is dropped by the verifier on the next run and the drop reason is in
-   the manifest. Add the case to the corrections log.
+4. A wrong published value: fix the parser or the rule, with a test. The verifier never repairs a record. It
+   holds the whole source until every record passes. Add the case to the corrections log.
 5. The banner comes down only when a later review returns PASS or PASS WITH NOTES and resets status.json.
 6. Record the FAIL and the fix in CHANGELOG.md.
 
