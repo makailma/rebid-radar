@@ -33,7 +33,7 @@ Passed
   used twice, and that every contract row is one record or one dropped row. Its reading and the pipeline's
   agree on all 3,729 cells of the stored file. A test holds the verifier to PDFium and the pipeline to
   pdfplumber and pypdf.
-- One fixture for each of the ten F2 cases. All ten fail their check now. 63 fixtures in all, 152 tests pass.
+- One fixture for each of the ten F2 cases. All ten fail their check now. 53 fixtures in all, 152 tests pass.
 - Corrections log started: data/corrections.jsonl, 2 lines.
 - Record IDs changed for every record. The hash now ignores where the text wraps.
 - Ask rules: one address at most once in 20 hours, and a refused address is not asked again. Two tests.

@@ -23,7 +23,7 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
   - The verifier reads the stored PDF itself with PDFium, by the drawn grid (verify/gridread.py). It checks
     each field against the cell of its own row, the record ID, that no row is used twice, and that every
     contract row is one record or one dropped row. Its reading agreed with the pipeline's on all 3,729 cells.
-  - 63 fixtures, one for each of the ten F2 cases and three for F1. Each fails its check. 152 tests pass.
+  - 53 fixtures, one for each of the ten F2 cases and four for F1. Each fails its check. 152 tests pass.
   - The two wrong values are logged in data/corrections.jsonl. Record IDs changed for every record.
 - Working: run 2026-12-27T0911Z on the GitHub runner, fixed code. 339 rows in, 333 verified, 6 dropped with
   reasons, V1 to V5 pass. It made no request to Arlington. It read the stored file (see Choices, "Asking a site").
