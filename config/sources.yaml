@@ -149,6 +149,40 @@ sources:
   - id: collin-county-active-contracts
     agency: Collin County
     kind: register
-    status: candidate
+    status: paused
+    note: "Run 2026-12-27T0642Z. robots.txt disallows the page."
     urls:
       - https://collincountytx.ionwave.net/ActiveContractList.aspx
+
+  # Added 2026-12-27 after run 2026-12-27T0642Z, to find registers that carry vendor, amount and end date.
+
+  - id: dallas-par
+    agency: City of Dallas
+    kind: register
+    status: candidate
+    urls:
+      - https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Monthly%20Procurement%20Accountability%20Report%20-%20Information%20as%20of%20October%2031,%202026.pdf
+      - https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Monthly%20Procurement%20Accountability%20Report%20-%20Information%20as%20of%20August%2031,%202026.pdf
+      - https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Procurement%20Accountability%20Report%20April%202026.pdf
+      - https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/J.%20PAR%20032426.pdf
+
+  - id: grand-prairie-contracts
+    agency: City of Grand Prairie
+    kind: register
+    status: candidate
+    urls:
+      - https://gptx.org/city-government/city-departments/budget/purchasing/forms
+      - https://www.gptx.org/files/sharedassets/public/v/4/departments/purchasing/documents/annual-contract-listing-08_24_2023.pdf
+    follow:
+      match: "(?i)contract.?list|annual.?contract|awarded"
+      max: 4
+
+  - id: keller-contracts
+    agency: City of Keller
+    kind: page
+    status: candidate
+    urls:
+      - https://www.cityofkeller.com/about-us/departments-a-g/finance/financial-transparency/contracts-and-procurement
+    follow:
+      match: "(?i)award|contract|\\.(pdf|xlsx?|csv)$"
+      max: 5
