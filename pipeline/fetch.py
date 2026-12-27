@@ -4,7 +4,8 @@ Rules this file enforces (SPEC.md S1):
 - One request at a time, with a pause between requests to the same host.
 - The bot names itself and gives a contact URL in the User-Agent.
 - robots.txt is read first and obeyed. A host whose robots.txt cannot be read is skipped.
-- A refusal (401, 403, 429) is recorded and never retried or worked around.
+- A refusal (401, 403, 429) is recorded and never retried or worked around. A later run does not ask again.
+- One address is asked at most once in bot.min_hours_between_asks. Inside that time a run reads the stored file.
 - Stored files are content-addressed, so a file is written once and never changed.
 """
 from __future__ import annotations
@@ -14,6 +15,7 @@ import re
 import time
 import urllib.robotparser
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -58,6 +60,9 @@ class BotConfig:
     timeout_seconds: float = 60.0
     max_bytes: int = 50 * 1024 * 1024
     robots_agent: str = "RebidRadarBot"
+    # One address is asked at most once in this many hours, whoever starts the run. The daily schedule is
+    # 24 hours apart, so it always asks. A run started by hand soon after reads the stored file instead.
+    min_hours_between_asks: float = 20.0
 
 
 @dataclass
@@ -135,6 +140,27 @@ def guess_ext(content_type: str | None, url: str) -> str:
     return "bin"
 
 
+def last_asks(root: Path) -> dict[str, dict]:
+    """The latest request each address got, from the manifest of every earlier run. Manifests are never edited.
+
+    Only entries with an HTTP answer count. A run that read a stored file made no request.
+    """
+    latest: dict[str, dict] = {}
+    for path in sorted((Path(root) / "runs").glob("*/manifest.json")):
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for source in manifest.get("sources") or []:
+            for ask in (source.get("requests") or []) + (source.get("documents") or []):
+                if not isinstance(ask, dict) or ask.get("http_status") is None or not ask.get("fetched_at"):
+                    continue
+                url = ask.get("url")
+                if url not in latest or ask["fetched_at"] >= latest[url]["fetched_at"]:
+                    latest[url] = dict(ask, run_id=manifest.get("run_id") or path.parent.name)
+    return latest
+
+
 class Fetcher:
     def __init__(self, root: Path, bot: BotConfig, run_id: str, session: requests.Session | None = None):
         self.root = Path(root)
@@ -144,6 +170,7 @@ class Fetcher:
         self.session.headers.update({"User-Agent": bot.user_agent, "Accept": "*/*"})
         self._robots: dict[str, tuple[str, urllib.robotparser.RobotFileParser | None, str]] = {}
         self._last_hit: dict[str, float] = {}
+        self._asked = last_asks(self.root)
 
     # -- politeness -------------------------------------------------------
     def _wait(self, host: str) -> None:
@@ -197,8 +224,45 @@ class Fetcher:
         return ("none", None, detail)
 
     # -- fetch and store ----------------------------------------------------
+    def _earlier_ask(self, url: str, result: FetchResult) -> tuple[bool, bytes | None]:
+        """What earlier runs logged for this address decides whether to ask again.
+
+        A refusal (401, 403, 407, 429, 451) is never asked again. An address asked less than
+        min_hours_between_asks ago is not asked again. If that ask stored a file, the run reads the stored file.
+        Returns (settled, data). Not settled means: go and ask.
+        """
+        last = self._asked.get(url)
+        if not last:
+            return False, None
+        result.extra["last_asked_at"] = last["fetched_at"]
+        result.extra["last_asked_run"] = last["run_id"]
+        if last["http_status"] in REFUSALS:
+            result.error = f"not_asked: refused_http_{last['http_status']} in run {last['run_id']}"
+            return True, None
+        hours = (utc_now() - datetime.strptime(last["fetched_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                 ).total_seconds() / 3600
+        if hours >= self.bot.min_hours_between_asks:
+            return False, None
+        stored = self.root / last["stored_path"] if last.get("stored_path") else None
+        if last["http_status"] == 200 and stored and stored.is_file():
+            data = stored.read_bytes()
+            if sha256_bytes(data) == last["sha256"]:
+                result.final_url = last.get("final_url")
+                result.content_type = last.get("content_type")
+                result.bytes = len(data)
+                result.sha256 = last["sha256"]
+                result.stored_path = last["stored_path"]
+                result.already_stored = True
+                result.extra["reused"] = True
+                return True, data
+        result.error = f"not_asked: asked in run {last['run_id']}, less than {self.bot.min_hours_between_asks:g} hours ago"
+        return True, None
+
     def fetch(self, source_id: str, url: str, role: str = "source") -> tuple[FetchResult, bytes | None]:
         result = FetchResult(url=url, role=role, fetched_at=iso(utc_now()))
+        settled, data = self._earlier_ask(url, result)
+        if settled:
+            return result, data
         result.robots = self.robots_verdict(url)
         if result.robots != "allowed":
             result.error = f"robots_{result.robots}"

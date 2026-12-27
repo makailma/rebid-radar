@@ -1,16 +1,15 @@
 """Parse step for structured contract lists (registers). Rule-based. No AI.
 
 Each parser reads one stored PDF and the page text stored beside it, and returns candidate records.
-A field is never guessed. A cell that cannot be read under its rule is kept as printed, with no value.
-A row that cannot be tied to one line of the stored text is dropped, with a reason.
+A field is never guessed. A cell that cannot be read under its rule keeps its quote and gets no value.
+A text cell is kept line for line as printed. Nothing joins two lines, because a wrap can fall inside a word.
+A row whose text is not in the stored page text is dropped, with a reason.
 
 Nothing here decides what is published. verify/verify.py does that, and it shares no code with this file.
 """
 from __future__ import annotations
 
 import hashlib
-import itertools
-import json
 import re
 from dataclasses import dataclass, field
 from datetime import date
@@ -33,8 +32,8 @@ class ParseResult:
     section_rows: int = 0
     dropped: list[dict] = field(default_factory=list)
 
-    def drop(self, page: int, reason: str, hint: str) -> None:
-        self.dropped.append({"page": page, "reason": reason, "hint": hint[:80]})
+    def drop(self, page: int, row: int, reason: str, hint: str) -> None:
+        self.dropped.append({"page": page, "row": row, "reason": reason, "hint": hint[:80]})
 
     def dropped_by_reason(self) -> dict[str, int]:
         counts: dict[str, int] = {}
@@ -99,62 +98,49 @@ def on_line(line: str, fragment: str) -> bool:
         start = index + 1
 
 
-def place_fragments(lines: list[str], fragments: list[str], anchor: int, window: int = 5) -> list[int] | None:
-    """Line index for each fragment of one cell, top to bottom.
-
-    The list centers a wrapped cell on its row, so the lines are chosen to balance around the anchor line.
-    Returns None when the fragments cannot be placed in order near the anchor.
-    """
-    low, high = max(0, anchor - window), min(len(lines) - 1, anchor + window)
-    options = [[i for i in range(low, high + 1) if on_line(lines[i], fragment)] for fragment in fragments]
-    if any(not choice for choice in options):
-        return None
-    best: tuple[tuple[int, int], list[int]] | None = None
-    for combo in itertools.product(*options):
-        if any(b <= a for a, b in zip(combo, combo[1:])):
-            continue
-        offsets = [i - anchor for i in combo]
-        score = (abs(sum(offsets)), max(abs(o) for o in offsets))
-        if best is None or score < best[0]:
-            best = (score, list(combo))
-    return best[1] if best else None
+def on_page(lines: list[str], fragment: str) -> bool:
+    return any(on_line(line, fragment) for line in lines)
 
 
 # -- building fields --------------------------------------------------------------
 
-def text_field(fragments: list[str], page: int, line_indexes: list[int]) -> dict:
-    return {
-        "value": " ".join(fragments),
-        "quote": "\n".join(fragments),
-        "page": page,
-        "lines": [i + 1 for i in line_indexes],
-        "rule": "TEXT",
-    }
+def text_field(fragments: list[str], page: int) -> dict:
+    """A cell kept as printed. The value is the quote, line breaks and all."""
+    quote = "\n".join(fragments)
+    return {"value": quote, "quote": quote, "page": page, "rule": "TEXT"}
 
 
-def ruled_field(quote: str, rule: str, page: int, line_index: int) -> dict:
+def ruled_field(quote: str, rule: str, page: int) -> dict:
     """A one-line cell read under a rule. When the rule cannot read it, the value is null and the quote stands."""
-    return {"value": RULES[rule](quote), "quote": quote, "page": page, "lines": [line_index + 1], "rule": rule}
+    return {"value": RULES[rule](quote), "quote": quote, "page": page, "rule": rule}
 
 
 def match_trades(bid_name: str, trades: list[dict]) -> dict:
     """Trade slugs whose match words appear in the bid name as whole words, without regard to case.
 
-    A label, not a quote: it is marked computed and names its input.
+    The bid name's line breaks are read as spaces here. A label, not a quote: it is marked computed and names
+    its input.
     """
+    text = norm(bid_name)
     found, matched = [], {}
     for trade in trades:
         for word in trade["match"]:
-            if re.search(r"(?<![A-Za-z0-9])" + re.escape(word) + r"(?![A-Za-z0-9])", bid_name, re.IGNORECASE):
+            if re.search(r"(?<![A-Za-z0-9])" + re.escape(word) + r"(?![A-Za-z0-9])", text, re.IGNORECASE):
                 found.append(trade["slug"])
                 matched[trade["slug"]] = word
                 break
     return {"value": found, "computed": True, "inputs": ["bid_name"], "rule": "MATCH WORDS", "matched": matched}
 
 
+def squash(text: str) -> str:
+    """The text with all white space removed, so a different wrap of the same text gives the same result."""
+    return "".join(text.split())
+
+
 def record_id(prefix: str, contract_number: str, vendor: str, bid_name: str) -> str:
-    slug = re.sub(r"[^A-Za-z0-9]+", "-", contract_number).strip("-") or "none"
-    digest = hashlib.sha256("|".join([contract_number, vendor, bid_name]).encode("utf-8")).hexdigest()[:8]
+    number = squash(contract_number)
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", number).strip("-") or "none"
+    digest = hashlib.sha256("|".join([number, squash(vendor), squash(bid_name)]).encode("utf-8")).hexdigest()[:8]
     return f"{prefix}-{slug}-{digest}"
 
 
@@ -184,11 +170,11 @@ def _logical_rows(table: list[list]) -> list[list[str]]:
     return rows
 
 
-def parse_arlington_v1(pdf_path: Path, text_dir: Path, context: dict) -> ParseResult:
+def parse_arlington_v2(pdf_path: Path, text_dir: Path, context: dict) -> ParseResult:
     """Reads the City of Arlington goods and services contract list.
 
     context: source_id, agency, action, amount_basis, record_prefix, source_url, source_sha256, source_path,
-    fetched_at, run_id, trades.
+    fetched_at, run_id, trades, withhold ({contract number: reason}).
     """
     result = ParseResult()
     seen_ids: set[str] = set()
@@ -201,75 +187,75 @@ def parse_arlington_v1(pdf_path: Path, text_dir: Path, context: dict) -> ParseRe
                 raise ParseError(f"page {page_number}: the header row changed")
             text_path = Path(text_dir) / f"page-{page_number:04d}.txt"
             lines = [norm(line) for line in text_path.read_text(encoding="utf-8").split("\n")]
-            cursor = 0
+            row_number = 0
             for cells in _logical_rows(tables[0][1:]):
                 if len(cells) != len(ARLINGTON_HEADER):
                     raise ParseError(f"page {page_number}: a row has {len(cells)} cells")
                 if not any(cells[1:]):
-                    result.section_rows += 1
+                    if any(cells):
+                        result.section_rows += 1
                     continue
+                row_number += 1
                 result.rows_in += 1
+                number = norm(cells[1])
+                if number in context.get("withhold", {}):
+                    result.drop(page_number, row_number, "held back: " + context["withhold"][number], number)
+                    continue
                 hint = norm(cells[1] + " " + cells[6])
-                record, cursor, reason = _arlington_row(cells, page_number, lines, cursor, context)
+                record, reason = _arlington_row(cells, page_number, row_number, lines, context)
                 if record is None:
-                    result.drop(page_number, reason, hint)
+                    result.drop(page_number, row_number, reason, hint)
                 elif record["record_id"] in seen_ids:
-                    result.drop(page_number, "same contract number, supplier and bid name as an earlier row", hint)
+                    result.drop(page_number, row_number,
+                                "same contract number, supplier and bid name as an earlier row", hint)
                 else:
                     seen_ids.add(record["record_id"])
                     result.records.append(record)
     return result
 
 
-def _arlington_row(cells: list[str], page: int, lines: list[str], cursor: int, context: dict):
-    """Returns (record or None, cursor for the next row, drop reason)."""
-    printed = {name: " ".join(cells[i] for i in columns if cells[i]) for name, columns in ARLINGTON_ONE_LINE.items()}
-    if any("\n" in quote for quote in printed.values()):
-        return None, cursor, "a date, amount or renewals cell wraps onto a second line"
-    printed = {name: norm(quote) for name, quote in printed.items() if quote.strip()}
-    if not printed:
-        return None, cursor, "no amount, date or renewals cell"
-
-    # The row's own line: the one that holds its state, amount, dates and renewals, in that order.
-    tail = " ".join(printed.values())
-    anchor = next((i for i in range(cursor, len(lines)) if on_line(lines[i], tail)), None)
-    if anchor is None:
-        return None, cursor, "the row's amount and dates are not on one line of the stored text"
-
+def _arlington_row(cells: list[str], page: int, row_number: int, lines: list[str], context: dict):
+    """Returns (record or None, drop reason)."""
     fields: dict[str, dict] = {}
     for name, column in ARLINGTON_WRAPPING.items():
         fragments = [norm(part) for part in cells[column].split("\n") if part.strip()]
         if not fragments or " ".join(fragments) in EMPTY_MARKS:
             continue
-        placed = place_fragments(lines, fragments, anchor)
-        if placed is None:
-            return None, anchor + 1, f"the {name.replace('_', ' ')} is not near its row in the stored text"
-        fields[name] = text_field(fragments, page, placed)
+        if not all(on_page(lines, fragment) for fragment in fragments):
+            return None, f"the {name.replace('_', ' ')} is not in the stored page text as printed"
+        fields[name] = text_field(fragments, page)
     if "vendor" not in fields:
-        return None, anchor + 1, "no supplier name"
+        return None, "no supplier name"
 
-    for name, quote in printed.items():
+    for name, columns in ARLINGTON_ONE_LINE.items():
+        parts = [cells[i] for i in columns if cells[i].strip()]
+        if not parts:
+            continue
+        if any("\n" in part.strip() for part in parts):
+            return None, "a date, amount or renewals cell wraps onto a second line"
+        quote = " ".join(norm(part) for part in parts)
         if quote in EMPTY_MARKS:
             continue
+        if not on_page(lines, quote):
+            return None, f"the {name.replace('_', ' ')} is not in the stored page text as printed"
         if name in ARLINGTON_RULES:
-            fields[name] = ruled_field(quote, ARLINGTON_RULES[name], page, anchor)
+            fields[name] = ruled_field(quote, ARLINGTON_RULES[name], page)
         else:
-            fields[name] = text_field([quote], page, [anchor])
+            fields[name] = text_field([quote], page)
     if "amount" in fields:
         fields["amount"]["basis"] = context["amount_basis"]
     if "bid_name" in fields:
-        fields["trade"] = match_trades(fields["bid_name"]["value"], context["trades"])
+        fields["trade"] = match_trades(fields["bid_name"]["quote"], context["trades"])
 
-    number = fields.get("contract_number", {}).get("value", "")
     record = {
-        "record_id": record_id(context["record_prefix"], number, fields["vendor"]["value"],
-                               fields.get("bid_name", {}).get("value", "")),
+        "record_id": record_id(context["record_prefix"], fields.get("contract_number", {}).get("quote", ""),
+                               fields["vendor"]["quote"], fields.get("bid_name", {}).get("quote", "")),
         "source_id": context["source_id"],
         "agency": context["agency"],
         "action": context["action"],
-        "row": {"page": page, "line": anchor + 1},
+        "row": {"page": page, "row": row_number},
     }
-    record.update(fields)
+    record.update({name: fields[name] for name in (*ARLINGTON_WRAPPING, *ARLINGTON_ONE_LINE, "trade") if name in fields})
     record.update({
         "source_url": context["source_url"],
         "source_sha256": context["source_sha256"],
@@ -277,10 +263,10 @@ def _arlington_row(cells: list[str], page: int, lines: list[str], cursor: int, c
         "fetched_at": context["fetched_at"],
         "run_id": context["run_id"],
         "method": "parser",
-        "parser": "arlington_v1",
+        "parser": "arlington_v2",
         "verified": False,
     })
-    return record, anchor + 1, ""
+    return record, ""
 
 
-PARSERS = {"arlington_v1": parse_arlington_v1}
+PARSERS = {"arlington_v2": parse_arlington_v2}

@@ -21,19 +21,28 @@ def test_the_run_stages_rows_and_logs_every_count(baseline):
     assert by_id["dallas-par"]["state"] == "no parser yet" and by_id["dallas-par"]["documents"] == []
 
     source = by_id[ARLINGTON_ID]
-    assert source["state"] == "staged" and source["parser"] == "arlington_v1"
+    assert source["state"] == "staged" and source["parser"] == "arlington_v2"
     document = source["documents"][0]
     assert document["http_status"] == 200 and document["sha256"] == ARLINGTON_SHA and document["bytes"] == 376285
     assert document["stored_path"] == f"raw/{ARLINGTON_ID}/{ARLINGTON_SHA}.pdf"
     assert document["first_run_id"] == BASE_RUN and document["text"]["pages"] == 12
     rows = source["rows"]
-    assert (rows["in"], rows["emitted"], rows["dropped"], rows["section_rows"]) == (339, 338, 1, 31)
-    assert rows["dropped_by_reason"] == {"a second reading of the file does not show this row's cells in order": 1}
-    assert rows["drops"][0]["page"] == 1 and rows["drops"][0]["hint"].startswith("25-0267 Oracle Elevator")
+    assert (rows["in"], rows["emitted"], rows["dropped"], rows["section_rows"]) == (339, 333, 6, 31)
+    held = "held back: the supplier is printed as a person's name with no business name"
+    assert rows["dropped_by_reason"] == {"a second reading of the file does not show this row's cells in order": 1,
+                                         held: 5}
+    second = [d for d in rows["drops"] if d["reason"] != held]
+    assert (second[0]["page"], second[0]["row"]) == (1, 1) and second[0]["hint"].startswith("25-0267 Oracle Elevator")
+    # A held-back row is logged by its contract number alone. The name stays out of the log.
+    assert sorted(d["hint"] for d in rows["drops"] if d["reason"] == held) == ["22-0003AR4", "26-0023", "26-0043",
+                                                                              "26-0101", "26-0110"]
+    for drop in rows["drops"]:
+        assert drop["source_sha256"] == ARLINGTON_SHA and isinstance(drop["page"], int) and isinstance(drop["row"], int)
+    assert len({(d["page"], d["row"]) for d in rows["drops"]}) == 6
 
     staged = baseline / source["records_file"]
     lines = staged.read_text(encoding="utf-8").splitlines()
-    assert len(lines) == 338 and all(json.loads(line)["verified"] is False for line in lines)
+    assert len(lines) == 333 and all(json.loads(line)["verified"] is False for line in lines)
     outputs = {o["path"]: o["sha256"] for o in manifest["outputs"]}
     assert outputs[source["records_file"]] == source["records_sha256"]
     assert outputs[document["stored_path"]] == ARLINGTON_SHA
@@ -66,6 +75,56 @@ def test_an_unchanged_file_stages_the_same_records_and_keeps_its_first_fetch(cas
     assert case.records()[0]["run_id"] == BASE_RUN
     index = [json.loads(line) for line in (case.root / "raw" / "index.jsonl").read_text().splitlines()]
     assert [entry["run_id"] for entry in index] == [BASE_RUN, "2026-01-02T0000Z"]
+
+
+def arlington(root, run_id):
+    return next(s for s in load(root / "runs" / run_id / "manifest.json")["sources"] if s["id"] == ARLINGTON_ID)
+
+
+def test_a_run_soon_after_reads_the_stored_file_and_asks_the_site_nothing(case, site):
+    """Review 2026-12-27, note N9: the list was fetched 12 times in 93 minutes and never changed."""
+    from verify import verify
+
+    write_config(case.root, site.url, gap_hours=20)
+    before, hits = case.staged.read_bytes(), len(site.hits)
+    daily.run(case.root, run_id="2026-01-02T0000Z")
+    assert len(site.hits) == hits  # no request at all, not even for robots.txt
+    document = arlington(case.root, "2026-01-02T0000Z")["documents"][0]
+    assert document["reused"] is True and document["http_status"] is None and document["error"] is None
+    assert document["last_asked_run"] == BASE_RUN and document["sha256"] == ARLINGTON_SHA
+    assert document["first_run_id"] == BASE_RUN and case.staged.read_bytes() == before
+    index = [json.loads(line) for line in (case.root / "raw" / "index.jsonl").read_text().splitlines()]
+    assert [entry["run_id"] for entry in index] == [BASE_RUN]  # nothing was fetched, so nothing is added
+    assert verify.verify_run(case.root, "2026-01-02T0000Z")["result"] == "pass"
+
+    # The time counts from the last real request, not from a run that read the stored file.
+    daily.run(case.root, run_id="2026-01-03T0000Z")
+    assert len(site.hits) == hits
+    assert arlington(case.root, "2026-01-03T0000Z")["documents"][0]["last_asked_run"] == BASE_RUN
+
+    # With the time passed, the next run asks again.
+    write_config(case.root, site.url, gap_hours=0)
+    daily.run(case.root, run_id="2026-01-04T0000Z")
+    assert site.hits[hits:].count("/list.pdf") == 1
+    assert arlington(case.root, "2026-01-04T0000Z")["documents"][0]["http_status"] == 200
+
+
+def test_an_address_that_refused_is_not_asked_again_by_a_later_run(case, site):
+    """SPEC S1: a 401, 403 or 429 is recorded and never retried. Note N9: a later run asked again."""
+    site.files["/closed.pdf"] = (403, "text/plain", b"no")
+    write_config(case.root, site.url, path="/closed.pdf")
+    asked = site.hits.count("/closed.pdf")
+    daily.run(case.root, run_id="2026-01-02T0000Z")
+    source = arlington(case.root, "2026-01-02T0000Z")
+    assert site.hits.count("/closed.pdf") == asked + 1
+    assert source["state"] == "fetch failed" and source["documents"][0]["error"] == "refused_http_403"
+
+    daily.run(case.root, run_id="2026-01-03T0000Z")
+    source = arlington(case.root, "2026-01-03T0000Z")
+    assert site.hits.count("/closed.pdf") == asked + 1
+    assert source["state"] == "fetch failed"
+    assert source["documents"][0]["error"] == "not_asked: refused_http_403 in run 2026-01-02T0000Z"
+    assert source["documents"][0]["http_status"] is None
 
 
 def test_a_failed_fetch_holds_the_source(case, site):

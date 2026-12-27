@@ -24,11 +24,13 @@ BASE_RUN = "2026-01-01T0000Z"
 
 class _Site(BaseHTTPRequestHandler):
     files: dict[str, tuple[int, str, bytes]] = {}
+    hits: list[str] = []
 
     def log_message(self, *args):
         pass
 
     def do_GET(self):
+        self.hits.append(self.path)
         status, content_type, body = self.files.get(self.path, (404, "text/plain", b"not found"))
         self.send_response(status)
         self.send_header("Content-Type", content_type)
@@ -50,18 +52,20 @@ def site():
     class Handle:
         url = f"http://127.0.0.1:{server.server_port}"
         files = _Site.files
+        hits = _Site.hits
 
     yield Handle
     server.shutdown()
 
 
-def write_config(root: Path, base_url: str, path: str = "/list.pdf") -> None:
+def write_config(root: Path, base_url: str, path: str = "/list.pdf", gap_hours: float = 0) -> None:
     (root / "config").mkdir(parents=True, exist_ok=True)
     for name in ("registers.yaml", "trades.yaml"):
         shutil.copy(REPO / "config" / name, root / "config" / name)
     config = {
         "bot": {"user_agent": "RebidRadarBot/test (+https://example.org/)", "robots_agent": "RebidRadarBot",
-                "delay_seconds": 0, "timeout_seconds": 10, "max_bytes": 52428800},
+                "delay_seconds": 0, "timeout_seconds": 10, "max_bytes": 52428800,
+                "min_hours_between_asks": gap_hours},
         "sources": [
             {"id": ARLINGTON_ID, "agency": "City of Arlington", "kind": "register", "status": "launch",
              "urls": [base_url + path]},

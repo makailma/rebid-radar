@@ -7,8 +7,9 @@ Writes runs/<run_id>/checks.json, and data/records/<source_id>.jsonl for each so
 A source that fails any check is not written, so its last good records stay in place.
 Exit code 0 means every staged source passed. 1 means at least one source failed or could not be checked.
 
-This file imports nothing from pipeline/. It has its own code to read text, find a quote, read a PDF a
-second time, and turn a quote into a number or a date. tests/test_verify.py fails if that changes.
+This package imports nothing from pipeline/. It has its own code to read the source file cell by cell
+(verify/gridread.py, with a PDF reader the pipeline does not use), to find a quote in the stored text, and to
+turn a quote into a number or a date. tests/test_verify.py fails if that changes.
 """
 from __future__ import annotations
 
@@ -22,7 +23,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 import yaml
-from pypdf import PdfReader
+
+from verify import gridread
 
 BUILT = ("V1", "V2", "V3", "V4", "V5")
 NOT_BUILT = ("V6", "V7", "V8", "V9", "V10", "V11")
@@ -79,8 +81,12 @@ def file_sha256(path: Path) -> str:
 
 
 def squeeze(text: str) -> str:
-    """The one normalization V2 allows: runs of spaces and line breaks become one space."""
+    """Runs of white space become one space. Used on one line at a time, and for the trade label's input."""
     return re.sub(r"\s+", " ", text).strip()
+
+
+def is_int(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
 
 
 class StoredText:
@@ -104,34 +110,14 @@ def holds_words(line: str, fragment: str) -> bool:
     return bool(fragment) and f" {fragment} " in f" {line} "
 
 
-def second_reading(pdf_path: Path) -> list[list[str]]:
-    """Words of each page in the order the file holds them, read with pypdf. Empty-cell marks are left out."""
-    pages = []
-    for page in PdfReader(str(pdf_path)).pages:
-        pages.append([word for word in (page.extract_text() or "").split() if word not in EMPTY_CELL_MARKS])
-    return pages
-
-
-def cell_words(quote: str) -> list[str]:
-    return [word for word in quote.split() if word not in EMPTY_CELL_MARKS]
-
-
-def run_found(page_words: list[str], segments: list, max_gap: int) -> bool:
-    """True when the segments appear in order as one run. A segment is a list of words, or None for a gap of
-    0 to max_gap words (the unread columns)."""
-    def follows(position: int, index: int) -> bool:
-        if index == len(segments):
-            return True
-        segment = segments[index]
-        if segment is None:
-            return any(follows(position + skip, index + 1) for skip in range(max_gap + 1))
-        end = position + len(segment)
-        return page_words[position:end] == segment and follows(end, index + 1)
-
-    first = segments[0]
-    if first is None:
-        return False
-    return any(page_words[start] == first[0] and follows(start, 0) for start in range(len(page_words)))
+def quote_lines(quote) -> list[str] | None:
+    """The quote's lines, or None when it is not written line for line with single spaces."""
+    if not isinstance(quote, str) or not quote:
+        return None
+    lines = quote.split("\n")
+    if any(not line or line != squeeze(line) for line in lines):
+        return None
+    return lines
 
 
 # -- rules: this file's own reading of a quote ----------------------------------------
@@ -179,7 +165,8 @@ def m_d_yyyy(quote: str) -> str | None:
 def value_matches(rule: str, quote: str, value) -> str | None:
     """None when the value is what the quote says under the rule. Otherwise the reason."""
     if rule == "TEXT":
-        return None if isinstance(value, str) and value == squeeze(quote) else "the value is not the quoted text"
+        # The value is the quote, line breaks kept. A wrap can fall inside a word, so nothing joins two lines.
+        return None if isinstance(value, str) and value == quote else "the value is not the quote, line for line"
     if rule == "USD":
         read = usd(quote)
         if read is None:
@@ -212,16 +199,31 @@ def trade_slugs(bid_name: str, trades: list[dict]) -> tuple[list[str], dict]:
     return found, matched
 
 
-# -- the checks ---------------------------------------------------------------------
-
 def is_quoted(field) -> bool:
     return isinstance(field, dict) and "quote" in field
 
+
+def expected_id(prefix: str, record: dict) -> str:
+    """This file's own record ID: prefix, contract number, and a hash of number, vendor and bid name with all
+    white space removed."""
+    def bare(name: str) -> str:
+        field = record.get(name)
+        return re.sub(r"\s+", "", field["quote"]) if is_quoted(field) and isinstance(field["quote"], str) else ""
+
+    number = bare("contract_number")
+    slug = "-".join(part for part in re.split(r"[^A-Za-z0-9]+", number) if part) or "none"
+    digest = hashlib.sha256(f"{number}|{bare('vendor')}|{bare('bid_name')}".encode("utf-8")).hexdigest()[:8]
+    return f"{prefix}-{slug}-{digest}"
+
+
+# -- the checks ---------------------------------------------------------------------
 
 def check_source(root: Path, source: dict, register: dict, trades: list[dict]) -> tuple[Report, list[dict]]:
     report = Report()
     source_id = source["id"]
     columns = register["columns"]
+    names = [column["name"] for column in columns]
+    spans = [int(column.get("grid_columns", 1)) for column in columns]
     field_rules = {c["field"]: c.get("rule", "TEXT") for c in columns if c.get("field")}
 
     # The staged file is the one the run logged.
@@ -267,23 +269,24 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict]) -
             report.fail("V1", "the source file is not stored under its hash", file=path)
         else:
             documents[sha] = document
-    readings = {}
+
+    # This file's own reading of each source file, cell by cell.
+    grids = {}
     for sha, document in documents.items():
         try:
-            readings[sha] = second_reading(root / document["stored_path"])
+            grids[sha] = gridread.read_list(root / document["stored_path"], names, spans)
         except Exception as exc:
-            report.fail("V2", f"the second reader could not open the source file: {type(exc).__name__}",
+            report.fail("V2", f"the verifier could not read the file's table: {type(exc).__name__}: {exc}"[:200],
                         file=document["stored_path"])
 
     text = StoredText(root)
-    max_gap = int(register.get("unread_max_words", 0))
     seen_ids: set[str] = set()
-    seen_rows: set[tuple] = set()
+    used_rows: set[tuple] = set()
 
     for record in records:
         rid = record["record_id"]
 
-        # V5. One record per row and per ID.
+        # V5. One record per ID.
         if rid in seen_ids:
             report.fail("V5", "two records share this ID", rid)
         seen_ids.add(rid)
@@ -305,15 +308,9 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict]) -
         if not is_quoted(record.get("vendor")):
             report.fail("V4", "the record has no quoted vendor", rid, "vendor")
         row = record.get("row")
-        row_ok = (isinstance(row, dict) and isinstance(row.get("page"), int) and isinstance(row.get("line"), int)
-                  and not isinstance(row.get("page"), bool))
+        row_ok = (isinstance(row, dict) and set(row) == {"page", "row"} and is_int(row["page"]) and is_int(row["row"]))
         if not row_ok:
-            report.fail("V4", "the record does not say which page and line its row is on", rid, "row")
-        else:
-            place = (record.get("source_sha256"), row["page"], row["line"])
-            if place in seen_rows:
-                report.fail("V5", "two records come from the same row", rid)
-            seen_rows.add(place)
+            report.fail("V4", "the record does not say which page and row it comes from", rid, "row")
 
         quoted = {}
         for key, field in record.items():
@@ -331,70 +328,81 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict]) -
                 report.fail("V4", "this field is not a column the list is read for", rid, key)
                 continue
             if not (isinstance(field, dict) and isinstance(field.get("quote"), str) and field["quote"].strip()
-                    and "value" in field and "page" in field and "lines" in field and "rule" in field):
-                report.fail("V4", "the field has no quote, page, lines or rule", rid, key)
+                    and "value" in field and "page" in field and "rule" in field):
+                report.fail("V4", "the field has no quote, page or rule", rid, key)
+                continue
+            if set(field) - {"value", "quote", "page", "rule", "basis"}:
+                report.fail("V4", "the field carries a key the checks do not cover", rid, key)
+                continue
+            if squeeze(field["quote"]) in EMPTY_CELL_MARKS:
+                report.fail("V4", "a mark for an empty cell is not a value", rid, key)
                 continue
             quoted[key] = field
         if is_quoted(record.get("amount")) and record["amount"].get("basis") != register.get("amount_basis"):
             report.fail("V4", "the amount does not say what it covers", rid, "amount")
-        if "trade" in record and isinstance(record["trade"], dict) and is_quoted(record.get("bid_name")):
+        if "trade" in record and isinstance(record["trade"], dict) and is_quoted(record.get("bid_name")) \
+                and isinstance(record["bid_name"]["quote"], str):
             found, matched = trade_slugs(squeeze(record["bid_name"]["quote"]), trades)
             if record["trade"].get("value") != found or record["trade"].get("matched") != matched:
                 report.fail("V4", "the trade label is not what the match words give for the quoted bid name", rid, "trade")
+        if rid != expected_id(str(register.get("record_prefix")), record):
+            report.fail("V4", "the record ID is not the one its contract number, vendor and bid name give", rid,
+                        "record_id")
 
         # V1. The record points at a stored source file, and says when that file was first fetched.
         document = documents.get(record.get("source_sha256"))
         if document is None:
             report.fail("V1", "the record's source hash is not a stored file of this run", rid)
             continue
+        sha = document["sha256"]
         if record.get("source_path") != document["stored_path"] or record.get("source_url") != document.get("url"):
             report.fail("V1", "the record's source path or link is not the manifest's", rid)
-        first = first_seen.get((source_id, document["sha256"]))
+        first = first_seen.get((source_id, sha))
         if first is None or record.get("fetched_at") != first.get("fetched_at") or record.get("run_id") != first.get("run_id"):
             report.fail("V1", "the fetch time or run is not the first fetch of this file in raw/index.jsonl", rid)
 
-        # V2. Each quote is on its stated page and lines of the stored text.
-        text_dir = (document.get("text") or {}).get("text_dir") or f"text/{source_id}/{document['sha256']}"
+        # V2. Each line of each quote is on the stated page of the stored text.
+        text_dir = (document.get("text") or {}).get("text_dir") or f"text/{source_id}/{sha}"
         for key, field in quoted.items():
-            page, lines = field["page"], field["lines"]
-            fragments = field["quote"].split("\n")
-            if not row_ok or page != row["page"]:
+            lines = quote_lines(field["quote"])
+            if lines is None:
+                report.fail("V2", "the quote is not written line for line", rid, key)
+                continue
+            if not row_ok or field["page"] != row["page"]:
                 report.fail("V2", "the field is not on its row's page", rid, key)
                 continue
-            if not (isinstance(lines, list) and len(lines) == len(fragments)
-                    and all(isinstance(n, int) and not isinstance(n, bool) for n in lines)
-                    and all(b > a for a, b in zip(lines, lines[1:]))):
-                report.fail("V2", "the field does not give one line number for each line of its quote", rid, key)
-                continue
-            stored = text.lines(text_dir, page) if isinstance(page, int) and not isinstance(page, bool) else None
+            stored = text.lines(text_dir, row["page"])
             if stored is None:
                 report.fail("V2", "there is no stored text for the stated page", rid, key)
                 continue
-            for fragment, number in zip(fragments, lines):
-                if fragment != squeeze(fragment) or not (1 <= number <= len(stored)) \
-                        or not holds_words(stored[number - 1], fragment):
-                    report.fail("V2", f"the quote is not on page {page}, line {number} of the stored text", rid, key)
+            for line in lines:
+                if not any(holds_words(stored_line, line) for stored_line in stored):
+                    report.fail("V2", f"a line of the quote is not on page {row['page']} of the stored text", rid, key)
                     break
 
-        # V2, second reading. A different PDF reader shows the row's cells as one run, in column order.
-        reading = readings.get(document["sha256"])
-        if reading is not None and row_ok:
-            segments, gap = [], False
-            for column in columns:
-                name = column.get("field")
-                if name is None:
-                    gap = True
-                    continue
-                if name in quoted:
-                    cell = cell_words(quoted[name]["quote"])
-                    if cell:
-                        if gap and segments:
-                            segments.append(None)
-                        gap = False
-                        segments.append(cell)
-            on_page = 1 <= row["page"] <= len(reading)
-            if not segments or not on_page or not run_found(reading[row["page"] - 1], segments, max_gap):
-                report.fail("V2", "a second reading of the file does not show this row's cells in order", rid)
+        # V2, cell by cell. In this file's own reading of the source, every cell of the record's row that the
+        # list is read for equals the record's quote, line for line. A cell the record leaves out is empty.
+        grid = grids.get(sha)
+        if grid is not None and row_ok:
+            place = (sha, row["page"], row["row"])
+            cells = grid["rows"].get((row["page"], row["row"]))
+            if cells is None:
+                report.fail("V2", f"the file has no contract row {row['row']} on page {row['page']}", rid)
+            else:
+                if place in used_rows:
+                    report.fail("V5", "two records come from the same row", rid)
+                used_rows.add(place)
+                for column, cell in zip(columns, cells):
+                    name = column.get("field")
+                    if name is None:
+                        continue
+                    if name in quoted:
+                        if cell != quoted[name]["quote"].split("\n"):
+                            report.fail("V2", "the cell does not read as the quote, line for line", rid, name)
+                    elif name in record:
+                        continue  # already failed V4
+                    elif cell and " ".join(cell) not in EMPTY_CELL_MARKS:
+                        report.fail("V2", "the record leaves out a cell that the file fills", rid, name)
 
         # V3. The value is what the quote says under the rule set for the column.
         for key, field in quoted.items():
@@ -408,7 +416,7 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict]) -
     # V5. Rows in equal rows staged plus rows dropped, each drop with a reason.
     rows = source.get("rows") or {}
     drops = rows.get("drops")
-    if not all(isinstance(rows.get(key), int) for key in ("in", "emitted", "dropped")) or not isinstance(drops, list):
+    if not all(is_int(rows.get(key)) for key in ("in", "emitted", "dropped")) or not isinstance(drops, list):
         report.fail("V5", "the manifest does not give rows in, staged and dropped")
     else:
         if rows["in"] != rows["emitted"] + rows["dropped"]:
@@ -420,13 +428,30 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict]) -
             report.fail("V5", "a dropped row has no reason")
         if len(records) != rows["emitted"]:
             report.fail("V5", f"the staged file holds {len(records)} records and the manifest says {rows['emitted']}")
-        # This file's own count of rows in the source, from the second reading.
-        marker = register.get("row_marker")
-        if marker and len(readings) == len(documents) and documents:
-            counted = sum(len(re.findall(marker, " " + " ".join(words) + " "))
-                          for reading in readings.values() for words in reading)
-            if counted != rows["in"]:
-                report.fail("V5", f"the verifier counts {counted} rows in the source and the manifest says {rows['in']}")
+        # Every contract row this file finds in the source is one record or one dropped row.
+        if documents and len(grids) == len(documents):
+            found = {(sha, page, number) for sha, grid in grids.items() for page, number in grid["rows"]}
+            if len(found) != rows["in"]:
+                report.fail("V5", f"the verifier finds {len(found)} contract rows in the source and the manifest says "
+                                  f"{rows['in']}")
+            sections = sum(grid["section_rows"] for grid in grids.values())
+            if rows.get("section_rows") != sections:
+                report.fail("V5", f"the verifier finds {sections} section rows and the manifest says "
+                                  f"{rows.get('section_rows')}")
+            dropped_rows = set()
+            for drop in drops:
+                place = (drop.get("source_sha256"), drop.get("page"), drop.get("row")) if isinstance(drop, dict) else None
+                if place is None or place not in found:
+                    report.fail("V5", "a dropped row does not name a contract row of the source")
+                elif place in dropped_rows or place in used_rows:
+                    report.fail("V5", "a dropped row is also a record or is dropped twice")
+                else:
+                    dropped_rows.add(place)
+            missing = found - used_rows - dropped_rows
+            if missing:
+                page, number = sorted((page, number) for _, page, number in missing)[0]
+                report.fail("V5", f"{len(missing)} contract rows of the source are neither a record nor a dropped row. "
+                                  f"First: page {page}, row {number}")
     return report, records
 
 

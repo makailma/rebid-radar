@@ -57,16 +57,29 @@ def record_with_another_fetch_time(case):
 
 # -- V2 Quote exists --------------------------------------------------------------------
 
+def txu(records):
+    return pick(records, lambda r: r["vendor"]["quote"] == "TXU Energy")
+
+
+def set_text(field, text):
+    field["quote"] = field["value"] = text
+
+
 def quote_with_one_character_changed(case):
     def change(records):
-        field = records[pick(records, lambda r: r["vendor"]["value"] == "TXU Energy")]["vendor"]
-        field["quote"] = field["value"] = "TXU Energy".replace("U", "V")
+        set_text(records[txu(records)]["renewals_left"], "NONF")
+    edit_records(case, change)
+
+
+def vendor_with_one_character_changed(case):
+    def change(records):
+        set_text(records[txu(records)]["vendor"], "TXV Energy")
     edit_records(case, change)
 
 
 def right_quote_on_the_wrong_page(case):
     def change(records):
-        record = records[pick(records, lambda r: r["vendor"]["value"] == "TXU Energy")]
+        record = records[txu(records)]
         record["row"]["page"] += 1
         for field in record.values():
             if isinstance(field, dict) and "quote" in field:
@@ -74,28 +87,108 @@ def right_quote_on_the_wrong_page(case):
     edit_records(case, change)
 
 
-def right_quote_on_the_wrong_line(case):
+def field_on_another_page_than_its_row(case):
     def change(records):
-        field = records[pick(records, lambda r: r["vendor"]["value"] == "TXU Energy")]["amount"]
-        field["lines"] = [field["lines"][0] + 1]
+        records[txu(records)]["amount"]["page"] += 1
     edit_records(case, change)
 
 
 def two_rows_with_their_suppliers_swapped(case):
-    """Every quote is still on its stated page and line. Only the second reading can see the swap."""
+    """Every quote is still on its stated page. Only the cell reading can see the swap."""
     def change(records):
-        i = pick(records, lambda r: r["vendor"]["value"] == "TXU Energy")
-        j = i + 1
-        assert records[i]["row"]["page"] == records[j]["row"]["page"]
-        records[i]["vendor"], records[j]["vendor"] = records[j]["vendor"], records[i]["vendor"]
+        i = txu(records)
+        assert records[i]["row"]["page"] == records[i + 1]["row"]["page"]
+        records[i]["vendor"], records[i + 1]["vendor"] = records[i + 1]["vendor"], records[i]["vendor"]
     edit_records(case, change)
 
 
 def amount_taken_from_the_row_above(case):
     def change(records):
-        i = pick(records, lambda r: r["vendor"]["value"] == "TXU Energy")
+        i = txu(records)
         assert records[i - 1]["amount"]["quote"] != records[i]["amount"]["quote"]
         records[i]["amount"] = copy.deepcopy(records[i - 1]["amount"])
+    edit_records(case, change)
+
+
+def wrapped_quote_joined_into_one_line(case):
+    def change(records):
+        field = records[pick(records, lambda r: r.get("contract_number", {}).get("quote") == "26-0201a-k")]["vendor"]
+        set_text(field, field["quote"].replace("\n", " "))
+    edit_records(case, change)
+
+
+def wrapped_quote_with_its_lines_in_another_order(case):
+    def change(records):
+        field = records[pick(records, lambda r: r["bid_name"]["quote"].count("\n") == 1)]["bid_name"]
+        set_text(field, "\n".join(reversed(field["quote"].split("\n"))))
+    edit_records(case, change)
+
+
+# The ten kinds of damage that review 2026-12-27, finding F2, got past the first verifier.
+
+def last_cell_cut_short(case):
+    def change(records):
+        field = records[pick(records, lambda r: r["renewals_left"]["quote"] == "(2) 1 Year")]["renewals_left"]
+        set_text(field, "(2) 1")
+    edit_records(case, change)
+
+
+def last_cell_left_out(case):
+    def change(records):
+        del records[pick(records, lambda r: r["renewals_left"]["quote"] == "(2) 1 Year")]["renewals_left"]
+    edit_records(case, change)
+
+
+def first_cell_cut_short(case):
+    def change(records):
+        set_text(records[pick(records, lambda r: r["department"]["quote"] == "ASMGT - Facilities")]["department"],
+                 "Facilities")
+    edit_records(case, change)
+
+
+def first_cell_left_out(case):
+    def change(records):
+        del records[0]["department"]
+    edit_records(case, change)
+
+
+def bid_name_without_its_first_words(case):
+    def change(records):
+        field = records[pick(records, lambda r: r["bid_name"]["quote"] == "ARC for Overhead Door Repair")]["bid_name"]
+        set_text(field, "Overhead Door Repair")
+    edit_records(case, change)
+
+
+def bid_method_left_out(case):
+    def change(records):
+        del records[pick(records, lambda r: "bid_method" in r)]["bid_method"]
+    edit_records(case, change)
+
+
+def one_row_published_twice_and_another_lost(case):
+    def change(records):
+        twin = copy.deepcopy(records[0])
+        twin["record_id"] += "-twin"
+        records[1] = twin
+    edit_records(case, change)
+
+
+def row_number_of_another_row(case):
+    def change(records):
+        records[txu(records)]["row"]["row"] += 3
+    edit_records(case, change)
+
+
+def row_number_the_page_does_not_have(case):
+    def change(records):
+        records[txu(records)]["row"]["row"] = 99
+    edit_records(case, change)
+
+
+def cell_filled_from_another_row(case):
+    def change(records):
+        record = records[pick(records, lambda r: "vendor_state" not in r)]
+        record["vendor_state"] = {"value": "TX", "quote": "TX", "page": record["row"]["page"], "rule": "TEXT"}
     edit_records(case, change)
 
 
@@ -155,6 +248,30 @@ def name_that_is_not_its_quote(case):
     edit_records(case, change)
 
 
+def wrapped_word_joined_with_a_space(case):
+    """Review 2026-12-27, finding F1: the value the first build published, "Resoluti on"."""
+    def change(records):
+        field = records[pick(records, lambda r: r.get("bid_method", {}).get("quote") == "Resoluti\non")]["bid_method"]
+        field["value"] = "Resoluti on"
+    edit_records(case, change)
+
+
+def wrapped_word_joined_with_no_space(case):
+    """The checks do not guess the other way either. A wrapped value is its lines, as printed."""
+    def change(records):
+        field = records[pick(records, lambda r: r.get("bid_method", {}).get("quote") == "Resoluti\non")]["bid_method"]
+        field["value"] = "Resolution"
+    edit_records(case, change)
+
+
+def wrapped_name_joined_with_spaces(case):
+    def change(records):
+        field = records[pick(records, lambda r: r.get("contract_number", {}).get("quote") == "26-0201a-k")]["vendor"]
+        field["value"] = field["quote"].replace("\n", " ")
+        assert "E SRI" in field["value"] and "U nisys" in field["value"]
+    edit_records(case, change)
+
+
 # -- V4 No bare values ---------------------------------------------------------------------
 
 def field_with_a_value_and_no_quote(case):
@@ -199,6 +316,31 @@ def amount_that_does_not_say_what_it_covers(case):
     edit_records(case, change)
 
 
+def record_id_that_names_another_contract(case):
+    def change(records):
+        records[0]["record_id"] = "arlington-99-9999-00000000"
+    edit_records(case, change)
+
+
+def field_with_a_key_no_check_covers(case):
+    def change(records):
+        records[0]["vendor"]["lines"] = [11]
+    edit_records(case, change)
+
+
+def empty_cell_mark_published_as_a_value(case):
+    def change(records):
+        record = records[pick(records, lambda r: "term_end" not in r)]
+        record["term_end"] = {"value": None, "quote": "-", "page": record["row"]["page"], "rule": "M D YY"}
+    edit_records(case, change)
+
+
+def row_pointer_with_an_extra_claim(case):
+    def change(records):
+        records[0]["row"]["line"] = 11
+    edit_records(case, change)
+
+
 # -- V5 Rows reconcile ---------------------------------------------------------------------
 
 def manifest_counts_off_by_one(case):
@@ -219,7 +361,7 @@ def record_removed_from_the_staged_file(case):
 
 
 def row_left_out_of_every_count(case):
-    """The counts still add up. Only the verifier's own count of rows in the file can see it."""
+    """The counts still add up. Only the verifier's own reading of the file can see it."""
     edit_records(case, lambda records: records.pop())
 
     def change(source):
@@ -247,37 +389,77 @@ def two_records_from_one_row(case):
     edit_source(case, recount)
 
 
+def dropped_row_that_is_also_a_record(case):
+    row = case.records()[0]["row"]
+
+    def change(source):
+        source["rows"]["drops"][0].update({"page": row["page"], "row": row["row"]})
+    edit_source(case, change)
+
+
+def dropped_row_the_file_does_not_have(case):
+    def change(source):
+        source["rows"]["drops"][0]["row"] = 99
+    edit_source(case, change)
+
+
+def section_row_count_off_by_one(case):
+    def change(source):
+        source["rows"]["section_rows"] += 1
+    edit_source(case, change)
+
+
 FIXTURES = {
     "V1": [raw_file_with_one_byte_changed, raw_file_missing, record_naming_a_file_that_is_not_stored,
            record_with_another_fetch_time],
-    "V2": [quote_with_one_character_changed, right_quote_on_the_wrong_page, right_quote_on_the_wrong_line,
-           two_rows_with_their_suppliers_swapped, amount_taken_from_the_row_above],
+    "V2": [quote_with_one_character_changed, vendor_with_one_character_changed, right_quote_on_the_wrong_page,
+           field_on_another_page_than_its_row, two_rows_with_their_suppliers_swapped, amount_taken_from_the_row_above,
+           wrapped_quote_joined_into_one_line, wrapped_quote_with_its_lines_in_another_order, last_cell_cut_short,
+           last_cell_left_out, first_cell_cut_short, first_cell_left_out, bid_name_without_its_first_words,
+           bid_method_left_out, row_number_of_another_row, row_number_the_page_does_not_have,
+           cell_filled_from_another_row],
     "V3": [value_off_by_one_cent, value_with_a_digit_dropped, date_off_by_one_day, day_and_month_swapped,
            readable_amount_with_no_value, unreadable_amount_given_a_value, amount_relabeled_as_text,
-           name_that_is_not_its_quote],
+           name_that_is_not_its_quote, wrapped_word_joined_with_a_space, wrapped_word_joined_with_no_space,
+           wrapped_name_joined_with_spaces],
     "V4": [field_with_a_value_and_no_quote, field_that_is_only_a_value, computed_field_with_no_inputs,
            trade_label_the_match_words_do_not_give, staff_column_in_a_record, staged_record_already_marked_verified,
-           amount_that_does_not_say_what_it_covers],
+           amount_that_does_not_say_what_it_covers, record_id_that_names_another_contract,
+           field_with_a_key_no_check_covers, empty_cell_mark_published_as_a_value, row_pointer_with_an_extra_claim],
     "V5": [manifest_counts_off_by_one, drop_with_no_reason, record_removed_from_the_staged_file,
-           row_left_out_of_every_count, staged_file_changed_after_the_run_logged_it, two_records_from_one_row],
+           row_left_out_of_every_count, staged_file_changed_after_the_run_logged_it, two_records_from_one_row,
+           one_row_published_twice_and_another_lost, dropped_row_that_is_also_a_record,
+           dropped_row_the_file_does_not_have, section_row_count_off_by_one],
 }
 # Fixtures that must fail their own check and no other.
 ONLY_THAT_CHECK = {
-    quote_with_one_character_changed, right_quote_on_the_wrong_line, two_rows_with_their_suppliers_swapped,
-    amount_taken_from_the_row_above, value_off_by_one_cent, value_with_a_digit_dropped, date_off_by_one_day,
-    day_and_month_swapped, readable_amount_with_no_value, unreadable_amount_given_a_value, name_that_is_not_its_quote,
+    record_with_another_fetch_time,
+    quote_with_one_character_changed, field_on_another_page_than_its_row, amount_taken_from_the_row_above,
+    wrapped_quote_joined_into_one_line, last_cell_cut_short,
+    last_cell_left_out, first_cell_cut_short, first_cell_left_out, bid_method_left_out, cell_filled_from_another_row,
+    value_off_by_one_cent, value_with_a_digit_dropped, date_off_by_one_day, day_and_month_swapped,
+    readable_amount_with_no_value, unreadable_amount_given_a_value, amount_relabeled_as_text,
+    name_that_is_not_its_quote, wrapped_word_joined_with_a_space, wrapped_word_joined_with_no_space,
+    wrapped_name_joined_with_spaces,
     computed_field_with_no_inputs, trade_label_the_match_words_do_not_give, staff_column_in_a_record,
-    staged_record_already_marked_verified, amount_that_does_not_say_what_it_covers, manifest_counts_off_by_one,
-    drop_with_no_reason, record_removed_from_the_staged_file, row_left_out_of_every_count,
-    staged_file_changed_after_the_run_logged_it, record_with_another_fetch_time,
+    staged_record_already_marked_verified, amount_that_does_not_say_what_it_covers,
+    record_id_that_names_another_contract, empty_cell_mark_published_as_a_value,
+    manifest_counts_off_by_one, drop_with_no_reason, record_removed_from_the_staged_file, row_left_out_of_every_count,
+    staged_file_changed_after_the_run_logged_it, dropped_row_that_is_also_a_record,
+    dropped_row_the_file_does_not_have, section_row_count_off_by_one,
 }
 # The fixtures SPEC.md section 5 names for each check.
 SPEC_FIXTURES = {
     "V1": {raw_file_with_one_byte_changed},
-    "V2": {quote_with_one_character_changed, right_quote_on_the_wrong_page},
-    "V3": {value_off_by_one_cent, date_off_by_one_day},
-    "V4": {field_with_a_value_and_no_quote},
-    "V5": {manifest_counts_off_by_one, drop_with_no_reason},
+    "V2": {quote_with_one_character_changed, right_quote_on_the_wrong_page, two_rows_with_their_suppliers_swapped,
+           wrapped_quote_joined_into_one_line, first_cell_cut_short, first_cell_left_out, last_cell_cut_short,
+           last_cell_left_out, bid_name_without_its_first_words, bid_method_left_out},
+    "V3": {value_off_by_one_cent, date_off_by_one_day, readable_amount_with_no_value, amount_relabeled_as_text,
+           wrapped_name_joined_with_spaces},
+    "V4": {field_with_a_value_and_no_quote, computed_field_with_no_inputs, staff_column_in_a_record,
+           record_id_that_names_another_contract},
+    "V5": {manifest_counts_off_by_one, drop_with_no_reason, row_left_out_of_every_count,
+           one_row_published_twice_and_another_lost},
 }
 
 
@@ -314,7 +496,7 @@ def test_every_check_is_listed_and_an_unbuilt_one_is_never_passed(case):
 
 def test_the_verifier_imports_nothing_from_the_pipeline():
     files = sorted((REPO / "verify").glob("*.py"))
-    assert files
+    assert {path.name for path in files} >= {"verify.py", "gridread.py"}
     for path in files:
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = []
@@ -334,8 +516,8 @@ def test_a_passing_source_is_published_with_only_the_flag_changed(case):
     body = case.verify()
     assert body["result"] == "pass"
     source = next(s for s in body["sources"] if s["id"] == ARLINGTON_ID)
-    assert source["verdict"] == "pass" and source["records_checked"] == 338
-    assert source["published"]["records"] == 338 and source["published"]["changed"] is True
+    assert source["verdict"] == "pass" and source["records_checked"] == 333
+    assert source["published"]["records"] == 333 and source["published"]["changed"] is True
     published = [json.loads(line) for line in case.published.read_text(encoding="utf-8").splitlines()]
     assert all(record["verified"] is True for record in published)
     assert [{**record, "verified": False} for record in published] == case.records()
@@ -393,10 +575,44 @@ def test_verifier_m_d_yyyy(quote, value):
     assert verify.m_d_yyyy(quote) == value
 
 
-def test_run_found_needs_the_cells_in_order_with_a_bounded_gap():
-    page = "Finance 16-0134 PS DA Pat Doe Electricity Supply TXU Energy TX $5.00".split()
-    row = [["Finance"], ["16-0134"], ["PS"], None, ["Electricity", "Supply"], ["TXU", "Energy"], ["TX"], ["$5.00"]]
-    assert verify.run_found(page, row, max_gap=6)
-    assert not verify.run_found(page, row, max_gap=2)
-    assert not verify.run_found(page, row[:5] + [["TX"], ["TXU", "Energy"], ["$5.00"]], max_gap=6)
-    assert not verify.run_found(page, row[:-1] + [["$5.01"]], max_gap=6)
+def test_the_verifier_and_the_pipeline_use_different_pdf_readers():
+    def imports(folder):
+        found = set()
+        for path in (REPO / folder).glob("*.py"):
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if isinstance(node, ast.Import):
+                    found |= {alias.name.split(".")[0] for alias in node.names}
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    found.add(node.module.split(".")[0])
+        return found
+
+    readers = {"pdfplumber", "pdfminer", "pypdf", "pypdfium2", "fitz", "pymupdf"}
+    assert imports("verify") & readers == {"pypdfium2"}
+    assert imports("pipeline") & readers == {"pdfplumber", "pypdf"}
+
+
+# -- the verifier's own reading of the file ---------------------------------------------------
+
+def test_the_grid_reading_finds_every_row_and_keeps_each_line():
+    import yaml
+
+    from tests.conftest import ARLINGTON_PDF
+    from verify import gridread
+
+    register = yaml.safe_load((REPO / "config" / "registers.yaml").read_text(encoding="utf-8"))["registers"][0]
+    names = [c["name"] for c in register["columns"]]
+    spans = [c.get("grid_columns", 1) for c in register["columns"]]
+    grid = gridread.read_list(ARLINGTON_PDF, names, spans)
+    assert len(grid["rows"]) == 339 and grid["section_rows"] == 31
+    first = grid["rows"][(1, 1)]  # the row a short extra rule runs through. It is still one row.
+    assert first[1] == ["25-0267"] and first[6] == ["Oracle Elevator Holdco, Inc.,", "dba Elevated Facility Services"]
+    assert first[8] == ["$150,000.00"] and first[10] == ["9 2 25"] and first[11] == ["8 31 26"]
+    resolution = next(cells for cells in grid["rows"].values() if cells[1] == ["24-0169"])
+    assert resolution[2] == ["Resoluti", "on"]
+    assert grid["rows"][(3, 31)][1] == ["25-0074R1"]  # commas and an apostrophe stay on their line
+    assert grid["rows"][(3, 31)][6] == ["JDB Towing, LLC, dba Beard's", "Towing"]
+
+    with pytest.raises(gridread.GridError, match="header"):
+        gridread.read_list(ARLINGTON_PDF, ["Agency"] + names[1:], spans)
+    with pytest.raises(gridread.GridError, match="columns"):
+        gridread.read_list(ARLINGTON_PDF, names[:-1], spans[:-1])

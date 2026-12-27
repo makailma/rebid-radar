@@ -64,7 +64,8 @@ def run_source(root: Path, log: RunLog, fetcher: Fetcher, source: dict, register
             entry["state"] = "fetch failed"
             entry["error"] = result.error
             return entry
-        log.end(step, status="ok", sha256=result.sha256, already_stored=result.already_stored)
+        log.end(step, status="ok", sha256=result.sha256, already_stored=result.already_stored,
+                reused=bool(document.get("reused")))
         if not result.stored_path.endswith(".pdf"):
             entry["state"] = "parse failed"
             entry["error"] = "the source did not return a PDF"
@@ -99,6 +100,7 @@ def run_source(root: Path, log: RunLog, fetcher: Fetcher, source: dict, register
             "fetched_at": first["fetched_at"],
             "run_id": first["run_id"],
             "trades": trades,
+            "withhold": {str(item["contract_number"]): item["reason"] for item in register.get("withhold") or []},
         }
 
         step = f"parse:{source_id}"
@@ -127,8 +129,11 @@ def run_source(root: Path, log: RunLog, fetcher: Fetcher, source: dict, register
         section_rows += parsed.section_rows
         drops.extend(parsed.dropped)
         for record in unconfirmed:
-            hint = " ".join([record.get("contract_number", {}).get("value", ""), record["vendor"]["value"]]).strip()
-            drops.append({"page": record["row"]["page"], "reason": crossread.REASON, "hint": hint[:80]})
+            hint = " ".join((record.get("contract_number", {}).get("quote", "") + " " + record["vendor"]["quote"]).split())
+            drops.append({"page": record["row"]["page"], "row": record["row"]["row"], "reason": crossread.REASON,
+                          "hint": hint[:80]})
+        for drop in drops:
+            drop.setdefault("source_sha256", result.sha256)
         records.extend(kept)
 
     by_reason: dict[str, int] = {}

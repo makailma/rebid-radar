@@ -8,8 +8,8 @@ import pytest
 import yaml
 
 from pipeline import crossread, parse_registers
-from pipeline.parse_registers import (ParseError, match_trades, on_line, parse_arlington_v1, place_fragments,
-                                      read_m_d_yy, read_mdy4, read_usd)
+from pipeline.parse_registers import (ParseError, match_trades, on_line, parse_arlington_v2, read_m_d_yy, read_mdy4,
+                                      read_usd, record_id)
 from tests.conftest import ARLINGTON_ID, ARLINGTON_PDF, ARLINGTON_SHA, ARLINGTON_TEXT, REPO
 
 TRADES = yaml.safe_load((REPO / "config" / "trades.yaml").read_text(encoding="utf-8"))["trades"]
@@ -25,7 +25,7 @@ CONTEXT = {
 
 @pytest.fixture(scope="module")
 def parsed():
-    return parse_arlington_v1(ARLINGTON_PDF, ARLINGTON_TEXT, CONTEXT)
+    return parse_arlington_v2(ARLINGTON_PDF, ARLINGTON_TEXT, CONTEXT)
 
 
 def by_vendor(parsed, name):
@@ -68,20 +68,22 @@ def test_on_line_matches_whole_words_only():
     assert on_line("a b c", "a b c")
 
 
-def test_place_fragments_balances_around_the_row_and_refuses_a_missing_line():
-    lines = ["Acme Paving", "Finance 1 SB Street Repair TX $5.00", "Company, LLC", "Other 2 SB Roof TX $6.00"]
-    assert place_fragments(lines, ["Acme Paving", "Company, LLC"], anchor=1) == [0, 2]
-    assert place_fragments(lines, ["Street Repair"], anchor=1) == [1]
-    assert place_fragments(lines, ["Acme Paving", "Not There"], anchor=1) is None
-    assert place_fragments(lines, ["Company, LLC", "Acme Paving"], anchor=1) is None  # out of order
-
-
 def test_trade_match_is_whole_words_without_case():
     assert match_trades("ARC for Mowing Services", TRADES)["value"] == ["mowing-and-grounds"]
     assert match_trades("Snowmowing study", TRADES)["value"] == []
     label = match_trades("HVAC and Plumbing Repair", TRADES)
     assert label["value"] == ["hvac", "plumbing"]
     assert label["computed"] is True and label["inputs"] == ["bid_name"]
+    # A match word may sit across a line break of the bid name.
+    assert match_trades("Annual Contract for Grounds\nMaintenance of Medians", TRADES)["value"] == ["mowing-and-grounds"]
+
+
+def test_record_id_ignores_where_the_text_wraps():
+    one = record_id("arlington", "24-0169", "Acme Paving\nCompany, LLC", "Street Repair")
+    assert one == record_id("arlington", "24-0169", "Acme\nPaving Company, LLC", "Street\nRepair")
+    assert one.startswith("arlington-24-0169-") and len(one.rsplit("-", 1)[1]) == 8
+    assert one != record_id("arlington", "24-0169", "Acme Paving Company, Inc.", "Street Repair")
+    assert record_id("arlington", "", "Acme", "Repair").startswith("arlington-none-")
 
 
 def test_a_row_with_no_first_cell_continues_the_row_above():
@@ -97,15 +99,18 @@ def test_every_row_of_the_stored_file_is_counted(parsed):
     assert len(parsed.records) + len(parsed.dropped) == parsed.rows_in
     assert parsed.dropped == []
     assert len({r["record_id"] for r in parsed.records}) == 339
-    assert len({(r["row"]["page"], r["row"]["line"]) for r in parsed.records}) == 339
+    assert len({(r["row"]["page"], r["row"]["row"]) for r in parsed.records}) == 339
+    assert parsed.records[0]["row"] == {"page": 1, "row": 1}
 
 
 def test_a_plain_row_is_read_as_written(parsed):
     record = by_vendor(parsed, "TXU Energy")
     assert record["contract_number"]["value"] == "16-0134"
     assert record["bid_name"]["value"] == "Electricity Supply"
-    assert record["amount"] == {"value": 55000000.0, "quote": "$55,000,000.00", "page": 3,
-                                "lines": record["amount"]["lines"], "rule": "USD", "basis": "as listed"}
+    assert record["amount"] == {"value": 55000000.0, "quote": "$55,000,000.00", "page": 3, "rule": "USD",
+                                "basis": "as listed"}
+    assert record["vendor"] == {"value": "TXU Energy", "quote": "TXU Energy", "page": 3, "rule": "TEXT"}
+    assert record["row"]["page"] == 3 and record["parser"] == "arlington_v2"
     assert record["origin_date"]["value"] == "2016-06-30" and record["origin_date"]["quote"] == "6/30/2016"
     assert record["term_start"]["value"] == "2017-06-01" and record["term_start"]["quote"] == "6 1 17"
     assert record["term_end"]["value"] == "2026-12-31" and record["term_end"]["quote"] == "12 31 26"
@@ -114,14 +119,30 @@ def test_a_plain_row_is_read_as_written(parsed):
     assert record["fetched_at"] == CONTEXT["fetched_at"] and record["run_id"] == CONTEXT["run_id"]
 
 
-def test_a_wrapped_name_keeps_each_line_and_its_line_number(parsed):
-    record = by_vendor(parsed, "Oracle Elevator Holdco, Inc., dba Elevated Facility Services")
-    vendor = record["vendor"]
-    assert vendor["quote"] == "Oracle Elevator Holdco, Inc.,\ndba Elevated Facility Services"
-    assert len(vendor["lines"]) == 2 and vendor["lines"][0] < record["row"]["line"] < vendor["lines"][1]
-    stored = (ARLINGTON_TEXT / "page-0001.txt").read_text(encoding="utf-8").split("\n")
-    for fragment, number in zip(vendor["quote"].split("\n"), vendor["lines"]):
-        assert fragment in " ".join(stored[number - 1].split())
+def test_a_wrapped_name_keeps_each_line(parsed):
+    record = by_vendor(parsed, "Oracle Elevator Holdco, Inc.,\ndba Elevated Facility Services")
+    assert record["vendor"]["quote"] == "Oracle Elevator Holdco, Inc.,\ndba Elevated Facility Services"
+    stored = [" ".join(line.split()) for line in (ARLINGTON_TEXT / "page-0001.txt").read_text(encoding="utf-8").split("\n")]
+    for line in record["vendor"]["quote"].split("\n"):
+        assert any(line in stored_line for stored_line in stored)
+
+
+def test_a_word_split_by_a_wrap_is_not_joined(parsed):
+    """Review 2026-12-27, finding F1. The list prints Resolution as "Resoluti" and "on", and ESRI and Unisys
+    each over two lines. A value joined with spaces said "Resoluti on", "E SRI" and "U nisys"."""
+    by_number = {r["contract_number"]["quote"]: r for r in parsed.records if "contract_number" in r}
+    assert by_number["24-0169"]["bid_method"] == {"value": "Resoluti\non", "quote": "Resoluti\non", "page": 4,
+                                                  "rule": "TEXT"}
+    vendor = by_number["26-0201a-k"]["vendor"]
+    assert vendor["value"] == vendor["quote"] == ("Dell/SHI/CDW/Insight/NetSync/E\nSRI/PTG\n"
+                                                  "/Carasoft/CyberOne/Microsoft/U\nnisys")
+    wrapped = 0
+    for record in parsed.records:
+        for name, field in record.items():
+            if isinstance(field, dict) and field.get("rule") == "TEXT":
+                assert field["value"] == field["quote"], (record["record_id"], name)
+                wrapped += "\n" in field["quote"]
+    assert wrapped == 184  # every wrapped cell of the stored file keeps its line breaks
 
 
 def test_an_empty_cell_leaves_the_field_out(parsed):
@@ -152,7 +173,8 @@ def test_staff_columns_never_reach_a_record(parsed):
         fields = {k: v for k, v in record.items() if isinstance(v, dict) and k != "row"}
         assert set(fields) <= allowed
         for field in fields.values():
-            assert not isinstance(field.get("value"), str) or field["value"] not in staff
+            assert not isinstance(field.get("value"), str) or " ".join(field["value"].split()) not in staff
+            assert "lines" not in field
 
 
 def test_a_row_the_stored_text_does_not_show_is_dropped_with_a_reason(tmp_path):
@@ -162,10 +184,20 @@ def test_a_row_the_stored_text_does_not_show_is_dropped_with_a_reason(tmp_path):
     body = page.read_text(encoding="utf-8")
     assert body.count("$55,000,000.00") == 1
     page.write_text(body.replace("$55,000,000.00", "$55,000,000.01"), encoding="utf-8")
-    result = parse_arlington_v1(ARLINGTON_PDF, text_dir, CONTEXT)
+    result = parse_arlington_v2(ARLINGTON_PDF, text_dir, CONTEXT)
     assert result.rows_in == 339 and len(result.records) == 338
-    assert result.dropped == [{"page": 3, "reason": "the row's amount and dates are not on one line of the stored text",
-                               "hint": "16-0134 TXU Energy"}]
+    assert len(result.dropped) == 1
+    dropped = result.dropped[0]
+    assert dropped["page"] == 3 and dropped["hint"] == "16-0134 TXU Energy"
+    assert dropped["reason"] == "the amount is not in the stored page text as printed"
+    assert (3, dropped["row"]) not in {(r["row"]["page"], r["row"]["row"]) for r in result.records}
+
+
+def test_a_held_back_contract_is_dropped_with_its_reason_and_no_name():
+    context = dict(CONTEXT, withhold={"16-0134": "a test reason"})
+    result = parse_arlington_v2(ARLINGTON_PDF, ARLINGTON_TEXT, context)
+    assert result.rows_in == 339 and len(result.records) == 338
+    assert [(d["reason"], d["hint"]) for d in result.dropped] == [("held back: a test reason", "16-0134")]
 
 
 def test_a_changed_header_stops_the_parser(monkeypatch):
@@ -173,7 +205,7 @@ def test_a_changed_header_stops_the_parser(monkeypatch):
     header[8] = "Contract Amount"
     monkeypatch.setattr(parse_registers, "ARLINGTON_HEADER", header)
     with pytest.raises(ParseError, match="header row changed"):
-        parse_arlington_v1(ARLINGTON_PDF, ARLINGTON_TEXT, CONTEXT)
+        parse_arlington_v2(ARLINGTON_PDF, ARLINGTON_TEXT, CONTEXT)
 
 
 # -- second reading ------------------------------------------------------------------
@@ -181,7 +213,7 @@ def test_a_changed_header_stops_the_parser(monkeypatch):
 def test_second_reading_drops_only_rows_the_other_reader_does_not_show_in_order(parsed):
     kept, unconfirmed = crossread.confirm(parsed.records, ARLINGTON_PDF, REGISTER)
     assert len(kept) == 338
-    assert [r["vendor"]["value"] for r in unconfirmed] == ["Oracle Elevator Holdco, Inc., dba Elevated Facility Services"]
+    assert [r["vendor"]["quote"] for r in unconfirmed] == ["Oracle Elevator Holdco, Inc.,\ndba Elevated Facility Services"]
 
 
 def test_second_reading_refuses_a_supplier_moved_to_another_row(parsed):
