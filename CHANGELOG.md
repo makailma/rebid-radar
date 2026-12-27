@@ -2,6 +2,25 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-27, Driver run 1: the scheduled daily run is late
+
+Step taken: "Next step" 1 and 2, read the runs and count for G1. No code, config, spec or data changed.
+
+Failed
+- The daily run due at 11:07 UTC had not started at 12:52 UTC. GitHub lists 0 scheduled runs for this repo, ever.
+  The workflow is active and on main. Cause not proven. GitHub's docs allow delays and drops (STATE.md R-17).
+- G1 stays open. Count: 1 of 3 runs, 0 of 2 from the schedule. This is not a gate failure. The count stays at 1.
+- STATE.md R-3 said the manifest records repo growth. It does not. The line is corrected and the growth measured.
+
+Passed
+- 152 tests on main at c275279, in the Driver's workspace.
+- Run 2026-12-27T0911Z checked again on a private copy: V1 to V5 pass, the parser gives the staged file byte for
+  byte, the published file differs only in the verified flag, and all 14 output hashes match. 339 rows in, 333
+  published, 6 dropped with reasons.
+
+Blocked on Makai
+- Nothing new. B6 is done: this run was on the planned model. D1 and D2 have no answer yet, so the defaults hold.
+
 ## 2026-12-27, kickoff chat continued: G1 review FAIL and the fix (Builder, Fable 5.2)
 
 A failed gate is a design step in the model plan: Fable 5.2 at High, Max for the verifier. This chat ran on

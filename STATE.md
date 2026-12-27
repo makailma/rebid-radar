@@ -3,8 +3,8 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-27, by the Builder in the kickoff chat, after the first G1 review (FAIL) and daily run
-2026-12-27T0911Z on the fixed code.
+Last updated: 2026-12-27, by the Driver, first scheduled Driver run, 12:44 to 12:52 UTC. No scheduled daily run
+had started by then.
 
 ## Driver status
 
@@ -14,6 +14,8 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 - Phase: M1 Registers. The first G1 review returned FAIL on 2026-12-27. See reviews/2026-12-27.md. The fix is
   built, tested and pushed. G1 now waits for runs on the fixed code, then a second review.
+- Missing: the scheduled daily run of 2026-12-27, due at 11:07 UTC. At 12:52 UTC GitHub listed 0 runs started by
+  the schedule, ever. The workflow is active, on main, with the cron line in place. See "Next step" 1 and R-17.
 - What failed. F1: two published values were wrong. A wrapped cell was joined with a space, which split a word:
   "Resoluti on" and "E SRI ... U nisys". The verifier used the same rule, so it passed them. F2: the Reviewer
   damaged staged records in ten ways and the verifier passed each one.
@@ -42,14 +44,23 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 One step per run, in this order:
 
-1. Read the daily runs since 2026-12-27T0911Z. Each is a commit named "run <run_id>: daily, verifier <outcome>".
+1. Look for scheduled runs first:
+   `gh api 'repos/makailma/rebid-radar/actions/runs?event=schedule'`. The run due on 2026-12-27 at 11:07 UTC had
+   not started at 12:52 UTC. It may come late (R-17).
+   - A late run counts like any other, if it passes.
+   - No scheduled run at all by the Driver run of 2026-12-28: move the cron line in .github/workflows/daily.yml to
+     another hour and minute, match RUNBOOK.md, push, and log it. That file is not in pipeline/, verify/ or
+     config/, so the count stands. Do not start runs by hand to fill the count. They do not count as scheduled.
+   - Still none by the Driver run of 2026-12-30: write the evidence here and tell Makai the schedule does not fire.
+   Then read the daily runs since 2026-12-27T0911Z. Each is a commit named "run <run_id>: daily, verifier <outcome>".
    If one failed, read runs/<run_id>/checks.json and fix the cause with a test before anything else. Never
    change a fixture to make a check pass. A change to pipeline/, verify/ or config/ sets the G1 count back to 0.
 2. Count runs for G1. The rule, set after review note N2: 3 straight passing runs on the fixed code, at least 2
    of them started by the schedule, and at least 1 of those with a real request to the agency (the document is
    not marked "reused" in the manifest). Run 0911Z is the first. It was started by hand and read the stored
-   file. The schedule had never fired before 2026-12-27 11:07 UTC. If no scheduled run appears, check Actions
-   first (R-11). The count can be met by the scheduled run of 2026-12-28 at the earliest.
+   file. Count now: 1 of 3, 0 of 2 from the schedule, 0 of 1 with a real request. The count can be met by
+   the scheduled run of 2026-12-28 at the earliest, and only if the one due on 2026-12-27 still comes. If it does
+   not, 2026-12-29.
 3. When the count is met, ask the project's coordinator for a new Reviewer session for gate G1, on Fable 5.2 at
    Max, with REVIEWER.md as its only brief. Say it is the second review and that reviews/2026-12-27.md names
    what the first one found. The Builder and the Driver never write the review.
@@ -80,7 +91,7 @@ It does not prove the contract ended, because a renewal may not be in the file y
 | Gate | Status | Failures | Evidence |
 |---|---|---|---|
 | G0 | closed, passed, 2026-12-27 | 0 | 9 sources stored in runs/2026-12-27T0648Z/manifest.json and 9 in runs/2026-12-27T0637Z/manifest.json. Counts below. |
-| G1 | open | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Two wrong published values (F1) and ten kinds of damage the verifier passed (F2). Fix: commits 1cf593a, 27dbd79, 29001fa. Run 2026-12-27T0911Z passed on the fixed code. Open: the run count in "Next step", then a second review. |
+| G1 | open | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Two wrong published values (F1) and ten kinds of damage the verifier passed (F2). Fix: commits 1cf593a, 27dbd79, 29001fa. Run 2026-12-27T0911Z passed on the fixed code. Count: 1 of 3 runs, 0 of 2 from the schedule. Open: the run count in "Next step", then a second review. |
 | G2 | not started | 0 | |
 | G3 | not started | 0 | |
 | G4 | not started | 0 | |
@@ -120,7 +131,7 @@ Each item is reported to Makai once. "Reported" holds the date it was reported.
 | B3 | Go-live | Add the DNS record and create the analytics account. Exact values come in the go-live kit at M3. | not yet due |
 | B4 | M5 | Create the email service account and enter its key in the repo's secret store. | not yet due |
 | B5 | M6 | Open the payment account, enter its key, supply a business mailing address, and get a short legal read of the terms and disclaimer page. | not yet due |
-| B6 | The model plan | A scheduled task here runs on the project's model. To put the Driver on Opus 5.6, set the project's model to Opus 5.6. This also changes new chats in the project. | 2026-12-26 |
+| B6 | Done 2026-12-27 | A scheduled task here runs on the project's model. To put the Driver on Opus 5.6, set the project's model to Opus 5.6. This also changes new chats in the project. Done: the Driver run of 2026-12-27 was on it. | 2026-12-26 |
 
 ## Questions put to Makai
 
@@ -205,13 +216,16 @@ Read from GitHub's docs on 2026-12-26.
   (contact_patterns). If Makai wants them out of public view, the repo goes private and staging moves off
   free Pages.
 - R-3. Repo size. Daily raw files add up toward the 1 GB guide. Files are stored by hash, so an unchanged
-  file adds nothing. M1 checks growth per run and records it in the manifest.
+  file adds nothing to raw/. Measured 2026-12-27: raw/ 26.4 MB, text/ 2.2 MB, all git history packed 17 MB. A
+  daily run on an unchanged file adds a run folder of 12 to 14 KB. That is about 5 MB a year (computed: 13.7 KB x
+  365). A changed Arlington file adds about 0.4 MB. The manifest does not record growth, though this line once
+  said so. Adding it changes pipeline/, so it waits until G1 closes.
 - R-4. The Legistar sites and API answered 403 to the bot in every round, for McKinney and Dallas. That route is
   closed. The Comptroller's list, the pack's expansion roadmap, is closed by robots.txt too. New agencies are
   found by search, one at a time.
-- R-5. The Driver is not on its planned model. A scheduled task in this project takes no model or effort of
-  its own. Each run uses the project's model and effort. The plan calls for Opus 5.6 at Extra high. Only
-  Makai can change the project's model. The same will hold for the Reviewer and the Extractor.
+- R-5. A scheduled task in this project takes no model or effort of its own. It uses the project's. The Driver
+  run of 2026-12-27 was on the planned model, so B6 is done. The same setting will put the weekly Reviewer (M3)
+  and Extractor (M4) on the Driver's model, not theirs. Settle that before M3.
 - R-6. Arlington's file was last modified on 2026-07-10. Of 328 verified rows with an end date, 126 end before
   2026-12-27 and 111 end in the next 180 days. The site must show the file's date and must not call a past row active.
 - R-7. Few trades reach the 5-row minimum. Verified Arlington rows by trade: mowing 18, concrete 11, HVAC 5,
@@ -235,6 +249,14 @@ Read from GitHub's docs on 2026-12-26.
   drawn lines needs another reading.
 - R-16. The stored Arlington PDF names a person as its author in the file's own metadata (review note N10). No
   record holds it. It is readable in the public repo. Same class as R-2.
+- R-17. GitHub does not promise a scheduled run on time, or at all. Its docs say a scheduled run can be delayed
+  when load is high, and that some queued jobs may be dropped.
+  <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows>
+  One user with a new public repo reports runs 8 to 14 hours late and one day dropped. That is a user report,
+  not GitHub's word: <https://github.com/orgs/community/discussions/201738>. This repo was created on 2026-12-27.
+  What it touches: the Driver starts at 12:43 UTC and will miss a late run until the next day. A dropped day
+  could break the 14 straight runs at G3 and the 30 days at the finish line. Before M3 starts, decide how a dropped
+  day counts and whether the Driver may start a missed run. A threshold cannot change once its phase begins (G-1).
 
 ## Model plan
 
