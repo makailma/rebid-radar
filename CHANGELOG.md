@@ -2,6 +2,52 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-27, kickoff chat continued: G1 review FAIL and the fix (Builder, Fable 5.2)
+
+A failed gate is a design step in the model plan: Fable 5.2 at High, Max for the verifier. This chat ran on
+Fable 5.2.
+
+Failed
+- Gate G1, first review: FAIL. reviews/2026-12-27.md. One failure counted at G1.
+- F1. Two published values were wrong, in data/records/ in the public repo, runs 0751Z to 0806Z. No page existed.
+  - arlington-24-0169-e26e9e2e, bid method: "Resoluti on". The list prints "Resoluti" and "on" on two lines.
+    Now arlington-24-0169-6e0e1e15, value "Resoluti" and "on" as two lines.
+  - arlington-26-0201a-k-b3a98b7f, supplier: "...NetSync/E SRI/PTG /Carasoft/.../U nisys". The list prints the
+    name over four lines. Now arlington-26-0201a-k-d24370cb, the four lines as printed.
+  - Cause: the parser joined the lines of a wrapped cell with a space. The verifier used the same rule, so it
+    passed the wrong values and would have failed the right ones. A check that cannot fail is a defect.
+- F2. The Reviewer damaged staged records in ten ways and the first verifier passed all ten.
+- The 3 runs counted toward G1 were started by hand within 4 minutes (N2). They no longer count.
+- The Arlington file was fetched 12 times in 93 minutes, and a 403 was asked again by the next run (N9).
+- 6 of 339 rows are not published now, up from 1. Five are held back by choice. See below.
+
+Passed
+- The spec changed before the code: commits 1cf593a and 27dbd79. Code: 29001fa.
+- Text rule: a text value is its quote, line for line. 184 wrapped cells keep their line breaks.
+  Test that fails before the fix and passes after it: test_a_word_split_by_a_wrap_is_not_joined in
+  tests/test_parse_registers.py. At commit 775c3ad the published value was "Resoluti on" and run
+  2026-12-27T0806Z passed V2 and V3 on it. Fixtures wrapped_word_joined_with_a_space and
+  wrapped_name_joined_with_spaces in tests/test_verify.py are that same state. Both fail V3 now.
+- New verifier. It reads the stored PDF itself with PDFium along the drawn grid (verify/gridread.py) and checks
+  every field of every record against the cell of its own row. It also checks the record ID, that no row is
+  used twice, and that every contract row is one record or one dropped row. Its reading and the pipeline's
+  agree on all 3,729 cells of the stored file. A test holds the verifier to PDFium and the pipeline to
+  pdfplumber and pypdf.
+- One fixture for each of the ten F2 cases. All ten fail their check now. 63 fixtures in all, 152 tests pass.
+- Corrections log started: data/corrections.jsonl, 2 lines.
+- Record IDs changed for every record. The hash now ignores where the text wraps.
+- Ask rules: one address at most once in 20 hours, and a refused address is not asked again. Two tests.
+- Run 2026-12-27T0911Z on the runner, fixed code: 339 rows in, 333 verified, 6 dropped with reasons, V1 to V5
+  pass. It read the stored file and made no request to Arlington.
+
+Held back
+- 26-0110, 26-0043, 26-0023, 22-0003AR4, 26-0101: the supplier is printed as a person's name with no business
+  name (N4). Held back in config/registers.yaml under hard rule 4 until Makai decides.
+
+Needs Makai
+- D1: show or hold back the five rows above. Default in force: held back.
+- D2: keep or leave off supply contracts on trade pages (N1). Default in force: kept.
+
 ## 2026-12-27, kickoff chat continued: G1 runs, trade words, Dallas (Builder, Fable 5.2)
 
 Failed

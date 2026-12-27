@@ -3,7 +3,8 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-27, by the Builder in the kickoff chat, after daily run 2026-12-27T0806Z.
+Last updated: 2026-12-27, by the Builder in the kickoff chat, after the first G1 review (FAIL) and daily run
+2026-12-27T0911Z on the fixed code.
 
 ## Driver status
 
@@ -11,14 +12,29 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 ## Now
 
-- Phase: M1 Registers. The build work is done. G1 waits for the Reviewer.
-- Repo: https://github.com/makailma/rebid-radar, public. It uses SHA-256 object hashes.
-- Working: 6 daily runs on the GitHub runner, all passed. Each: 339 rows in, 338 verified, 1 dropped with a
-  reason, V1 to V5 pass. Verified records are in data/records/arlington-contract-list.jsonl. 124 tests pass.
-- Dropped row: contract 25-0267 on page 1. The second PDF reader does not show its cells in order.
-- Weak: 55 of the 338 rows match one of the 12 trades. 5 trades reach 5 rows: mowing 19, concrete 11, HVAC 5,
-  janitorial 5, electrical 5. See R-7.
-- Stale: the Arlington file was last modified on 2026-07-10. 127 of its 333 dated rows have ended. See R-6.
+- Phase: M1 Registers. The first G1 review returned FAIL on 2026-12-27. See reviews/2026-12-27.md. The fix is
+  built, tested and pushed. G1 now waits for runs on the fixed code, then a second review.
+- What failed. F1: two published values were wrong. A wrapped cell was joined with a space, which split a word:
+  "Resoluti on" and "E SRI ... U nisys". The verifier used the same rule, so it passed them. F2: the Reviewer
+  damaged staged records in ten ways and the verifier passed each one.
+- The fix, commits 1cf593a, 27dbd79 and 29001fa. The spec changed before the code.
+  - A text value is its quote, line for line. Nothing joins two lines. The site must show a wrapped value as
+    its lines and must not join them (SPEC.md R3a).
+  - The verifier reads the stored PDF itself with PDFium, by the drawn grid (verify/gridread.py). It checks
+    each field against the cell of its own row, the record ID, that no row is used twice, and that every
+    contract row is one record or one dropped row. Its reading agreed with the pipeline's on all 3,729 cells.
+  - 63 fixtures, one for each of the ten F2 cases and three for F1. Each fails its check. 152 tests pass.
+  - The two wrong values are logged in data/corrections.jsonl. Record IDs changed for every record.
+- Working: run 2026-12-27T0911Z on the GitHub runner, fixed code. 339 rows in, 333 verified, 6 dropped with
+  reasons, V1 to V5 pass. It made no request to Arlington. It read the stored file (see Choices, "Asking a site").
+- Dropped rows, 6:
+  - Contract 25-0267, page 1 row 1. The pipeline's second reader (pypdf) does not show its cells in order.
+    PDFium and pdfplumber both read it as one row. Leave it dropped until G1 closes.
+  - Held back in config/registers.yaml: 26-0110, 26-0043, 26-0023, 22-0003AR4, 26-0101. Each prints a person's
+    name as the supplier with no business name. Hard rule 4. Makai was asked on 2026-12-27 (D1 below).
+- Weak: 54 of the 333 rows match one of the 12 trades. 5 trades reach 5 rows: mowing 18, concrete 11, HVAC 5,
+  janitorial 5, electrical 5. See R-7 and D2.
+- Stale: the Arlington file was last modified on 2026-07-10. 126 of its 328 dated rows have ended. See R-6.
 - Dallas and Fort Worth are launch agencies with nothing published. Their records name the vendor in prose, so
   they wait for the Extractor at M4. The daily run lists them as "no parser yet" and does not fetch them.
 
@@ -26,22 +42,31 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 One step per run, in this order:
 
-1. Read the daily runs since the last update. Each is a commit named "run <run_id>: daily, verifier <outcome>".
+1. Read the daily runs since 2026-12-27T0911Z. Each is a commit named "run <run_id>: daily, verifier <outcome>".
    If one failed, read runs/<run_id>/checks.json and fix the cause with a test before anything else. Never
-   change a fixture to make a check pass.
-2. G1, second half: a Reviewer pass on 15 records, in a separate session that has not seen the build work. It
-   was asked of the project's coordinator on 2026-12-27. The review lands in reviews/<date>.md.
+   change a fixture to make a check pass. A change to pipeline/, verify/ or config/ sets the G1 count back to 0.
+2. Count runs for G1. The rule, set after review note N2: 3 straight passing runs on the fixed code, at least 2
+   of them started by the schedule, and at least 1 of those with a real request to the agency (the document is
+   not marked "reused" in the manifest). Run 0911Z is the first. It was started by hand and read the stored
+   file. The schedule had never fired before 2026-12-27 11:07 UTC. If no scheduled run appears, check Actions
+   first (R-11). The count can be met by the scheduled run of 2026-12-28 at the earliest.
+3. When the count is met, ask the project's coordinator for a new Reviewer session for gate G1, on Fable 5.2 at
+   Max, with REVIEWER.md as its only brief. Say it is the second review and that reviews/2026-12-27.md names
+   what the first one found. The Builder and the Driver never write the review.
    - PASS or PASS WITH NOTES: close G1 in the table below, name the review file as evidence, and start M2.
-   - FAIL: count one failure at G1. Follow "Handle a FAIL" in RUNBOOK.md. Fix the cause with a test, wait for 3
-     straight passing runs, then ask for a new review.
-   - No review file yet: ask the coordinator once more for the Reviewer session, then do step 3.
-   The Builder and the Driver never write the review.
-3. While G1 waits, M1 work that does not depend on it:
-   - Row 25-0267: find why the second reader shows its cells out of order. Publish it only if a tested rule
-     confirms it without loosening the check for any other row.
-   - Record repo growth per daily run in this file (R-3).
-4. M2 starts only after G1 closes. First step: test GitHub Pages on this SHA-256 repo with one static page
-   (R-9). Then the page templates in SPEC.md sections 7 to 9, and V6 to V11.
+   - FAIL: that is the second failure at G1. Write "Reviewer diagnosis requested: G1" under Driver status and
+     do not retry the gate until a fix plan appears in reviews/.
+4. While G1 waits, do not start M2 and do not change pipeline/, verify/ or config/. Allowed: record repo growth
+   per daily run in this file (R-3), and act on an answer from Makai to D1 or D2. An answer that changes
+   config/ sets the count back to 0.
+5. M2 starts only after G1 closes. First step: test GitHub Pages on this SHA-256 repo with one static page
+   (R-9). Then the page templates in SPEC.md sections 7 to 9, and V6 to V11. Carry these review notes into M2:
+   - N5 and R-6: every page shows the file's own date, 2026-07-10, and never calls a past row active.
+   - N3: contract 25-0371 is printed twice, on page 12 rows 16 and 18, with two supplier spellings. Both are
+     published as printed. Pages must not add them up or merge them.
+   - N6: dates are shown as printed, beside the value read from them.
+   - N11: reviews/status.json says "under review". The site build must read it and show the banner.
+   - After G1: row 25-0267 may be published if the pipeline's second reading is replaced by a tested rule.
 
 How the daily run works: pipeline/daily.py fetches, reads and writes data/staging/. verify/verify.py checks
 every staged record and writes runs/<run_id>/checks.json. It alone writes data/records/, and only for a source
@@ -55,7 +80,7 @@ It does not prove the contract ended, because a renewal may not be in the file y
 | Gate | Status | Failures | Evidence |
 |---|---|---|---|
 | G0 | closed, passed, 2026-12-27 | 0 | 9 sources stored in runs/2026-12-27T0648Z/manifest.json and 9 in runs/2026-12-27T0637Z/manifest.json. Counts below. |
-| G1 | open | 0 | First half met: 3 straight passing runs on the final M1 code and config, 2026-12-27T0803Z, 0804Z and 0806Z. The 3 runs before them passed too. All 6 were started by hand on one day and read the same unchanged file. Second half: Reviewer pass on 15 records, asked for on 2026-12-27. |
+| G1 | open | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Two wrong published values (F1) and ten kinds of damage the verifier passed (F2). Fix: commits 1cf593a, 27dbd79, 29001fa. Run 2026-12-27T0911Z passed on the fixed code. Open: the run count in "Next step", then a second review. |
 | G2 | not started | 0 | |
 | G3 | not started | 0 | |
 | G4 | not started | 0 | |
@@ -97,6 +122,15 @@ Each item is reported to Makai once. "Reported" holds the date it was reported.
 | B5 | M6 | Open the payment account, enter its key, supply a business mailing address, and get a short legal read of the terms and disclaimer page. | not yet due |
 | B6 | The model plan | A scheduled task here runs on the project's model. To put the Driver on Opus 5.6, set the project's model to Opus 5.6. This also changes new chats in the project. | 2026-12-26 |
 
+## Questions put to Makai
+
+Not blockers. The safer default is in force until he answers. Each was asked once.
+
+| ID | Question | Default in force | Asked |
+|---|---|---|---|
+| D1 | Five Arlington rows print a person's name as the supplier, with no business name. Show them or hold them back? Four more rows print a person's name with a business name. Those are shown. | Held back. | 2026-12-27 |
+| D2 | 10 of the trade-labeled rows are supply contracts, such as fertilizer or parts, not trade work. Keep them on trade pages or leave them off? Without them only mowing reaches 5 rows. | Kept, as the pack's match words give them. | 2026-12-27 |
+
 ## Standing instruction
 
 Makai's kickoff message, 2026-12-26, in force until he says otherwise:
@@ -128,7 +162,12 @@ Makai's own accounts. Subscriber data never enters the repo. Everything fetched 
 | 2026-12-26 | Driver time | 12:43 UTC daily, which is 6:43 AM Central. | Makai is on Central time. The daily run is at 11:07 UTC, before it. |
 | 2026-12-27 | A failed record | Holds its whole source at the last good records. | Pack rule: all checks pass or nothing publishes. The unit is the source, per the pack's line on a failed source. |
 | 2026-12-27 | A row the tools cannot agree on | Dropped by the pipeline with a reason, before the verifier. | A second PDF reader (pypdf) must show the row's cells in order. Costs 1 of 339 Arlington rows. |
-| 2026-12-27 | Second reading in V2 | The verifier reads the raw file again with pypdf. | A quote search cannot prove a name and an amount are in the same row. The fixture swaps two suppliers. |
+| 2026-12-27 | Second reading in V2 | Replaced after the review. The verifier reads the raw file with PDFium, cell by cell along the drawn grid. | The first version used pypdf and a word-order search. The Reviewer got ten kinds of damage past it. |
+| 2026-12-27 | Three PDF readers | Pipeline: pdfplumber for cells, pypdf for its second reading. Verifier: PDFium only. A test holds the split. | Review note N7. The verifier shares no reader and no code with the pipeline. |
+| 2026-12-27 | Wrapped text | A text value keeps its line breaks and equals its quote. | Review F1. Joining lines needs a guess: "Resoluti" and "on" is one word, "Facility" and "Services" is two. |
+| 2026-12-27 | Record ID | Prefix, contract number, and 8 hex of a hash of number, supplier and bid name with all white space removed. | The ID does not change when the list wraps a cell differently. Every ID changed once, on this day. |
+| 2026-12-27 | Supplier printed as a person's name alone | Held back by contract number in config/registers.yaml. The drop log shows the number, not the name. | Hard rule 4. Review note N4 left it to Makai. Holding back is the safer side. |
+| 2026-12-27 | Asking a site | One address at most once in 20 hours. Inside that time a run reads the stored file and marks it "reused". An address that refused is not asked again. | Review note N9: the Arlington file was fetched 12 times in 93 minutes, and a 403 was asked again by the next run. |
 | 2026-12-27 | Record dates | fetched_at and run_id name the first fetch of the stored file. | An unchanged file then changes no record, so a diff of data/records shows real changes only. |
 | 2026-12-27 | Action word for list rows | "listed contract", not "current contract". | A list row does not say the contract is current, and 127 listed end dates have passed. |
 | 2026-12-27 | Empty and odd cells | A lone dash is an empty cell. "Revenue", "$30K Annually" and "9 31 28" keep their quote and get no value. | Read as written. Nothing is guessed. |
@@ -136,7 +175,7 @@ Makai's own accounts. Subscriber data never enters the repo. Everything fetched 
 | 2026-12-27 | Daily schedule | Added in M1, not M3. One PDF a day. | G1 needs straight runs, and a daily fetch shows when Arlington updates its file. |
 | 2026-12-27 | Sources without a parser | Not fetched by the daily run. | A fetch with no reader adds load on the agency and nothing else. |
 | 2026-12-27 | Dallas reports | No rule-based parser. They wait for the Extractor at M4. | Each entry names its vendor inside a sentence. Amount, term and contract number are labeled, so a parser can read those at M4 and the Extractor the vendor. |
-| 2026-12-27 | G1 run count | 3 straight runs after the last change to a parser, rule or trade word. Runs started by hand count. | The gate says runs, not days. G3 is the gate that asks for daily runs. |
+| 2026-12-27 | G1 run count | Changed after the review: 3 straight passing runs on the fixed code, at least 2 from the schedule, at least 1 of those with a real request. | Review note N2: three runs by hand in four minutes show only that the code repeats itself. The first rule counted them. |
 | 2026-12-27 | Trade match words | 7 added from the Arlington rows. No trade added. | The pack's 12 trades stand. Fire protection, doors and glass, generators, irrigation and street sweeping have rows and no trade. |
 
 ## Limits confirmed in M0
@@ -173,11 +212,11 @@ Read from GitHub's docs on 2026-12-26.
 - R-5. The Driver is not on its planned model. A scheduled task in this project takes no model or effort of
   its own. Each run uses the project's model and effort. The plan calls for Opus 5.6 at Extra high. Only
   Makai can change the project's model. The same will hold for the Reviewer and the Extractor.
-- R-6. Arlington's file was last modified on 2026-07-10. Of 333 verified rows with an end date, 127 end before
-  2026-12-27 and 115 end in the next 180 days. The site must show the file's date and must not call a past row active.
-- R-7. Few trades reach the 5-row minimum. Verified Arlington rows by trade: mowing 19, concrete 11, HVAC 5,
+- R-6. Arlington's file was last modified on 2026-07-10. Of 328 verified rows with an end date, 126 end before
+  2026-12-27 and 111 end in the next 180 days. The site must show the file's date and must not call a past row active.
+- R-7. Few trades reach the 5-row minimum. Verified Arlington rows by trade: mowing 18, concrete 11, HVAC 5,
   janitorial 5, electrical 5, plumbing 3, pest control 2, security 2, and roofing, tree trimming and painting 1
-  each. Fencing has none. 283 of 338 rows match no trade: software, vehicles, chemicals, professional services
+  each. Fencing has none. 279 of 333 rows match no trade: software, vehicles, chemicals, professional services
   and the like. Some are trade work outside the 12 trades: fire alarms and sprinklers, doors and glass,
   generators, irrigation, street sweeping. Adding a trade is Makai's call.
 - R-8. Two of the three launch agencies add little until the Extractor runs at M4. G2 and G3 will be judged on
@@ -189,7 +228,13 @@ Read from GitHub's docs on 2026-12-26.
   daily run commits every day, which counts. If runs stop, check Actions first.
 - R-12. The Arlington parser stops on any header or table change. That is by design. When Arlington changes
   the file's layout the source holds at its last good records until the parser is updated.
-- R-13. The test step now takes about a minute in every workflow run, because the fixtures run the real file.
+- R-13. The test step now takes about 90 seconds in every workflow run, because the fixtures run the real file.
+- R-14. One more FAIL at G1 stops the gate until the Reviewer writes a fix plan. The second review will read
+  every wrapped field and try its own damage again.
+- R-15. Known limits of the verifier are in SPEC.md V-D10. It trusts the drawn grid of the PDF. A list without
+  drawn lines needs another reading.
+- R-16. The stored Arlington PDF names a person as its author in the file's own metadata (review note N10). No
+  record holds it. It is readable in the public repo. Same class as R-2.
 
 ## Model plan
 
