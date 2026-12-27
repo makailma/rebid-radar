@@ -1,0 +1,169 @@
+{
+  "checks": "runs/2026-12-27T0803Z/checks.json",
+  "code_commit": "5bbe9219fde16a85d46bdb1931c9b99f4c0aacad6611f6a74a0adf0bb416d012",
+  "config": [
+    {
+      "path": "config/sources.yaml",
+      "sha256": "ed2b4bf265fdb5bcc6ec00d1b680814c1b8f15b036cd794e57fb09c40bbdb29d"
+    },
+    {
+      "path": "config/registers.yaml",
+      "sha256": "8cff902da87030b2bb5e233f8c70cd28de42459f4b92aa5a3212eb18c67471c8"
+    },
+    {
+      "path": "config/trades.yaml",
+      "sha256": "37c43943798e7cc33c3c8c327583afa8df181f37618c4c2f3e5ec1dddb7126b7"
+    }
+  ],
+  "ended_at": "2026-12-27T08:03:37Z",
+  "kind": "daily",
+  "outputs": [
+    {
+      "bytes": 376285,
+      "path": "raw/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503.pdf",
+      "sha256": "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503"
+    },
+    {
+      "bytes": 8278,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0001.txt",
+      "sha256": "50e5b221a72cfa5f0bc228692a56da55de10da7a457ecfb1a22fbf608eaa1fff"
+    },
+    {
+      "bytes": 8957,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0002.txt",
+      "sha256": "9be484c140a2635ed410139d0992e1ebbb35203b2211672931fee485000b0905"
+    },
+    {
+      "bytes": 8576,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0003.txt",
+      "sha256": "ae146779b758064431bdfe5f7981562913da11cf663ad1520e9902544fe594ed"
+    },
+    {
+      "bytes": 9300,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0004.txt",
+      "sha256": "c6bbf05f672c98f0d67ddd27f97c29b820158f99252b012ff663e7c9f396e12b"
+    },
+    {
+      "bytes": 8959,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0005.txt",
+      "sha256": "69ae997a87ee11c8119b0fd7be02a13014124b53ab552d6c2433ebee9501725b"
+    },
+    {
+      "bytes": 9605,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0006.txt",
+      "sha256": "83627f631c56ae7cc3f203810475ab2b50d0400c8939573dafae7f95a974f9b5"
+    },
+    {
+      "bytes": 10145,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0007.txt",
+      "sha256": "517d40154c81979c76e703de50b9699d0d24faa76043a84607f89ec5f69cc2fd"
+    },
+    {
+      "bytes": 9545,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0008.txt",
+      "sha256": "ce12f8aace8347980b56d49cdefec328258dbc0efacbedd947012366b7cce876"
+    },
+    {
+      "bytes": 9105,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0009.txt",
+      "sha256": "2a7041ad577447a9e1220bea0acdb03856c7dd7480e7b189c884870a7fa21120"
+    },
+    {
+      "bytes": 8991,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0010.txt",
+      "sha256": "57f2f08d876c8559cee6af92c85023e06c5885a822d7a518a5f63670faef5589"
+    },
+    {
+      "bytes": 8970,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0011.txt",
+      "sha256": "aaac2c515542b5c76cd655bc9891867720b030772b87c0b93d179aa826d61ccb"
+    },
+    {
+      "bytes": 5965,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0012.txt",
+      "sha256": "547ef922d37f56d7480f1a1fda88b2a036243d0fe3bf1bbe5cc5ce4a332f853d"
+    },
+    {
+      "bytes": 670723,
+      "path": "data/staging/arlington-contract-list.jsonl",
+      "sha256": "6e75a72a0ea1ea0f578db998296cdafae4225e4cd7070fc6793cb293387cb84f"
+    }
+  ],
+  "robots": {
+    "https://www.arlingtontx.gov": {
+      "detail": "http_200",
+      "state": "rules"
+    }
+  },
+  "run_id": "2026-12-27T0803Z",
+  "sources": [
+    {
+      "agency": "City of Arlington",
+      "documents": [
+        {
+          "already_stored": true,
+          "bytes": 376285,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 1
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"502e6345-a0ab-4e9e-8a55-cbe0cf786b60\"",
+          "fetched_at": "2026-12-27T08:03:30Z",
+          "final_url": "https://www.arlingtontx.gov/files/assets/city/v/2/finance/documents/purchasing/goods-services-contracts.pdf",
+          "first_fetched_at": "2026-12-27T06:33:37Z",
+          "first_run_id": "2026-12-27T0633Z",
+          "http_status": 200,
+          "last_modified": "Fri, 10 Jul 2026 23:05:02 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503",
+          "stored_path": "raw/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503.pdf",
+          "text": {
+            "pages": 12,
+            "pages_without_text": 0,
+            "text_chars": 98248,
+            "text_dir": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503"
+          },
+          "url": "https://www.arlingtontx.gov/files/assets/city/v/1/finance/documents/purchasing/goods-services-contracts.pdf"
+        }
+      ],
+      "id": "arlington-contract-list",
+      "parser": "arlington_v1",
+      "records_file": "data/staging/arlington-contract-list.jsonl",
+      "records_sha256": "6e75a72a0ea1ea0f578db998296cdafae4225e4cd7070fc6793cb293387cb84f",
+      "rows": {
+        "dropped": 1,
+        "dropped_by_reason": {
+          "a second reading of the file does not show this row's cells in order": 1
+        },
+        "drops": [
+          {
+            "hint": "25-0267 Oracle Elevator Holdco, Inc., dba Elevated Facility Services",
+            "page": 1,
+            "reason": "a second reading of the file does not show this row's cells in order"
+          }
+        ],
+        "emitted": 338,
+        "in": 339,
+        "section_rows": 31
+      },
+      "state": "staged"
+    },
+    {
+      "agency": "City of Dallas",
+      "documents": [],
+      "id": "dallas-par",
+      "state": "no parser yet"
+    },
+    {
+      "agency": "City of Fort Worth",
+      "documents": [],
+      "id": "fort-worth-council-agenda",
+      "state": "no parser yet"
+    }
+  ],
+  "started_at": "2026-12-27T08:03:27Z",
+  "user_agent": "RebidRadarBot/0.1 (+https://makaiacquisitions.com/)"
+}
