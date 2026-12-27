@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7" lang="en"> <![endif]-->
+<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8" lang="en"> <![endif]-->
+<!--[if IE 8]>         <html class="no-js lt-ie9" lang="en"> <![endif]-->
+<!--[if gt IE 8]><!-->
+<html class="no-js" lang="en-US">
+<!--<![endif]-->
+<head>
+	<!-- Published by OpenCities, 1.38.1.0 -->
+
+    
+        
+    
+    
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="theme-color" content="#FFFFFF"/>
+    <title>Budget - City of Grand Prairie</title>
+	<meta name="generator" content="OpenCities - https://granicus.com/product/opencities" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Using mobile-web-app-capable for now to enable full-screen experience on supported platforms -->
+    <!-- Note: This tag works mainly on Android Chrome. It does NOT enable full-screen mode on iOS Safari. -->
+    <!-- For iOS, the correct tag is: <meta name="apple-mobile-web-app-capable" content="yes"> -->
+    <!-- TODO: Monitor for updated meta tag standards from Apple or other browser vendors -->
+    <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="description" content="The Budget Division prepares and monitors the operating and capital projects budgets to allocate revenues cost-effectively." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://www.gptx.org/Departments/Budget" />
+    <meta property="og:title" content="Budget" />
+    <meta property="og:description" content="The Budget Division prepares and monitors the operating and capital projects budgets to allocate revenues cost-effectively." />
+    <meta property="og:image" content="https://www.gptx.org/files/ocwebsite/Public/HeroImage/logo.png?w=1200" />
+    <meta property="twitter:card" content="summary" />
+    <meta property="twitter:title" content="Budget" />
+    <meta property="twitter:description" content="The Budget Division prepares and monitors the operating and capital projects budgets to allocate revenues cost-effectively." />
+    <meta property="twitter:image" content="https://www.gptx.org/files/ocwebsite/Public/HeroImage/logo.png?w=1080" />
+    <link rel="canonical" href="https://www.gptx.org/Departments/Budget" />
+
+    
+    
+    <script>
+        (function () {
+            if (window.__UNLOAD_LAZY_PATCH__) return;
+            window.__UNLOAD_LAZY_PATCH__ = true;
+
+            var supportsPageHide = ("onpagehide" in window);
+            var mappedType = supportsPageHide ? "pagehide" : "beforeunload";
+            var nativeAdd = window.addEventListener;
+            var nativeRemove = window.removeEventListener;
+            var unloadMap = null;
+            var patched = false;
+
+            function ensurePatched() {
+                if (patched) return;
+                unloadMap = new WeakMap();
+
+                window.addEventListener = function (type, listener, options) {
+                    if (type === "unload") {
+                        var wrapped = function (evt) {
+                            if (supportsPageHide && evt.persisted) return;
+                            listener.call(this, evt);
+                        };
+                        unloadMap.set(listener, wrapped);
+                        return nativeAdd.call(this, mappedType, wrapped, options);
+                    }
+                    return nativeAdd.call(this, type, listener, options);
+                };
+
+                window.removeEventListener = function (type, listener, options) {
+                    if (type === "unload") {
+                        var wrapped = unloadMap.get(listener);
+                        if (wrapped) {
+                            nativeRemove.call(this, mappedType, wrapped, options);
+                            unloadMap.delete(listener);
+                        }
+                        return;
+                    }
+                    return nativeRemove.call(this, type, listener, options);
+                };
+
+                var orig = null;
+                Object.defineProperty(window, "onunload", {
+                    configurable: true, enumerable: true,
+                    get: function () { return orig; },
+                    set: function (h) {
+                        orig = h;
+                        if (typeof h === "function") window.addEventListener("unload", h);
+                    }
+                });
+                patched = true;
+            }
+
+            window.addEventListener = function (type, listener, options) {
+                if (type === "unload") {
+                    ensurePatched();
+                    return window.addEventListener(type, listener, options);
+                }
+                return nativeAdd.call(this, type, listener, options);
+            };
+
+            window.removeEventListener = function (type, listener, options) {
+                if (type === "unload" && !patched) {
+                    return;
+                }
+                return nativeRemove.call(this, type, listener, options);
+            };
+
+            function patchTelerik() {
+                ensurePatched();
+                var ns = window.RadAjaxNamespace;
+                if (!ns || !ns.EventManager || !ns.EventManager.Add || ns.EventManager.__UnloadPatched) return;
+                var origAdd = ns.EventManager.Add;
+                ns.EventManager.Add = function (el, evtName, handler, clientId) {
+                    if (el === window && evtName === "unload") {
+                        return window.addEventListener("unload", handler);
+                    }
+                    return origAdd.call(this, el, evtName, handler, clientId);
+                };
+                ns.EventManager.__UnloadPatched = true;
+            }
+
+            if (window.RadAjaxNamespace)
+                patchTelerik();
+            else (window.requestIdleCallback || function (cb)
+            {
+                setTimeout(cb, 120);
+            })(patchTelerik);
+        })();
+    </script>
+    <!-- Preconnecting to Google Fonts servers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Defer Roboto font loading to avoid render-blocking -->
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const robotoLink = document.createElement('link');
+            robotoLink.rel = 'stylesheet';
+            robotoLink.href = 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap';
+            document.head.appendChild(robotoLink);
+        });
+    </script>
+
+    <style>
+        .gm-style, .gm-style * {
+            font-family: 'Roboto', system-ui, -apple-system, "Segoe UI", Arial, sans-serif !important;
+        }
+    </style>
+
+    <script>
+        document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, "js");
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    
+        
+            <script type="text/javascript">
+                window.__oc_flags_ImprovedBreakpointEventHandling = true;
+            </script>
+            
+        
+    
+    
+    
+        <script type="text/javascript">
+            var __metaQueryBreakpoints = {
+                'sc-size-4': '(max-width: 480px)',
+                'sc-size-3': '(min-width: 480px) and (max-width: 768px)',
+                'sc-size-2': '(min-width: 768px) and (max-width: 992px)',
+                'sc-size-1': '(min-width: 992px)'
+            }
+
+            var __ocSizePoints = [
+                { min: 0, name: 'sc-size-4' },
+                { min: 480, name: 'sc-size-3' },
+                { min: 768, name: 'sc-size-2' },
+                { min: 992, name: 'sc-size-1' }
+            ];
+
+        </script>
+    
+
+    <!-- Framework Section -->
+    
+    <script src="//ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <script>window.jQuery || document.write('<script src="/files/templates/00000000-0000-0000-0000-000000000000/07c670e9-3659-41a9-9368-6704c9239394/v/399/jquery-1.12.4.min.js?seamlessts=639311630004170225" ><\/script>')</script>
+
+    <!--Google Maps API Loader – Improved Version to avoid Warning
+    This script loads the Google Maps JavaScript API using a dynamic and async method.
+    It replaces the old static <script> tag to avoid performance warnings from Google.
+
+    Dynamically creates the <script> tag with loading = async for better performance
+    Builds the API URL with required libraries(places, geometry, marker, geocoding)
+    Uses a Promise and callback(google.maps.__ib__) to confirm when the script is ready
+
+    It Avoids Google’s warning about direct script loading
+    Improves page load speed by loading the API asynchronously-->
+
+    
+        <script>
+            (function (root) {
+                root.OpenCities = root.OpenCities || {};
+                if (!root.OpenCities.GoogleMapsLoader) {
+                    root.OpenCities.GoogleMapsLoader = {
+                        _cbs: [],
+                        _ready: false,
+                        onReady: function (cb) {
+                            if (this._ready) { try { cb(); } catch (e) { console.error(e); } }
+                            else if (typeof cb === 'function') this._cbs.push(cb);
+                        },
+                        _fire: function () {
+                            if (this._ready) return;
+                            this._ready = true;
+                            var q = this._cbs.splice(0);
+                            for (var i = 0; i < q.length; i++) {
+                                try { q[i](); } catch (e) { console.error(e); }
+                            }
+                        }
+                    };
+                }
+            })(window);
+
+            (g => {
+                var h, a, k, p = "The Google Maps JavaScript API", c = "google", l = "importLibrary", q = "__ib__",
+                    m = document, b = window;
+                b = b[c] || (b[c] = {});
+                var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams,
+                    u = () => h || (h = new Promise(async (resolve, reject) => {
+                        a = m.createElement("script");
+                        e.set("libraries", [...r] + "");
+                        for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]);
+                        e.set("callback", c + ".maps." + q);
+                        a.src = "https://maps." + c + "apis.com/maps/api/js?" + e.toString();
+                        a.loading = "async";
+                        a.async = true;
+                        a.defer = true;
+                        d[q] = resolve;
+                        a.onerror = () => reject(Error(p + " could not load."));
+                        a.nonce = m.querySelector("script[nonce]")?.nonce || "";
+                        m.head.append(a);
+                    }));
+                if (d[l]) {
+                    console.warn(p + " only loads once. Ignoring duplicate load.");
+                } else {
+                    d[l] = (f, ...n) => (r.add(f), u().then(() => d[l](f, ...n)));
+                }
+            })({
+                key: "AIzaSyC9IVmoHhk3QLf6oO6zgpI-DQXHZUL36SE",
+                v: "3.65"
+            });
+
+            (async () => {
+                try {
+                    if (!google?.maps?.importLibrary) return;
+
+                    if (!window.OpenCities.__mapsLibsPromise) {
+                        window.OpenCities.__mapsLibsPromise = Promise.all([
+                            google.maps.importLibrary('maps'),
+                            google.maps.importLibrary('places'),
+                            google.maps.importLibrary('geocoding'),
+                            google.maps.importLibrary('marker'),
+                            google.maps.importLibrary('geometry')
+                        ]);
+                    }
+                    await window.OpenCities.__mapsLibsPromise;
+
+                    if (window.OpenCities?.GoogleMapsLoader) {
+                        window.OpenCities.GoogleMapsLoader._fire();
+                    }
+                } catch (err) {
+                    console.error('Google Maps failed to initialise', err);
+                }
+            })();
+        </script>
+    
+    <script src="/files/templates/00000000-0000-0000-0000-000000000000/07c670e9-3659-41a9-9368-6704c9239394/v/399/modernizr.custom.710f3bf.js?seamlessts=639311630004170225" defer></script>
+    
+    <!--// End Framework Section -->
+    <!-- OpenCities Section -->
+    <script>
+        var OpenCities = OpenCities || {};
+        OpenCities.Paths = {
+            SiteTemplate: '/files/templates/00000000-0000-0000-0000-000000000000/07c670e9-3659-41a9-9368-6704c9239394/v/399/',
+            ThemePath: '/files/templates/00000000-0000-0000-0000-000000000000/07c670e9-3659-41a9-9368-6704c9239394/v/399/'
+        };
+    </script>
+    <script src='/ocapi/33b218a0-f0a3-4684-8809-8eda05c01851/en-US/websitesettings.js'></script>
+    <script src="/files/templates/00000000-0000-0000-0000-000000000000/07c670e9-3659-41a9-9368-6704c9239394/v/399/oc_head.js?applied=20260105071116"></script>
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/07c670e9-3659-41a9-9368-6704c9239394/v/399/oc_grid.css~oc_style.css~oc_wizard_style.css~oc_main.css~oc_forms.css~oc_wizard.css~oc_wizard_menu.css~oc_main_s1.css~oc_wizard_s1.css~oc_wizard_menu_s1.css~oc_grid_s1.css~OcScriptCombine_Minify0?uniqueid=20260105071116" rel="stylesheet" type="text/css">
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/07c670e9-3659-41a9-9368-6704c9239394/v/399/client_style.css~client.css~client_menu.css~client_s1.css~client_menu_s1.css~client_forms.css~OcScriptCombine_Minify0?uniqueid=20260105071116" rel="stylesheet" type="text/css">
+    <script>
+(function (BackgroundSettings, $, undefined) {
+    BackgroundSettings.initialise = function () {
+        this.Application = {"CSSSelector":".content-outer-container","EnableFade":false,"MediaType":"image"};
+    };
+} (OpenCities.BackgroundSettings = OpenCities.BackgroundSettings || {}, jQuery));
+OpenCities.BackgroundSettings.initialise();
+</script>
+    
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/07c670e9-3659-41a9-9368-6704c9239394/v/399/oc_print.css~client_print.css~OcScriptCombine_Minify0?uniqueid=20260105071116" rel="stylesheet" type="text/css" media="print">
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<script src="/files/oc-templates/00000000-0000-0000-0000-000000000000/07c670e9-3659-41a9-9368-6704c9239394/v/399/external_plugins.js~oc_form_helper.js~oc_main.js~plugins.js~oc_main_init.js~OcScriptCombine_Minify0?uniqueid=20260105071116" defer="true"></script>
+    <meta name="facebook-domain-verification" content="z4wihffc7adic5tvanjmelvs11eqp6" />
+<!-- Meta Pixel Code --> 
+<script> 
+!function(f,b,e,v,n,t,s) 
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod? 
+n.callMethod.apply(n,arguments):n.queue.push(arguments)}; 
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0'; 
+n.queue=[];t=b.createElement(e);t.async=!0; 
+t.src=v;s=b.getElementsByTagName(e)[0]; 
+s.parentNode.insertBefore(t,s)}(window, document,'script', 
+'https://connect.facebook.net/en_US/fbevents.js'); 
+fbq('init', '2036850427247017'); 
+fbq('track', 'PageView'); 
+</script> 
+<noscript><img height="1" width="1" style="display:none" 
+src="https://www.facebook.com/tr?id=2036850427247017&ev=PageView&noscript=1" 
+/></noscript>
+<!-- End Meta Pixel Code -->
+
+<link rel="icon" href="/files/sharedassets/public/about-grand-prairie/images/city-of-grand-prairie-logo.png">
+
+<meta name="google-site-verification" content="VOuGj6p9ijOg13yDNGslc8Aj9HHwrI7vuaBvSpiPvdY" />
+
+<script async src='https://tag.simpli.fi/sifitag/eb99b4b6-77d0-4b9f-ba52-c57a9d549156'></script>
+<style>
+:where(body){text-wrap:pretty}:where(h1,h2,h3){text-wrap:balance}
+</style>
+    
+
+                                <script>!function(e){var n="https://s.go-mpulse.net/boomerang/";if("False"=="True")e.BOOMR_config=e.BOOMR_config||{},e.BOOMR_config.PageParams=e.BOOMR_config.PageParams||{},e.BOOMR_config.PageParams.pci=!0,n="https://s2.go-mpulse.net/boomerang/";if(window.BOOMR_API_key="DYTCK-JM9C8-ED4EP-C3GGK-Z575H",function(){function e(){if(!r){var e=document.createElement("script");e.id="boomr-scr-as",e.src=window.BOOMR.url,e.async=!0,o.appendChild(e),r=!0}}function t(e){r=!0;var n,t,a,i,d=document,O=window;if(window.BOOMR.snippetMethod=e?"if":"i",t=function(e,n){var t=d.createElement("script");t.id=n||"boomr-if-as",t.src=window.BOOMR.url,BOOMR_lstart=(new Date).getTime(),e=e||d.body,e.appendChild(t)},!window.addEventListener&&window.attachEvent&&navigator.userAgent.match(/MSIE [67]\./))return window.BOOMR.snippetMethod="s",void t(o,"boomr-async");a=document.createElement("IFRAME"),a.src="about:blank",a.title="",a.role="presentation",a.loading="eager",i=(a.frameElement||a).style,i.width=0,i.height=0,i.border=0,i.display="none",o.appendChild(a);try{O=a.contentWindow,d=O.document.open()}catch(_){n=document.domain,a.src="javascript:var d=document.open();d.domain='"+n+"';void 0;",O=a.contentWindow,d=O.document.open()}if(n)d._boomrl=function(){this.domain=n,t()},d.write("<bo"+"dy onload='document._boomrl();'>");else if(O._boomrl=function(){t()},O.addEventListener)O.addEventListener("load",O._boomrl,!1);else if(O.attachEvent)O.attachEvent("onload",O._boomrl);d.close()}function a(e){window.BOOMR_onload=e&&e.timeStamp||(new Date).getTime()}if(!window.BOOMR||!window.BOOMR.version&&!window.BOOMR.snippetExecuted){window.BOOMR=window.BOOMR||{},window.BOOMR.snippetStart=(new Date).getTime(),window.BOOMR.snippetExecuted=!0,window.BOOMR.snippetVersion=14,window.BOOMR.url=n+"DYTCK-JM9C8-ED4EP-C3GGK-Z575H";var i=document.currentScript||document.getElementsByTagName("script")[0],o=i.parentNode,r=!1,d=document.createElement("link");if(d.relList&&"function"==typeof d.relList.supports&&d.relList.supports("preload")&&"as"in d)window.BOOMR.snippetMethod="p",d.href=window.BOOMR.url,d.rel="preload",d.as="script",d.addEventListener("load",e),d.addEventListener("error",function(){t(!0)}),setTimeout(function(){if(!r)t(!0)},3e3),BOOMR_lstart=(new Date).getTime(),o.appendChild(d);else t(!1);if(window.addEventListener)window.addEventListener("load",a,!1);else if(window.attachEvent)window.attachEvent("onload",a)}}(),"".length>0)if(e&&"performance"in e&&e.performance&&"function"==typeof e.performance.setResourceTimingBufferSize)e.performance.setResourceTimingBufferSize();!function(){if(BOOMR=e.BOOMR||{},BOOMR.plugins=BOOMR.plugins||{},!BOOMR.plugins.AK){var n=""=="true"?1:0,t="",a="amu5fbqx3lmmo2zqwt4q-f-6d7f49dcf-clientnsv4-s.akamaihd.net",i="false"=="true"?2:1,o={"ak.v":"41","ak.cp":"1700613","ak.ai":parseInt("1075935",10),"ak.ol":"0","ak.cr":1,"ak.ipv":4,"ak.proto":"http/1.1","ak.rid":"1d7ac201","ak.r":41484,"ak.a2":n,"ak.m":"dscb","ak.n":"essl","ak.cport":58082,"ak.gh":"23.222.0.199","ak.quicv":"","ak.tlsv":"tls1.3","ak.0rtt":"","ak.0rtt.ed":"","ak.csrc":"-","ak.acc":"bbr","ak.t":"1798354169","ak.ak":"hOBiQwZUYzCg5VSAfCLimQ==GZuRgeooVnkoNdojwh8epPLwmy9NHQ6bB3t+Ur7tSk8ik2tw2in5HNIzlhuB1vyVwHT51TOlC/oo+sMzblnkMTvTKD97rlLjQK7uhJvRCtejZ4D1xkyd/pGDSK118E8LgIbFD7Pb4ibZLFgGDrFHe8KcIZXa3LTY9Jb3cD+/nFFzUsPGzwQzkp4Tut0zMIDmHBs5r0tdBgDPrGm2DGSEcHW2T0uDecXZnqD5g8npzFs0rHfulezOJ442gKViVxKBVBGxRSutVZnhUDVU6saVZlwH8p5oZgtx7hmQ66CC7Cwb365Y9CL2qwb2/Ga+1+kx//sMHhFvBc/uwk/ngbLh2l6RKKZV+vL74Pap8tKkDKHD3CbBZEo9TcmRYOXcMgncYACCbcImxni74Mo9ye3IZat3c8xUN+mCt5QVKsoskYw=","ak.pv":"390","ak.dpoabenc":"","ak.tf":i};if(""!==t)o["ak.ruds"]=t;var r={i:!1,av:function(n){var t="http.initiator";if(n&&(!n[t]||"spa_hard"===n[t]))o["ak.feo"]=void 0!==e.aFeoApplied?1:0,BOOMR.addVar(o)},rv:function(){var e=["ak.cport","ak.cr","ak.csrc","ak.gh","ak.ipv","ak.m","ak.n","ak.ol","ak.proto","ak.quicv","ak.tlsv","ak.0rtt","ak.0rtt.ed","ak.r","ak.acc","ak.t","ak.tf"];BOOMR.removeVar(e)}};BOOMR.plugins.AK={akVars:o,akDNSPreFetchDomain:a,init:function(){if(!r.i){var e=BOOMR.subscribe;e("before_beacon",r.av,null,null),e("onbeacon",r.rv,null,null),r.i=!0}return this},is_complete:function(){return!0}}}}()}(window);</script></head>
+<body class="body layout-modern  site-search-always-visble  content-type-oc-department content-template-ocp-full-width group-template-oc-full-width-with-default-header page-name-budget page-sequence-3 page-depth-2 page-section-19 website-type-primary device-desktop " id="body-top">
+    <div id="skip-to-content-container">
+        <a href="#main-content" class="visuallyhidden focusable" id="skip-to-content-link">Skip to main content</a>
+    </div>
+    <script>
+        // OCNOW-11988 (Cursor): Proactively focus skip link when returning from browser chrome.
+        // Must run inline (not deferred oc_main.js) so focus is intercepted before NVDA speaks footer.
+        (function () {
+            var awaitingReentry = false;
+            var inertSupported = 'inert' in HTMLElement.prototype;
+
+            function isExplicitlyOutsideDocument(node) {
+                return node != null && !document.documentElement.contains(node);
+            }
+
+            function getSkipContainer() {
+                return document.getElementById('skip-to-content-container');
+            }
+
+            function getSkipLink() {
+                return document.getElementById('skip-to-content-link');
+            }
+
+            function applyGuard() {
+                awaitingReentry = true;
+                if (!inertSupported) {
+                    return;
+                }
+                var skipContainer = getSkipContainer();
+                var children = document.body.children;
+                for (var i = 0; i < children.length; i++) {
+                    if (children[i] !== skipContainer) {
+                        children[i].setAttribute('inert', '');
+                    }
+                }
+            }
+
+            function clearGuard() {
+                awaitingReentry = false;
+                if (!inertSupported) {
+                    return;
+                }
+                var children = document.body.children;
+                for (var i = 0; i < children.length; i++) {
+                    children[i].removeAttribute('inert');
+                }
+            }
+
+            function isSkipLinkElement(target) {
+                if (!target) {
+                    return false;
+                }
+                var skipContainer = getSkipContainer();
+                return target.id === 'skip-to-content-link' ||
+                    (skipContainer && skipContainer.contains(target));
+            }
+
+            function focusSkipLink() {
+                var skipLink = getSkipLink();
+                if (!skipLink) {
+                    return;
+                }
+                if (window.scrollY > 0) {
+                    window.scrollTo(0, 0);
+                }
+                skipLink.focus({ preventScroll: true });
+            }
+
+            function scheduleGuardIfDocumentLostFocus() {
+                window.setTimeout(function () {
+                    if (!document.hasFocus()) {
+                        applyGuard();
+                    }
+                }, 0);
+            }
+
+            document.addEventListener('focusout', function (e) {
+                if (isExplicitlyOutsideDocument(e.relatedTarget)) {
+                    applyGuard();
+                }
+            }, true);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Tab') {
+                    scheduleGuardIfDocumentLostFocus();
+                } else if (e.key === 'F6' || (e.key === 'l' && e.ctrlKey)) {
+                    scheduleGuardIfDocumentLostFocus();
+                }
+            }, true);
+
+            window.addEventListener('focus', function () {
+                if (!awaitingReentry) {
+                    return;
+                }
+                applyGuard();
+                focusSkipLink();
+            }, true);
+
+            document.addEventListener('focusin', function (e) {
+                var reentryFromChrome = awaitingReentry || isExplicitlyOutsideDocument(e.relatedTarget);
+                if (!reentryFromChrome) {
+                    return;
+                }
+                if (isSkipLinkElement(e.target)) {
+                    clearGuard();
+                    return;
+                }
+                applyGuard();
+                focusSkipLink();
+                clearGuard();
+            }, true);
+        })();
+    </script>
+    <form name="mainForm" method="post" action="/Departments/Budget" id="mainForm">
+<input type="hidden" name="ctl04_seamless_script_manager_TSM" id="ctl04_seamless_script_manager_TSM" value="" />
+<input type="hidden" name="__SEAMLESSVIEWSTATE" id="__SEAMLESSVIEWSTATE" value="H4sIAAAAAAAEAAFQCK/3m2nYO6HX9m7umJyph0H0ohummDuWXsWqFDQUgC9cLXPn9hnILQvjRbtTEJOPWP/8MGL/PmL1YwACyTcip+H2vozKXJQ1QUCn5xZdDM3W/CHHj6NwXaKw3rQEq0VDPqN3Zu1gvt89V5IObh1o55/qwN2mdUaItYuVLBf6wZMOK7dVKFqsrVIoZ2YuU3+KWw93NFIGWyBe47wcfXpmFP2HIQ/4ioyMorlsFbeVM0goUqiYTI1ykXiny4D4Wj8vrUrZVJbhPOZeJwyJyWl1rPixlAiV3h/RPVx1arSAAtHs0u4hXt1grJWKb2g9iCDMUTXJLo9DU10KBkguQHMMYAb3tCDvT7CC874NNK2MUAYpRqF9/uBOEux6P+mZRRGReZFFCOhKzavFUTwMHzJ0AShS546lOhmSXyVwqUoQSf9tY04t/MAj7LkutcMUi17zXPYWl0RtsiW0n09FX5fZlZAA2/LRCAwxlsAiEj1eRmfwiXGlRJ33nnYJlw95gfAhWVf7p8fusJ1NKcSH+5nIWk+nxZDTZ/nZfEqOAqnVTF8pI1iMiNETVKF/LHf7X6P+ek5JH5MT/TeKdNh2KgferFprNkRI0ewKQUL4gvR2M7dEP4GCJd+fpJYVQ+LZor0u0bhPtrnBh2PxHAXnGu9D7SlLIPF//UdVaxyem7hTnx9tWtsDmiIjBgTdSHjNJ/l+ynllC+qWzcSiRmPKmW+jhpyCfTJaNV7AsBoVr5Z3/Ce7Ye8BZLQ263RRCAA0LZ+tALYC22xyxqtB+Eq2wCCQjjEZHqABkZR0r2+suoAzHkF7j5spDFygerbEzR6G2YQkaApXdo5+zOGgk/JW2l9MFEJgakr5YvQB0AQDKz+V1DO9ezeLOXfdTvGhmmE1o6JsiJiv0TGiPAgdipASxgcOAvtRl9/f+WX52smGccl2Y68EkmwrpN+cnj5dodpyD0kX0pFrYwhh/hde8wEDBvFG/4iG1GE+XA4wdK8q2PCe43qrm2DYrVwTkaK9mDng9lcQzS/wUBDi0ChDxIwbidjjoz+PfJ2XZzlAZR0qxaxoa4wbLzEi/L84HJzekbHZZgWH6+vK3PhEdJcl67p7xq7II4AnBLs069TvAXB06GGld2qI6oHcWmFsTqp2G9j8ednAFgBHnGcmMCmPNyXDeoil8OsH/uQ3JNjXv8eZCzehEMKACpvomdOFPhCSU8xPMLgz2OUE38qnIosWFIbrWY/arRL5LMm0vpKHWyjaB1UtdqPHHb1Fhj3DvByYMwHbVlXnM73mCq1nRq7O+LXehNV32I7tGXvXgGekjKbGNesvuWRXfi05+CbX8QT8VazVIVuX6poWtBpINIAfRAInmYGpf0iQLpmv3jsW0TzQwuu/c9PybfQiEBou/IjbaTlU5wWMGglFnzvZFmPzGTdXq6BZS/vYtU9/J/0/ShDP+d5mCimbCHQYTPwiS30H4wH63km4e2DEUpUG6nmWUh8tVKEPpckKH4v+1xdr17LyOvqvzQ1q8M30tTqzijBlWXV6ZjGFI10cyhfmPHK3uGcEniGRe2/otW7G2cIQh0SwK17XvogKpMwfHfv9uU8Wt8jHfd93MBFlUeq2TqA8zA0gFphhH3H3jVFR45yEWosm8WNhcZgdrLiIybsJ8htBcdwWYaH6FH5XMUmmXoF3XkUNNU29gb3BA6zsn28ncpJbwYdyvYa4OHq6XoA5sKYPG1E11jLBJXPxpWUyOob3ZfUSIKlgozmlXyEqqST8qVBzEjegvRY5Eb2BXuzbk4WrrIPzRpKO6/k+dihH9IgrVOxP7CLTqVrJUseHAPxTIkkdx+TqHc1RtFdCz7E3xWqxlXJqfjh+N0R6ISyXCajLupZkLwGZgjCkw4KKywL8aC4WtVC7ZexoRz9MJ3JbO2N+WR/k/CQ6lGOIVrfj13cLM0d+RUK7rxDLG4d0au5D2HzsrhmxejE9BabF4asd2t4OM5vgBGeXILOHqU/wZwOnwQnQf+nxzd77yeq73ZHaogKz7pf75lN+ukLczaD+8Bl+nqx3X1Bwz1Q9hI8mqheKKBP5DFoI7wVz0xEINw+cARnv4D0MTqm4AHXD8Gy5GzSYc8Ak77oElw9/dtebJXFZjytUB4FjOuFkshtu3WvlGj4LDylshyqxnFs6EG4aEKMlOcckFI0NnMox4r7VUnEn0tjZkB0xaRbROtofvGM8aF5SPUZIuIzaLrmodBclBBS56Xvvx0ek4qHWVlPrK5qXL7s5207jhWcdVuPu9lY5E/Urs17ecySvxlx87fFAs/ZGrnA3iXHk5OemcpePvtdngF8TXHkfEXi6g1gsg4g+mG7ZKV/lPWtkBh9+DnchxsgMD4vSQH2/XbIxTg4qOrZB/1L4OtIyUwL7lwrNNZayfRQIGMNtBIl+66RzyPZUxHh7VDTQITRe6tCKBsl/zJ6tzKIXGvKMJXm+xrWJz/gagtYSMehe+QLT3rwpwXGD006bJq2QyyxibgFskQqtDr7ePHvY835uZA9Ht0+JYI/U/L4h9bGCQmQXJFNF63zYTzsu9SODCEJ4n5Kus35DlPsJ+Fr1TxWTBBYDx7/J32PQV25RXNhtC3nuBylfBmfKYt8Y6vbsctmQJfPOGzqtjCVWZPX5sJDicmt3gKWOBzTGvPTzwXJ4L+FhKxBIivfeswR27VAb8VReEcyhcaV3VI4i6oS9R4KY/0rvdM/DWG9nNruEyawXolhuQ5sRRWAtpA/GSb4nTiHZL2Oj/LFV+jEPM4+1NYzjlbMBj6BX9d4prM4iBel4FGgGfwwicgaS74E42iKgcljS+A92vk003P++wlnTQwt2h55uw6RHjcZQCAAA" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="" />
+
+
+<script src="/Telerik.Web.UI.WebResource.axd?_TSM_HiddenField_=ctl04_seamless_script_manager_TSM&amp;compress=1&amp;_TSM_CombinedScripts_=%3b%3bSystem.Web.Extensions%2c+Version%3d4.0.0.0%2c+Culture%3dneutral%2c+PublicKeyToken%3d31bf3856ad364e35%3aen-GB%3a5be0f87d-5de1-47e7-ad47-5024518166a0%3aea597d4b%3bOpenCities.CustomControls%3aen-GB%3af97714c8-19f6-43a7-aa7b-897791a075ff%3a8e1d32bf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=aR3HkSWfqBgdpbeizQT4l4zutKfjED9cdqBEksXAehj3o76rqWXXNZphyjto5Rx2m2hX_UOTFYRgss0y-V7fuF57ZgJJBncBEshCXqtjRvNnF6reG8G_q8HZIN9-S076CxQnqMbvFmOUB6O7Obb0ZPIWjNpx05v7tNux1-MZ7RlvA69aLIOKjogsa_56JojupztYV09J7eHMTA0olF1-naytudS2JT5up33oyfHh3m7ftt7yA0FuJp1OIhy6V6g7CD2MYVSI1VXUHhYmv3G9vMZBeUXwPDAd3jYOSuD_XmgKc09AkTnoQKch1Jts21XRpKh1_wW3y2BNa7oCxp_8wf-TgKAy0LE_Bm4uPaarNrKQveSD-1nauAADpZsqvujwgk0AGvuoy1_BQo0kZeLjw-GUQ_U8IHnjD2t1P9HRCsK9Wo6AjzA11fZuV0_xs6qV0" type="text/javascript"></script>
+    
+<script type="text/javascript">
+    try{
+        function SeamlessEndRequestHandler(sender, args) {
+            try {
+                var dataItems = args.get_dataItems();
+                if(dataItems.ctl04_seamless_script_manager)
+                    document.getElementById('__SEAMLESSVIEWSTATE').value = dataItems.ctl04_seamless_script_manager;
+            }
+            catch (e) { }
+        }
+
+        Sys.WebForms.PageRequestManager.getInstance().add_endRequest(SeamlessEndRequestHandler);
+    }
+    catch (e) { }
+</script>
+
+    <div class="unsupported-browser-warning js-element"></div>
+    
+    <div hidden>
+        <span id="new-window-0">opens in new tab or window </span>
+    </div>
+    <div class="overlay-container"></div>
+    
+    <div class="background-container">
+        <div class="page-container">
+            <!-- OC Layout Element GROUP TEMPLATE -->
+            <!--groupTemplateStart--><header><div class="print-header-outer-container print-element">
+<img src="/files/templates/00000000-0000-0000-0000-000000000000/07c670e9-3659-41a9-9368-6704c9239394/v/398/print-header.png" alt="City of Grand Prairie - Logo" />
+</div>
+            <div class="toolbar-outer-container">
+  <div class="toolbar-inner-container clearfix">
+    <div class="toolbar-item toolbar-quicklinks toolbar-display-dropdown">
+	<button type="button" aria-controls="toolbar-quicklinks-drop-down" aria-expanded="false" class="toolbar-button toolbar-button-quicklinks js-element"><span>Quick Links</span><i aria-hidden="true"></i></button>	
+	<div id="toolbar-quicklinks-drop-down" class="toolbar-drop-down toolbar-quicklinks-drop-down clearfix">
+		<ul>
+		  <li><a href="https://www.gptx.org/Contact-Us" class="oc-icon-b oc-i--none link-type-internal"><span>Contact Us</span></a></li><li><a href="https://www.gptx.org/Contact-Us/Report-Issue" class="oc-icon-b oc-i--none link-type-internal"><span>Report Issue</span></a></li><li><a href="https://www.gptx.org/Departments/Human-Resources/Employee-Portal" class="oc-icon-b oc-i--none link-type-internal"><span>Employee Portal</span></a></li>
+		</ul>
+	</div>
+</div><div class="toolbar-item toolbar-language notranslate toolbar-display-dropdown"><div class="no-js-element">
+		  <ul>
+		    <li id="toolbar-language-option-en-us-noscript"><a href="https://www.gptx.org/Departments/Budget?oc_lang=en-US" class="lang-item lang-en-us" data-translate-to="en-us" lang="en-US">English (United States)<span class="visuallyhidden"> Select this as your preferred language</span></a></li>
+          </ul>
+		</div>
+	<button type="button" role="combobox" aria-controls="toolbar-language-drop-down" aria-expanded="false" aria-haspopup="listbox" aria-autocomplete="none" aria-labelledby="toolbar-language-label" class="toolbar-button toolbar-button-language js-element">  
+        <span class="toolbar-language-globe-icon" aria-hidden="true"></span>
+        <span id="toolbar-language-label" class="current-language">
+            Select a language to translate to
+		</span>
+		<i aria-hidden="true"></i>
+	</button>
+	<div id="toolbar-language-drop-down" role="listbox" aria-label="Available languages" class="toolbar-drop-down toolbar-language-drop-down js-element clearfix">
+		<ul role="group">
+		    <li role="presentation"><a id="toolbar-language-option-en-us" role="option" aria-selected="true" href="https://www.gptx.org/Departments/Budget?oc_lang=en-US" class="lang-item lang-en-us" data-translate-to="en-us" lang="en-US">English (United States)<span class="visuallyhidden"> Select this as your preferred language</span></a></li>
+        </ul>
+	</div></div>
+  </div>
+</div>
+            <div class="header-outer-container">
+    <div class="header-container header-layout-1 clearfix">
+			<div class="header-site-logo">
+				<a href="https://www.gptx.org/Home" lang="en-US" aria-label="City of Grand Prairie - Home - Logo">
+				</a>
+			</div>
+		    <div class="header-website-settings">
+                <button id="btn-mob-nav" type="button" aria-expanded="false" aria-controls="nav">
+                    <i aria-hidden="true"></i><span class="side-menu-btn-text">Menu</span>
+                </button>
+        	</div>
+			
+			<div class="header-search-control-container" id="header-search">
+				<div class="search-inner-container">
+					<div class="sc-search-panel">
+	<label for="ctl07_txtSearch" id="ctl07_lblSearch" class="sc-search-label">Search</label><input name="ctl07$txtSearch" type="text" id="ctl07_txtSearch" class="sc-search-text" placeholder="What are you looking for?" /><input type="submit" name="ctl07$btnSearch" value="Search" id="ctl07_btnSearch" class="sc-search-button" />
+</div>
+					<div role="status" id="predictiveResults"></div>
+				</div>
+			</div>
+    </div>
+</div>
+<div class="navigation-outer-container">
+	<div id="nav" role="navigation" class="navigation-container navigation-container-option-2" data-menu-type="horizontal" aria-label="primary">
+        <div class="grid">
+            <div class="col-xs-12">              
+                <ul class="sf-menu" id="sc-main-menu"><li class="nav-section-quarters-1   first-item nav-item-seq-1">
+<a href="https://www.gptx.org/Residents" class="nav-level-1 nav-has-children"  target="">
+	<i class="item-icon" aria-hidden="true"></i><span class="item-text">Residents</span>
+</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-1">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-1">
+
+          
+            <li class=" "><a  href="https://www.gptx.org/Residents/About-Grand-Prairie" class="nav-has-children"  target="_self">About Grand Prairie</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-1-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-1-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.gptx.org/Residents/About-Grand-Prairie/Amor-GP"  target="_self">Amor GP</a></li><li  class=" "><a href="https://www.gptx.org/Residents/About-Grand-Prairie/Community-Revitalization"  target="_self">Community Revitalization</a></li><li  class=" "><a href="https://www.gptx.org/Residents/About-Grand-Prairie/Downtown-Grand-Prairie"  target="_self">Downtown Grand Prairie</a></li><li  class=" "><a href="https://www.gptx.org/Residents/About-Grand-Prairie/Green-Grand-Prairie"  target="_self">Green Grand Prairie</a></li><li  class=" "><a href="https://www.gptx.org/Residents/About-Grand-Prairie/History-of-Grand-Prairie"  target="_self">History of Grand Prairie</a></li><li  class=" "><a href="https://www.gptx.org/Residents/About-Grand-Prairie/Main-Street-Magic"  target="_self">Main Street Magic</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Residents/My-Neighborhood-Info" class=""  target="_self">My Neighborhood Info</a></li><li class=" "><a  href="https://www.gptx.org/Residents/Report-an-Issue" class=""  target="_self">Report an Issue</a></li><li class=" "><a  href="https://www.gptx.org/Residents/City-Services" class="nav-has-children"  target="">City Services</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-1-nav-item-seq-4"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-1-nav-item-seq-4">
+          
+            <li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Animal-Services"  target="_self">Animal Services</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Building-Permits-and-Inspections"  target="_self">Building Permits and Inspections</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Brush-Pickup"  target="_self">Brush Pickup</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Code-Compliance"  target="_self">Code Compliance</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Emergency-Assistance-for-Residents"  target="">Emergency Assistance for Residents</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Fire-Department"  target="_self">Fire Department</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Floodplain-Information"  target="_self">Floodplain Information</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Garbage-Recycling"  target="_self">Garbage & Recycling</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/GIS-Interactive-Maps"  target="_blank">GIS Interactive Maps</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Homeowners-Associations"  target="">Homeowners Associations</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Housing-and-Neighborhood-Services"  target="_self">Housing and Neighborhood Services</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Landfill"  target="_self">Landfill</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Library"  target="_self">Library</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Parks-Arts-and-Recreation"  target="_self">Parks, Arts and Recreation</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Police-Services"  target="_self">Police Services</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Public-Health-and-Environmental-Quality"  target="_self">Public Health and Environmental Quality</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Public-Improvement-Districts"  target="_self">Public Improvement Districts</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Public-Safety"  target="">Public Safety</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Street-Services"  target="_self">Street Services</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/TextMyGov"  target="">TextMyGov Texting Service</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Tool-Lending-Trailer"  target="">Tool Lending Trailer</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Transportation-Services"  target="_self">Transportation Services</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Wastewater"  target="_self">Wastewater</a></li><li  class=" "><a href="https://www.gptx.org/Residents/City-Services/Water-Service"  target="_self">Water Service</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Residents/Community-Calendar" class=""  target="_self">Community Calendar</a></li><li class=" "><a  href="https://www.gptx.org/Residents/Apply-for-Permits" class=""  target="_self">Apply for Permits</a></li><li class=" "><a  href="https://www.gptx.org/Residents/Get-Involved" class=""  target="">Get Involved</a></li><li class=" "><a  href="https://www.gptx.org/Residents/Property-Taxes" class=""  target="_self">Property Taxes</a></li><li class=" "><a  href="https://www.gptx.org/Residents/Senior-Citizens" class=""  target="">Senior Citizens</a></li><li class=" "><a  href="https://www.gptx.org/Residents/Utilities" class=""  target="">Utilities</a></li><li class=" "><a  href="https://www.gptx.org/Residents/Who-Represents-Me" class=""  target="">Who Represents Me?</a></li><li class=" "><a  href="https://www.gptx.org/Residents/Volunteer-Grand-Prairie" class=""  target="">Volunteer Services</a></li></ul></li>
+          
+            <li class="nav-section-quarters-2   nav-item-seq-2">
+<a href="https://www.gptx.org/Business" class="nav-level-1 nav-has-children"  target="">Business</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-2">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-2">
+
+          
+            <li class=" "><a  href="https://www.gptx.org/Business/Apply-for-Permits" class=""  target="">Apply for Permits</a></li><li class=" "><a  href="https://www.gptx.org/Business/Business-Services" class="nav-has-children"  target="">Business Services</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-2"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-2">
+          
+            <li  class=" "><a href="https://www.gptx.org/Business/Business-Services/Economic-Development"  target="_self">Economic Development</a></li><li  class=" "><a href="https://www.gptx.org/Business/Business-Services/Property-Search"  target="_self">Property Search</a></li><li  class=" "><a href="https://www.gptx.org/Business/Business-Services/Building-Inspections-and-Permits"  target="_self">Building Inspections and Permits</a></li><li  class=" "><a href="https://www.gptx.org/Business/Business-Services/Planning-and-Development"  target="_self">Planning and Development</a></li><li  class=" "><a href="https://www.gptx.org/Business/Business-Services/Code-Compliance"  target="_self">Code Compliance</a></li><li  class=" "><a href="https://www.gptx.org/Business/Business-Services/Auto-related-Businesses"  target="_self">Auto-related Businesses</a></li><li  class=" "><a href="https://www.gptx.org/Business/Business-Services/Engineering-Services"  target="_self">Engineering Services</a></li><li  class=" "><a href="https://www.gptx.org/Business/Business-Services/Transportation-Services"  target="_self">Transportation Services</a></li><li  class=" "><a href="https://www.gptx.org/Business/Business-Services/Business-Health-Establishment-Information"  target="_self">Business Health Establishment Information</a></li><li  class=" "><a href="https://www.gptx.org/Business/Business-Services/Apply-for-Permits"  target="_self">Apply for Permits</a></li><li  class=" "><a href="https://www.gptx.org/Business/Business-Services/Customer-Self-Service-Portal"  target="_self">Customer Self-Service Portal</a></li><li  class=" "><a href="https://www.gptx.org/Business/Business-Services/Become-a-Farmers-Market-Vendor"  target="_self">Become a Farmers Market Vendor</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Business/Doing-Business-with-the-City" class=""  target="_self">Doing Business with the City</a></li><li class=" "><a  href="https://www.gptx.org/Business/Starting-a-Business-in-Grand-Prairie" class=""  target="_self">Starting a Business in Grand Prairie</a></li><li class=" "><a  href="https://www.gptx.org/Business/Boarding-Home-Facility" class=""  target="">Boarding Home Facility</a></li><li class=" "><a  href="https://www.gptx.org/Business/System-Changes-Could-Impact-Business-Partners" class=""  target="">System Changes Could Impact Business Partners</a></li></ul></li>
+          
+            <li class="nav-section-quarters-3   nav-item-seq-3">
+<a href="https://www.gptx.org/Government" class="nav-level-1 nav-has-children"  target="">Government</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-3">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-3">
+
+          
+            <li class=" "><a  href="https://www.gptx.org/Government/Government-101" class=""  target="">Government 101</a></li><li class=" "><a  href="https://www.gptx.org/Government/2026-Bond-Program" class=""  target="">2026 Bond Program</a></li><li class=" "><a  href="https://www.gptx.org/Government/Who-Represents-Me" class=""  target="_self">Who Represents Me</a></li><li class=" "><a  href="https://www.gptx.org/Government/Mayor-and-City-Council" class="nav-has-children"  target="">Mayor and City Council</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-4"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-4">
+          
+            <li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/Council-District-Map"  target="">Council District Map</a></li><li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/City-Council-Meetings"  target="">City Council Meetings</a></li><li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/Elections"  target="_self">Elections</a></li><li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/Council-Development-Committee"  target="">Council Development Committee</a></li><li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/Council-Finance-and-Government-Committee"  target="">Council Finance and Government Committee</a></li><li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/Council-Public-Safety-Health-and-Environment-Committee"  target="">Council Public Safety, Health and Environment Committee</a></li><li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/Conflict-Disclosures"  target="">Conflict Disclosures</a></li><li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/Ron-Jensen"  target="_self">Ron Jensen</a></li><li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/Jorja-Clemson"  target="_self">Jorja Clemson</a></li><li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/Jacquin-Headen"  target="_self">Jacquin Headen</a></li><li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/David-Chappelle"  target="_self">David Chappelle</a></li><li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/John-Lopez"  target="_self">John Lopez</a></li><li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/Tony-Shotwell"  target="_self">Tony Shotwell</a></li><li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/Kurt-G.-Johnson"  target="_self">Kurt G. Johnson</a></li><li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/Bessye-Adams"  target="_self">Bessye Adams</a></li><li  class=" "><a href="https://www.gptx.org/Government/Mayor-and-City-Council/Rodney-Anderson"  target="_self">Rodney Anderson</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Government/City-Council-Meetings" class=""  target="_self">City Council Meetings</a></li><li class=" "><a  href="https://www.gptx.org/Government/Boards-and-Commissions" class="nav-has-children"  target="">Boards and Commissions</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-6"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-6">
+          
+            <li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Animal-Shelter-Advisory-Committee"  target="">Animal Shelter Advisory Committee</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Building-Advisory-Appeals-Board"  target="">Building Advisory & Appeals Board</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Capital-Improvement-Advisory-Committee"  target="">Capital Improvement Advisory Committee</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Civil-Service-Commission"  target="">Civil Service Commission</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Commission-on-Aging"  target="">Commission on Aging</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Crime-Control-and-Prevention-District"  target="">Crime Control and Prevention District</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Hotel-Development-Corporation"  target="">Hotel Development Corporation</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Housing-Community-Improvement-Commission"  target="">Housing / Community Improvement Commission</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Housing-Finance-Corporation"  target="">Housing Finance Corporation</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Keep-Grand-Prairie-Beautiful-Commission"  target="">Keep Grand Prairie Beautiful Commission</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Library-Board"  target="">Library Board</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Local-Government-Corporation"  target="">Local Government Corporation</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Park-Board"  target="">Park Board</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/PlayGrand-Adventures-Board"  target="">PlayGrand Adventures Board</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Planning-Zoning-Commission"  target="">Planning and Zoning Commission</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Public-Facility-Corporation"  target="">Grand Prairie PFC</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Public-Health-Advisory-Committee"  target="">Public Health Advisory Committee</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Public-Improvement-Districts"  target="">Public Improvement Districts</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Sports-Facilities-Development-Corporation"  target="">Sports Facilities Development Corporation</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Tax-Increment-Financing-TIFS-Board"  target="">Tax Increment Financing (TIF) Board</a></li><li  class=" "><a href="https://www.gptx.org/Government/Boards-and-Commissions/Zoning-Board-of-Adjustments-Appeals"  target="">Zoning Board of Adjustments & Appeals</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Government/City-Council-Committee-Meetings" class=""  target="">City Council Committee Meetings</a></li><li class=" "><a  href="https://www.gptx.org/Government/Code-of-Ordinances" class=""  target="_blank">Code of Ordinances</a></li><li class=" "><a  href="https://www.gptx.org/Government/City-Departments" class=""  target="_self">City Departments</a></li><li class=" "><a  href="https://www.gptx.org/Government/City-Secretary" class=""  target="_self">City Secretary</a></li><li class=" "><a  href="https://www.gptx.org/Government/City-Managers-Office" class=""  target="_self">City Manager's Office</a></li><li class=" "><a  href="https://www.gptx.org/Government/Elections" class=""  target="_self">Elections</a></li><li class=" "><a  href="https://www.gptx.org/Government/Financial-Transparency" class=""  target="">Financial Transparency</a></li><li class=" "><a  href="https://www.gptx.org/Government/Public-Information-Request-Center" class=""  target="_self">Public Information Request Center</a></li></ul></li>
+          
+            <li class="nav-section-quarters-4 nav-active-path  nav-item-seq-4">
+<a href="https://www.gptx.org/Departments" class="nav-level-1 nav-has-children"  target="">Departments</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-4">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-4">
+
+          
+            <li class=" "><a  href="https://www.gptx.org/Departments/Airport" class="nav-has-children"  target="">Airport</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Airport/Airport-Business"  target="">Airport Business</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Airport/Restaurant"  target="">Airport Restaurant</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Airport/Airport-Noise-Issue"  target="">Airport Noise Issue</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Airport/Airport-Services"  target="">Airport Services</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Airport/Airport-Billing-and-Fees"  target="">Airport Billing and Fees</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Animal-Services" class="nav-has-children"  target="">Animal Services</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-2"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-2">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Animal-Services/Prairie-Paws-Adoption-Center-Formerly-Grand-Prairie-Animal-Services-Adoption-Center"  target="">Prairie Paws Adoption Center</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Animal-Services/Report-Animal-Complaints"  target="">Report Animal Complaints</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Animal-Services/Animal-Services-Resources"  target="">Animal Services Resources</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Animal-Services/Get-Involved"  target="">Get Involved</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Animal-Services/Events"  target="">Events</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Animal-Services/Wildlife"  target="">Wildlife</a></li></ul></li><li class="nav-active-path nav-active-page"><a  href="https://www.gptx.org/Departments/Budget" class="nav-has-children"  target="">Budget</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-3"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-3">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Budget/Property-Taxes"  target="">Property Taxes</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Budget/Capital-Improvement-Program"  target="">Capital Improvement Program</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Budget/Budget-and-Tax-Matters"  target="">Budget and Tax Matters</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Building-Inspections" class="nav-has-children"  target="">Building Inspections</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-4"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-4">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Building-Inspections/Commercial-Information"  target="">Commercial Permits</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Building-Inspections/Residential-Information"  target="">Residential Permits</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Building-Inspections/Building-Permit-Fees"  target="">Building Permit Fees</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Building-Inspections/Building-Safety"  target="">Building Safety</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Building-Inspections/Line-Locates"  target="">Line Locates</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Building-Inspections/Contractor-Registration-Forms"  target="">Contractor Registration Forms</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Building-Inspections/Certificate-of-Occupancy"  target="">Certificate of Occupancy</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Building-Inspections/Building-Permits-Report"  target="">Building Permits Report</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Building-Inspections/Guides-and-Forms"  target="">Guides and Forms</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/City-Attorney" class=""  target="">City Attorney</a></li><li class=" "><a  href="https://www.gptx.org/Departments/City-Managers-Office" class="nav-has-children"  target="">City Manager's Office</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-6"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-6">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/City-Managers-Office/City-Manager-Bill-Hills"  target="">City Manager Bill Hills</a></li><li  class=" "><a href="https://www.gptx.org/Departments/City-Managers-Office/Deputy-City-Manager-Cheryl-De-Leon"  target="">Deputy City Manager Cheryl De Leon</a></li><li  class=" "><a href="https://www.gptx.org/Departments/City-Managers-Office/Deputy-City-Manager-Megan-Mahan"  target="">Deputy City Manager Megan Mahan</a></li><li  class=" "><a href="https://www.gptx.org/Departments/City-Managers-Office/Managing-Director-Walter-Shumac-III-PE"  target="">Managing Director Walter Shumac III, P.E.</a></li><li  class=" "><a href="https://www.gptx.org/Departments/City-Managers-Office/Maria-Cerda"  target="">Maria Cerda</a></li><li  class=" "><a href="https://www.gptx.org/Departments/City-Managers-Office/Chelsea-Watson"  target="">Chelsea Watson</a></li><li  class=" "><a href="https://www.gptx.org/Departments/City-Managers-Office/City-Secretary"  target="_self">City Secretary</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/City-Secretary" class="nav-has-children"  target="">City Secretary</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-7"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-7">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/City-Secretary/Council-Meetings"  target="_self">Council Meetings</a></li><li  class=" "><a href="https://www.gptx.org/Departments/City-Secretary/Board-and-Commissions"  target="_self">Board and Commissions</a></li><li  class=" "><a href="https://www.gptx.org/Departments/City-Secretary/Elections"  target="">Elections</a></li><li  class=" "><a href="https://www.gptx.org/Departments/City-Secretary/Ordinances"  target="_blank">City Charter and Ordinances</a></li><li  class=" "><a href="https://www.gptx.org/Departments/City-Secretary/Public-Information-Request-Center"  target="">Public Information Request Center</a></li><li  class=" "><a href="https://www.gptx.org/Departments/City-Secretary/Proclamation-Request"  target="">Proclamations and Recognition Requests</a></li><li  class=" "><a href="https://www.gptx.org/Departments/City-Secretary/Campaign-Finance-Reports"  target="_self">Campaign Finance Reports</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Code-Compliance" class="nav-has-children"  target="">Code Compliance</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-8"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-8">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/File-a-Code-Complaint"  target="">File a House or Business Code Complaint</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Check-Status-of-Code-Case"  target="">Check Status of Code Case</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Garage-Sale-Permits"  target="">Garage Sale Permits</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Code-District-Map-and-Staff-Contacts"  target="">Code District Map and Staff Contacts</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Auto-Related-Businesses-ARB"  target="_self">Auto-Related Businesses (ARB)</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Banner-Sign-Application"  target="">Banner Sign Application</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Building-and-Minimum-Housing-Standards"  target="">Building and Minimum Housing Standards</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Code-Compliance-Feedback"  target="">Code Compliance Feedback Form</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Convenience-Store"  target="">Convenience Store</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Donation-Box-Permit"  target="">Donation Box</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/General-Nuisances"  target="_blank">General Nuisances</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Yard-Maintenance-High-Grass"  target="">Yard Maintenance / High Grass</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Alley-Easement"  target="">Alley/Easement</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Dangerous-Structures"  target="">Dangerous Structures</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Faulty-Weather-Protection"  target="">Faulty Weather Protection</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Outside-Open-Storage"  target="">Outside/Open Storage</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Graffiti"  target="">Graffiti</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Junk-Litter-and-Debris"  target="">Junk, Litter and Debris</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Junk-Inoperable-Motor-Vehicles"  target="">Junk/Inoperable Motor Vehicles</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Manufactured-Housing"  target="">Manufactured Housing</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Parking-in-Residential-Areas"  target="">Parking in Residential Areas</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Prohibited-Signs-Banners"  target="">Prohibited Signs & Banners</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Residential-Fencing"  target="">Residential Fencing</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Operation-Clean-Sweep"  target="">Operation Clean Sweep (OCS)</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Request-Code-Extension"  target="">Request Code Extension</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Overhanging-Trees"  target="">Overhanging Tree Limbs</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Short-term-Rentals"  target="">Short-term Rentals</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Code-Compliance/Noise-Restrictions"  target="">Noise Restrictions</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Communications-Marketing" class="nav-has-children"  target="">Communications & Marketing</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-9"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-9">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Communications-Marketing/Calendar-Photo-Contest"  target="">Calendar Photo Contest</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Communications-Marketing/Pipeline-Newsletters"  target="">Pipeline Newsletters</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Communications-Marketing/GPTV"  target="_blank">GPTV</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Community-Revitalization" class="nav-has-children"  target="">Community Revitalization</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-10"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-10">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Community-Revitalization/Building-Blocks"  target="_self">Building Blocks</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Community-Revitalization/Murals-in-Grand-Prairie"  target="">Visit our Colorful Murals</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Economic-Development" class="nav-has-children"  target="">Economic Development</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-11"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-11">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Economic-Development/Available-Properties"  target="">Available Properties</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Economic-Development/Property-Search"  target="">Property Search</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Economic-Development/Community-Profile"  target="_self">Community Profile</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Economic-Development/Development-Update"  target="">Development Update</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Economic-Development/Starting-a-Business"  target="">Starting a Business in Grand Prairie</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Economic-Development/City-Awards"  target="_self">City Awards</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Economic-Development/Social-Media"  target="_self">Social Media</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Economic-Development/Downtown-Grand-Prairie"  target="_self">Downtown Grand Prairie</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Economic-Development/History-of-Grand-Prairie-Texas"  target="_self">History of Grand Prairie, Texas</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Economic-Development/Shop-and-Ship-Grand-Prairie"  target="">Shop and Ship Grand Prairie</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Economic-Development/Tax-Rates"  target="">Tax Rates</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Economic-Development/Grand-Prairie-Texas-Chapter-380-Economic-Development-Agreements"  target="_blank">Grand Prairie, Texas Chapter 380 Economic Development Agreements</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Economic-Development/Small-Business-Resources"  target="">Small Business Resources</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Economic-Development/Grand-Prairie-Tax-Abatement-Policy"  target="_self">Grand Prairie Tax Abatement Policy</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Emergency-Management" class="nav-has-children"  target="">Emergency Management</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-12"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-12">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Emergency-Management/Alert-GP"  target="">Alert GP</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Emergency-Management/Warning-Sirens"  target="">Warning Sirens</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Emergency-Management/Flood-Warning-Sirens"  target="">Flood Warning Sirens</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Emergency-Management/Emergency-Preparedness"  target="">Emergency Preparedness</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Emergency-Management/Special-Event-Permit"  target="">Special Event Permit</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Emergency-Management/Emergency-Management-Presentation-Request-Form"  target="">Emergency Management Presentation Request Form</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Emergency-Management/Tier-II-Submissions"  target="">Tier II Submissions</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Engineering" class="nav-has-children"  target="">Engineering</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-13"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-13">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Engineering/Engineering-Development-Services"  target="">Engineering Development Services</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Engineering/Drainage-and-Stormwater-Management"  target="">Drainage and Stormwater Management</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Engineering/Engineering-Design-and-CIP-Projects"  target="">Engineering Design and CIP Projects</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Engineering/Property-and-Land-Management"  target="_self">Property and Land Management</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Engineering/Engineering-Inspection"  target="">Engineering Inspection</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Engineering/Surplus-City-Real-Property"  target="">Surplus City Real Property</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Engineering/Tax-Foreclosed-Property"  target="">Tax-Foreclosed Property</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Engineering/Permit-Forms"  target="_self">Permit Forms</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Finance" class="nav-has-children"  target="">Finance</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-14"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-14">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Finance/Accounting"  target="">Accounting</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Finance/Purchasing"  target="_self">Purchasing</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Finance/Public-Improvement-Districts"  target="_self">Public Improvement Districts</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Finance/Finance-Reports"  target="">Finance Reports</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Finance/Tax-Increment-Financing-TIFs"  target="">Tax Increment Financing (TIFs)</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Floodplain" class="nav-has-children"  target="">Floodplain</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-15"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-15">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/Floodplain-Management-Plan"  target="">Floodplain Management Plan</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/Know-Your-Flood-Hazard"  target="">Know Your Flood Hazard</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/Flood-Awareness-Safety-Tips"  target="">Flood Awareness & Safety Tips</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/Flood-Insurance"  target="">Flood Insurance</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/Flood-Insurance-Rate-Maps"  target="">Flood Insurance Rate Maps</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/Property-Protection"  target="">Property Protection</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/Protect-Natural-Floodplain-Areas"  target="">Protect Natural Floodplain Areas</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/Flood-Warnings-and-Disaster-Preparedness"  target="">Flood Warnings and Disaster Preparedness</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/Build-Responsibly"  target="">Build Responsibly</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/Substantial-Improvement-Damage-Requirements"  target="">Substantial Improvement / Substantial Damage Requirements</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/Drainage-System-Maintenance"  target="">Drainage System Maintenance</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/USGS-Real-Time-Gauge-Data"  target="">U.S. Geological Survey Real-Time Gauge Data</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/City-of-Grand-Prairie-Real-Time-Gauge-Data"  target="">City of Grand Prairie Real-Time Gauge Data</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/City-Wide-Drainage-Master-Plans"  target="">City-Wide Drainage Master Plans</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/Article-15-UDC-Floodplain"  target="_blank">Article 15 UDC - Floodplain</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/Flood-Crossing-Gates"  target="">Flood Crossing Gates</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/Elevation-Certificates"  target="">Elevation Certificates</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Floodplain/Floodplain-Development-Permits"  target="_self">Floodplain Development Permits</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Fire" class="nav-has-children"  target="">Fire Department</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-16"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-16">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Fire/Employment-Opportunities"  target="">Employment Opportunities</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Fire/Emergency-Medical-Services"  target="">Emergency Medical Services</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Fire/Incident-Report-Requests"  target="">Incident Report Requests</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Fire/Fire-Prevention-Permits"  target="">Fire Prevention Permits</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Fire/Fire-Prevention-and-Code-Regulations"  target="">Fire Prevention and Code Regulations</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Fire/Fire-and-Arson-Investigations"  target="">Fire and Arson Investigations</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Fire/Fire-Station-Locations"  target="">Fire Station Locations</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Fire/ISO-Rating"  target="">ISO Rating</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Fire/Demonstrations-and-Station-Tours"  target="">Demonstrations and Station Tours</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Fire/Notice-of-Privacy-Practices"  target="">Notice of Privacy Practices</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Fire/Public-Education"  target="">Public Education</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Housing-Neighborhood-Services" class="nav-has-children"  target="">Housing & Neighborhood Services</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-17"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-17">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Housing-Neighborhood-Services/Housing-Services"  target="">Housing Services</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Housing-Neighborhood-Services/Neighborhood-Services"  target="">Neighborhood Services</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Housing-Neighborhood-Services/Home-Buyers"  target="">Home Buyers</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Housing-Neighborhood-Services/Frequently-Asked-Questions"  target="">Frequently Asked Questions</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Housing-Neighborhood-Services/About-Us"  target="">About Us</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Housing-Neighborhood-Services/News-and-Public-Notices"  target="">News and Public Notices</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Housing-Neighborhood-Services/Briefings"  target="_blank">Briefings</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Human-Resources" class="nav-has-children"  target="">Human Resources</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-18"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-18">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Human-Resources/Career-Opportunities"  target="_blank">Career Opportunities</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Human-Resources/FirefighterEMS-Jobs"  target="_self">Firefighter/EMS Jobs</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Human-Resources/Police-Jobs"  target="_self">Police Jobs</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Human-Resources/Pay-Plans"  target="">Pay Plans</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Human-Resources/Job-Descriptions"  target="_blank">Job Descriptions</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Human-Resources/Employee-Benefits"  target="">Employee Benefits</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Human-Resources/Retiree-Benefits"  target="">Retiree Benefits</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Human-Resources/Internships"  target="">Internships</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Human-Resources/Employee-Portal"  target="">Employee Portal</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Human-Resources/Human-Resources-Policies"  target="">Human Resources Policies</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Information-Technology" class=""  target="">Information Technology</a></li><li class=" "><a  href="https://www.gptx.org/Departments/Library" class="nav-has-children"  target="_blank">Library</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-20"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-20">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Library/Biblioteca"  target="_self">Biblioteca</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Management-Services" class=""  target="">Management Services</a></li><li class=" "><a  href="https://www.gptx.org/Departments/Municipal-Court" class="nav-has-children"  target="">Municipal Court</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-22"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-22">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/Citation-and-Warrant-Database"  target="_blank">Citation and Warrant Database</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/Warrant-Information"  target="">Warrant Information</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/Citation-Payment"  target="">Citation Payment</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/Virtual-Courtroom"  target="">Virtual Courtroom</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/General-Procedures"  target="">Municipal Court General Procedures</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/Community-Service"  target="">Community Service</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/Juveniles"  target="">Juveniles</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/Dismissals-Defensive-Driving"  target="">Dismissals - Defensive Driving</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/Dismissals-Deferred-Disposition"  target="">Dismissals - Deferred Disposition</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/Defensive-Driving-List"  target="">Defensive Driving List</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/Jury-Information"  target="">Jury Information</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/Rules-of-the-Municipal-Court"  target="">Rules of the Municipal Court</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/Alarm-Permits"  target="">Alarm Permits</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/Forms"  target="">Forms</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/Legal-Links"  target="">Legal Links</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Municipal-Court/Contact-the-Municipal-Court"  target="">Contact the Municipal Court</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Parks-Arts-Recreation" class="nav-has-children"  target="">Parks, Arts & Recreation</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-23"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-23">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Parks-Arts-Recreation/Parks-and-Recreation-Month-2026"  target="">Parks and Recreation Month</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Planning-and-Development" class="nav-has-children"  target="">Planning and Development</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-24"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-24">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Planning-and-Development/Building-Inspections"  target="_self">Building Inspections</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Planning-and-Development/Planning-Division"  target="">Planning Division</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Planning-and-Development/Planning-and-Zoning-Commission"  target="_self">Planning and Zoning Commission</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Police" class="nav-has-children"  target="">Police Department</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-25"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-25">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Police/Vacation-Watch-Request"  target="_blank">Vacation Watch Request</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Public-Health-and-Environmental-Quality" class="nav-has-children"  target="">Public Health and Environmental Quality</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-26"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-26">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Public-Health-and-Environmental-Quality/Environmental-Quality"  target="">Environmental Quality</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Public-Health-and-Environmental-Quality/Public-Health"  target="">Public Health</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Public-Health-and-Environmental-Quality/Get-Fit-Grand-Prairie"  target="">Get Fit Grand Prairie</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Public-Health-and-Environmental-Quality/SustainGP"  target="">SustainGP</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Public-Health-and-Environmental-Quality/Lead-in-Drinking-Water"  target="">Lead in Drinking Water</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Purchasing" class="nav-has-children"  target="">Purchasing</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-27"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-27">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Purchasing/Suppliers"  target="">Suppliers</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Purchasing/Bid-Notices"  target="">Bid Notices</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Purchasing/ACCESS-GP-Redirect"  target="_blank">ACCESS GP</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Purchasing/Forms"  target="">Forms</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Purchasing/Awarded-Contracts"  target="">Awarded Contracts</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Purchasing/Cooperative-Purchasing"  target="">Cooperative Purchasing</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Purchasing/ACCESS-GP"  target="">ACCESS GP</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Purchasing/Auctions"  target="">Auctions</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Recycling" class="nav-has-children"  target="">Recycling</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-28"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-28">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Recycling/Curbside-Recycling"  target="">Recycling Collection Guidelines</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Recycling/Recycling-for-Business"  target="">Recycling for Business</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Recycling/Recycling-Resource-Guide"  target="">Recycling Resource Guide</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Recycling/Recycling-Collection-Schedule"  target="">Recycling Collection Schedule</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Recycling/Recycling-DropOff-Stations"  target="">Recycling Drop-Off Stations</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Recycling/Recycling-of-Special-Items"  target="">Recycling of Special Items</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Recycling/Composting-Gardening"  target="">Composting and Gardening</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Recycling/Recycling-at-Events"  target="">Recycling at Events</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Recycling/Recycling-Electronics"  target="">Recycling Electronics</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Right-of-Way-and-Property-Management" class="nav-has-children"  target="">Right of Way and Property Management</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-29"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-29">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Right-of-Way-and-Property-Management/Right-of-Way-Easement-Abandonment"  target="">Right-of-Way Easement Abandonment Application</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Right-of-Way-and-Property-Management/Right-of-Way-Alley-Abandonment"  target="">Right-of-Way Alley Abandonment Application</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Right-of-Way-and-Property-Management/Easement-Right-of-Way-License-Application"  target="">Easement Right of Way License Application</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Solid-Waste" class="nav-has-children"  target="">Solid Waste</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-30"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-30">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Solid-Waste/Garbage-Recycling-Collection"  target="">Garbage & Recycling Collection</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Solid-Waste/Garbage-and-Recycling-Cart-Service"  target="">Garbage and Recycling Cart Service</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Solid-Waste/Landfill"  target="">Landfill</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Solid-Waste/Recycling-Information"  target="_self">Recycling Information</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Solid-Waste/Brush-Pickup"  target="_self">Brush Pickup</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Solid-Waste/Household-Hazardous-Waste"  target="_self">Household Hazardous Waste</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Solid-Waste/Composting-Master-Composters"  target="_self">Composting / Master Composters</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Solid-Waste/Keep-Grand-Prairie-Beautiful"  target="_self">Keep Grand Prairie Beautiful</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Solid-Waste/Emerald-Ash-Borer-Quarantine"  target="">Emerald Ash Borer Quarantine</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Solid-Waste/Dont-Bag-It-Lawn-Care-Plan"  target="_self">"Don't Bag It" Lawn Care Plan</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Solid-Waste/Garbage-and-Recycling-Cart-Service-Instructions"  target="">Garbage and Recycling Cart Service Instructions</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Streets" class="nav-has-children"  target="">Street Services</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-31"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-31">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Streets/Brush-Pickup-Information"  target="">Brush Pickup Information</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Streets/Streets-Report-or-Request"  target="">Streets Report or Request</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Streets/1-4-Cent-Sales-Tax-Program-for-Streets"  target="">1/4 Cent Sales Tax Program for Streets</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Streets/Sidewalk-Repairs"  target="">Sidewalk Repairs</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Streets/Roadway-Improvement-Projects"  target="_self">Roadway Improvement Projects</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Streets/Drainage-Programs"  target="">Drainage Programs</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Streets/Emerald-Ash-Borer-Quarantine"  target="_self">Emerald Ash Borer Quarantine</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Tourism" class=""  target="">Tourism</a></li><li class=" "><a  href="https://www.gptx.org/Departments/Transportation-and-Mobility-Services" class="nav-has-children"  target="">Transportation and Mobility Services</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-33"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-33">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Transportation-and-Mobility-Services/Via-Grand-Prairie"  target="">Via Grand Prairie - Let's Ride!</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Transportation-and-Mobility-Services/Grand-Connection-Transit-Service"  target="">Grand Connection Transit Service</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Transportation-and-Mobility-Services/Park-and-Ride"  target="">Park and Ride</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Transportation-and-Mobility-Services/Roadway-Improvements"  target="">Grand Prairie Roadway Improvements</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Transportation-and-Mobility-Services/Report-Sign-or-Marking-Maintenance"  target="">Report Sign or Marking Maintenance</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Transportation-and-Mobility-Services/Safety-Action-Plan"  target="">Safety Action Plan</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Wastewater" class="nav-has-children"  target="">Wastewater</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-34"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-34">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Wastewater/Call-before-you-dig"  target="">Line Locates</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Wastewater/Report-Water-Leak-or-Sewer-Issue"  target="">Report Water Leak or Sewer Issue</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Wastewater/Water-Restrictions-Violations"  target="_self">Water Restrictions & Violations</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Wastewater/Main-Water-Valve"  target="">Main Water Valve</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Wastewater/Real-Time-Rainfall-and-Water-Levels"  target="_blank">Real-Time Rainfall and Water Levels</a></li></ul></li><li class=" "><a  href="https://www.gptx.org/Departments/Water-Service" class="nav-has-children"  target="">Water Service</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-35"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-35">
+          
+            <li  class=" "><a href="https://www.gptx.org/Departments/Water-Service/Make-a-Water-Bill-Payment-WITHOUT-FAQ"  target="">Make a Water Bill Payment</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Water-Service/New-Water-Service"  target="">New Water Service</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Water-Service/Current-Water-Restrictions"  target="">Current Water Restrictions</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Water-Service/Report-a-Water-Service-Issue"  target="">Report a Water Service Issue</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Water-Service/Water-Conservation"  target="">Water Conservation</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Water-Service/Understanding-Your-Bill"  target="">Understanding Your Bill</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Water-Service/Frequently-Asked-Questions"  target="">Frequently Asked Questions</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Water-Service/Water-Bill-Assistance-Program"  target="">Water Bill Assistance Program</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Water-Service/Request-for-Confidentiality"  target="">Water Utilities Request for Disclosure</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Water-Service/Water-Meter"  target="">Water Meter</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Water-Service/Water-Meter-and-Billing-Audit-Results"  target="">Water Meter/Billing Audit Results</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Water-Service/Fire-Hydrant-Meter-Information"  target="">Fire Hydrant Meter Information</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Water-Service/Understanding-Multifamily-Water-Rates"  target="">Understanding Multifamily Water Rates</a></li><li  class=" "><a href="https://www.gptx.org/Departments/Water-Service/Pay-Water-Bill"  target="_self">Pay Water Bill</a></li></ul></li></ul></li>
+          
+            </ul>
+            </div>
+        </div>
+    </div>
+</div>
+            </header>
+            <div class="content-outer-container">
+                <div id="main" role="main" class="main-outer-container clearfix">
+                        
+                        <div class="content-main-container">
+                            <div class="grid">
+					            <div class="col-xs-12">
+						            <nav id="breadcrumbs-container" aria-label="You Are Here :">
+							            <span role="list">
+<span role="listitem">
+	<a href="https://www.gptx.org/Home"  lang="en-US">Home</a>
+	<span class="nav-separator" aria-hidden="true" role="presentation">/</span>
+</span>
+          <span role="listitem"><a href="https://www.gptx.org/Departments" >Departments</a><span class='nav-separator' aria-hidden="true" role="presentation">/</span></span><span class="current-page" role="listitem" aria-current="page" >Budget</span></span>
+						            </nav>
+					            </div>
+                      
+					            <div class="col-xs-12">
+						            <div class="main-inner-container">
+							            <div id="main-content" class="main-container clearfix">
+							              
+                            <!-- OC Layout Element Conent Template -->
+							              <!--normalTemplateStart--><script type="text/javascript">
+$(document).ready(function () {
+	var n = {
+		property: "min-height"
+	};
+	$('.side-box').matchHeight(n);
+});
+</script>
+<div class="department-container">
+<div class="grid">
+<div class="col-xs-12">
+<h1 class='oc-page-title '>Budget</h1>
+
+<div class="wysiwyg-content body-content" ><p>The Budget Division prepares and monitors the operating and capital projects budgets to allocate revenues in a cost-effective manner.</p>
+<p>The Budget Division also facilitates effective decision-making and fiscal responsibility by providing accurate analysis, operation evaluation, and timely reports to meet the needs of the City Council and city departments.</p>
+<h3>Adopted Budget Video</h3>
+<p>&nbsp;<iframe width="950" height="630" src="https://www.youtube.com/embed/zjun4C6GC3Y?si=kmDvy_Rqzlq0YEMn" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen=""></iframe></p>
+<div data-type="0" data-title-level="2" class="oc-wysiwyg-container">
+<div class="oc-wysiwyg-container-panel">
+<h2>Current Budget Documents</h2>
+<div class="oc-wysiwyg-container-panel-content">
+<ul>
+<li><a href="https://stories.opengov.com/grandprairietx/0709aa0f-33a9-4f8f-8abd-b2bc3c7d9c13/published/SNMb_YthT?currentPageId=TOC" target="_blank">Interactive FY26/27 Adopted Budget Book</a></li>
+<li><a href="/files/sharedassets/public/v/1/departments/budget/documents/fy-27-budget-documents/fy27-adopted-budget-book-final.pdf" target="_blank" class="document ext-pdf"><i aria-hidden="true"></i>FY26/27 Adopted Budget Book<span class="file-info">(PDF,&nbsp;117MB)</span></a></li>
+<li><a href="/files/sharedassets/public/v/1/departments/budget/documents/fy-27-budget-documents/gptx_budgetinbrief_adopted_fy27-1.pdf" target="_blank" class="document ext-pdf"><i aria-hidden="true"></i>FY26/27 Adopted Budget in Brief<span class="file-info">(PDF,&nbsp;4MB)</span></a></li>
+<li><a href="/files/sharedassets/public/v/1/departments/budget/documents/fy-2627-budget-documents/fy27-proposed-budget-book.pdf" target="_self" title="FY25-26-Proposed-Budget-Book.pdf" class="document ext-pdf"><i aria-hidden="true"></i>FY26/27 Proposed Budget Book<span class="file-info">(PDF,&nbsp;99MB)</span></a></li>
+<li><a href="/files/sharedassets/public/v/1/departments/budget/documents/fy-2627-budget-documents/budget-in-brief-for-the-proposed-fy27-budget.pdf" target="_self" title="FY25-26-Proposed-Budget-in-Brief.pdf" class="document ext-pdf"><i aria-hidden="true"></i>FY26/27 Proposed Budget in Brief<span class="file-info">(PDF,&nbsp;5MB)</span></a></li>
+</ul>
+</div>
+</div>
+<div class="oc-wysiwyg-container-panel">
+<h2>Prior Years Budget Documents</h2>
+<div class="oc-wysiwyg-container-panel-content">
+<ul>
+<li>
+<p><a href="https://stories.opengov.com/grandprairietx/81fa3259-8d62-45b6-9a47-1ee38405c372/published/_B5zR7_lI?currentPageId=TOC" target="_blank">Interactive FY25/26 Adopted Budget Book</a></p>
+<ul>
+<li><a href="/files/sharedassets/public/v/2/departments/budget/documents/approved_budget/fy25-26-adopted-budget-book.pdf" target="_self" title="FY25-26-Adopted-Budget-Book 11/18/2025" class="document ext-pdf"><i aria-hidden="true"></i>FY25/26 Adopted Budget Book<span class="file-info">(PDF,&nbsp;22MB)</span></a></li>
+<li><a href="/files/sharedassets/public/v/3/departments/budget/documents/approved_budget/fy25-26-adopted-budget-in-brief.pdf" class="document ext-pdf"><i aria-hidden="true"></i>FY25/26 Adopted Budget in Brief<span class="file-info">(PDF,&nbsp;2MB)</span></a>&nbsp;</li>
+<li><a href="/files/sharedassets/public/v/1/departments/budget/documents/proposed_budget/fy25-26-proposed-budget-book.pdf" target="_self" title="FY25-26-Proposed-Budget-Book.pdf" class="document ext-pdf"><i aria-hidden="true"></i>FY25/26 Proposed Budget Book<span class="file-info">(PDF,&nbsp;6MB)</span></a></li>
+<li><a href="/files/sharedassets/public/v/1/departments/budget/documents/proposed_budget/fy25-26-proposed-budget-in-brief.pdf" target="_self" title="FY25-26-Proposed-Budget-in-Brief.pdf" class="document ext-pdf"><i aria-hidden="true"></i>FY25/26 Proposed Budget in Brief<span class="file-info">(PDF,&nbsp;2MB)</span></a></li>
+</ul>
+<p>&nbsp;</p>
+<a href="/files/sharedassets/public/v/1/departments/budget/documents/approved_budget/fy2024-2025-adopted-budget-book.pdf" target="_self" title="2024/2025 Approved Budget Book" class="document ext-pdf"><i aria-hidden="true"></i>FY24/25 Approved Budget Book<span class="file-info">(PDF,&nbsp;14MB)</span></a></li>
+<li><a title="FY24/25 Budget in Brief Book" href="/files/sharedassets/public/v/1/departments/budget/documents/budget_in_brief/budget_budgetinbrief_2024.pdf" target="_blank" class="document ext-pdf"><i aria-hidden="true"></i>FY24/25 Budget in Brief Book<span class="file-info">(PDF,&nbsp;2MB)</span></a></li>
+<li><a title="FY24/25 Proposed Budget Book" href="/files/sharedassets/public/v/1/departments/budget/documents/proposed_budget/proposed-book-08.06.24-final.pdf" target="_blank" class="document ext-pdf"><i aria-hidden="true"></i>FY24/25 Proposed Budget Book<span class="file-info">(PDF,&nbsp;10MB)</span></a></li>
+<li><a title="2023-2024 Approved Budget Book" href="/files/sharedassets/public/v/1/departments/budget/documents/approved_budget/2023-2024-approved-budget-book.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY23/24 Approved Budget Book<span class="file-info">(PDF,&nbsp;33MB)</span></a></li>
+<li><a title="Budget in Brief for 2023-2024" href="/files/sharedassets/public/v/1/departments/budget/documents/budget_in_brief/budget-in-brief-23-24_compressed.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY23/24 Budget in Brief Book<span class="file-info">(PDF,&nbsp;3MB)</span></a></li>
+<li><a title="FY24 Proposed Book.pdf" href="/files/sharedassets/public/v/1/departments/budget/documents/fy24-proposed-book.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY23/24 Proposed Budget Book<span class="file-info">(PDF,&nbsp;15MB)</span></a></li>
+<li><a title="Approved Budget Book 2022-2023" href="/files/sharedassets/public/v/1/departments/budget/documents/approved-budget-book-2022-2023.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY22/23 Approved Budget Book<span class="file-info">(PDF,&nbsp;38MB)</span></a></li>
+<li><a title="Budget in Brief 22-23" href="/files/sharedassets/public/v/1/departments/budget/documents/budget-in-brief-22-23.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY22/23 Budget in Brief Book<span class="file-info">(PDF,&nbsp;7MB)</span></a></li>
+<li><a title="Proposed Budget Book 2022-2023" href="/files/sharedassets/public/v/2/departments/budget/documents/proposed-budget-book-2022-2023.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY22/23 Proposed Budget Book<span class="file-info">(PDF,&nbsp;8MB)</span></a></li>
+<li><a title="Approved Budget Book 2021-2022" href="/files/sharedassets/public/v/3/departments/budget/documents/approved-budget-book-2021-2022.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY21/22 Approved Budget Book<span class="file-info">(PDF,&nbsp;11MB)</span></a></li>
+<li><a title="Budget in Brief 2021-2022" href="/files/sharedassets/public/v/2/departments/budget/documents/budget-in-brief-2021-2022.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY21/22 Budget in Brief Book<span class="file-info">(PDF,&nbsp;2MB)</span></a></li>
+<li><a title="Proposed Budget Book 2021-2022" href="/files/sharedassets/public/v/2/departments/budget/documents/proposed-budget-book-2021-2022.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY21/22 Proposed Budget Book<span class="file-info">(PDF,&nbsp;28MB)</span></a></li>
+<li><a title="Approved Budget Book 2020-2021" href="/files/sharedassets/public/v/2/departments/budget/documents/approved-budget-book-2020-2021.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY20/21 Approved Budget Book<span class="file-info">(PDF,&nbsp;21MB)</span></a></li>
+<li><a title="Budget in Brief 2020-2021" href="/files/sharedassets/public/v/2/departments/budget/documents/budget-in-brief-2020-2021.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY20/21 Budget in Brief Book<span class="file-info">(PDF,&nbsp;4MB)</span></a></li>
+<li><a title="Proposed Budget Book 2020-2021" href="/files/sharedassets/public/v/2/departments/budget/documents/proposed-budget-book-2020-2021.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY20/21 Proposed Budget Book<span class="file-info">(PDF,&nbsp;18MB)</span></a></li>
+<li><a title="Approved Budget Book 2019-2020" href="/files/sharedassets/public/v/2/departments/budget/documents/approved-budget-book-2019-2020.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY19/20 Approved Budget Book<span class="file-info">(PDF,&nbsp;48MB)</span></a></li>
+<li><a title="Budget in Brief 2019-2020" href="/files/sharedassets/public/v/2/departments/budget/documents/budget-in-brief-2019-2020.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY19/20 Budget in Brief Book<span class="file-info">(PDF,&nbsp;3MB)</span></a></li>
+<li><a title="Approved Budget Book 2018-2019" href="/files/sharedassets/public/v/2/departments/budget/documents/approved-budget-book-2018-2019.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY18/19 Approved Budget Book<span class="file-info">(PDF,&nbsp;9MB)</span></a></li>
+<li><a title="Budget in Brief 2018-2019" href="/files/sharedassets/public/v/2/departments/budget/documents/budget-in-brief-2018-2019.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY18/19 Budget in Brief Book<span class="file-info">(PDF,&nbsp;2MB)</span></a></li>
+<li><a title="Approved Budget Book 2017-2018" href="/files/sharedassets/public/v/2/departments/budget/documents/approved-budget-book-2017-2018.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY17/18 Approved Budget Book<span class="file-info">(PDF,&nbsp;25MB)</span></a></li>
+<li><a title="Budget in Brief 2017-2018" href="/files/sharedassets/public/v/2/departments/budget/documents/budget-in-brief-2017-2018.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY17/18 Budget in Brief Book<span class="file-info">(PDF,&nbsp;1MB)</span></a></li>
+<li><a title="Approved Budget Book 2016-2017" href="/files/sharedassets/public/v/2/departments/budget/documents/approved-budget-book-2016-2017.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY16/17 Approved Budget Book<span class="file-info">(PDF,&nbsp;7MB)</span></a></li>
+<li><a title="Budget in Brief 2016-2017" href="/files/sharedassets/public/v/2/departments/budget/documents/budget-in-brief-2016-2017.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY16/17 Budget in Brief Book<span class="file-info">(PDF,&nbsp;1MB)</span></a></li>
+<li><a title="Approved Budget Book 2015-2016" href="/files/sharedassets/public/v/2/departments/budget/documents/approved-budget-book-2015-2016.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY15/16 Approved Budget Book<span class="file-info">(PDF,&nbsp;7MB)</span></a></li>
+<li><a title="Budget in Brief 2015-2016" href="/files/sharedassets/public/v/2/departments/budget/documents/budget-in-brief-2015-2016.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>FY15/16 Budget in Brief Book<span class="file-info">(PDF,&nbsp;2MB)</span></a></li>
+</ul>
+</div>
+</div>
+<div class="oc-wysiwyg-container-panel">
+<h2>Capital Improvement Program</h2>
+<div class="oc-wysiwyg-container-panel-content">
+<p>The City&rsquo;s Capital Improvement Program (CIP) is a planning tool used to identify and coordinate major capital projects that support Grand Prairie&rsquo;s infrastructure, facilities, streets, utilities, parks, public safety, and technology.</p>
+<div data-layout="1" data-title-level="2" class="featured-links featured-links-option-1">
+<div class="featured-links-body clearfix">
+<ul class="clearfix">
+<li><a class="featured-link" href="https://www.gptx.org/Departments/Budget/FY27-Capital-Improvement-Program" target="">Capital Improvement Program Page</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="oc-wysiwyg-container-panel">
+<h2>Property Taxes</h2>
+<div class="oc-wysiwyg-container-panel-content">
+<p><a href="https://www.gptx.org/Departments/Budget/Property-Taxes">Learn more about Property Taxes in Grand Prairie</a></p>
+</div>
+</div>
+<div class="oc-wysiwyg-container-panel">
+<h2>Debt Reports</h2>
+<div class="oc-wysiwyg-container-panel-content">
+<ul>
+<li><a href="/files/sharedassets/public/v/2/departments/budget/documents/hb/hb_1378_summary_of_debt_issues_09_30_2025.pdf" class="document ext-pdf"><i aria-hidden="true"></i>HB 1378 Summary of Debt Issues - Sept. 30, 2025<span class="file-info">(PDF,&nbsp;145KB)</span></a></li>
+<li><a title="HB 1378 2024 Summary of Debt Obligations.pdf" href="/files/sharedassets/public/v/1/departments/budget/documents/hb-1378-2024-summary-of-debt-obligations.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>HB 1378 Summary of Debt Issues - Sept. 30, 2024<span class="file-info">(PDF,&nbsp;780KB)</span></a></li>
+<li><a title="HB 1378 2023 Summary of Debt Obligations.pdf" href="/files/sharedassets/public/v/1/departments/budget/documents/hb-1378-2023-summary-of-debt-obligations.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>HB 1378 Summary of Debt Issues - Sept. 30, 2023<span class="file-info">(PDF,&nbsp;468KB)</span></a></li>
+<li><a title="HB 1378 9-30-22.pdf" href="/files/sharedassets/public/v/1/departments/finance/documents/hb-1378-9-30-22.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>HB 1378 9/30/22 Summary of Debt Obligations<span class="file-info">(PDF,&nbsp;458KB)</span></a></li>
+<li><a title="HB-1378-9-30-21.pdf" href="/files/sharedassets/public/v/2/departments/finance/documents/summary-of-debt-obligations-2021.pdf" target="_blank" class="document ext-pdf"><i aria-hidden="true"></i>HB 1378 9/30/21, Summary of Debt Obligations<span class="file-info">(PDF,&nbsp;457KB)</span></a></li>
+<li><a title="HB137893019.pdf" href="/files/sharedassets/public/v/2/departments/finance/documents/summary-of-debt-obligations-2019.pdf" target="_blank" class="document ext-pdf"><i aria-hidden="true"></i>HB 1378 9/30/19, Summary of Debt Obligations<span class="file-info">(PDF,&nbsp;457KB)</span></a></li>
+<li><a title="HB137893018.pdf" href="/files/sharedassets/public/v/2/departments/finance/documents/summary-of-debt-obligations-2018.pdf" target="_blank" class="document ext-pdf"><i aria-hidden="true"></i>HB 1378 9/30/18, Summary of Debt Obligations<span class="file-info">(PDF,&nbsp;107KB)</span></a></li>
+<li><a title="HB137893017DebtTransparenc.pdf" href="/files/sharedassets/public/v/2/departments/finance/documents/summary-of-debt-obligations-2017.pdf" target="_blank" class="document ext-pdf"><i aria-hidden="true"></i>HB 1378 9/30/17, Summary of Debt Obligations<span class="file-info">(PDF,&nbsp;106KB)</span></a></li>
+<li><a title="HB137893016.pdf" href="/files/sharedassets/public/v/2/departments/finance/documents/summary-of-debt-obligations-2016.pdf" target="_blank" class="document ext-pdf"><i aria-hidden="true"></i>HB 1378 9/30/16, Summary of Debt Obligations<span class="file-info">(PDF,&nbsp;96KB)</span></a></li>
+</ul>
+</div>
+</div>
+<div class="oc-wysiwyg-container-panel">
+<h2>Notices</h2>
+<div class="oc-wysiwyg-container-panel-content">
+<p><a title="Notice of Intent to Issue Bonds_2026 COs.pdf" href="/files/sharedassets/public/v/1/departments/budget/documents/notice-of-intent-to-issue-bonds_2026-cos.pdf" target="_self" class="document ext-pdf"><i aria-hidden="true"></i>Notice of Intent to Issue 2026 Combination Tax and Revenue Certificates of Obligation Bonds<span class="file-info">(PDF,&nbsp;69KB)</span></a></p>
+<p>&nbsp;</p>
+</div>
+</div>
+<div class="oc-wysiwyg-container-panel">
+<h2>Budget and Tax Matters</h2>
+<div class="oc-wysiwyg-container-panel-content">
+<p>The City of Grand Prairie's <strong>Budget &amp; Property Tax Matters</strong> page is your central resource for information about the City's annual property tax rate, the Truth-in-Taxation (TNT) process, and other property tax resources.<br />
+<a href="https://www.gptx.org/Departments/Budget/Budget-and-Tax-Matters" class="styled-button-calltoaction">Visit Budget and Tax Matters</a></p>
+<p>&nbsp;</p>
+</div>
+</div>
+</div>
+
+</div>
+
+
+
+    <div class="side-box consultation-snapshot">
+		
+			<h2 class="side-box-title">
+				Contact Info
+			</h2>
+		
+		
+		<div class="side-box-content">
+			<div class="side-box-section body-content">
+				<p><p><strong>Phone:&nbsp;</strong><a href="tel:9722378253">972-237-8253</a><br />
+<strong>Email:</strong>&nbsp;<a href="mailto:budgetstaff@gptx.org">budgetstaff@gptx.org</a><br />
+<br />
+<strong>Physical Address<br /></strong>Budget Division<br />
+City Hall<br />
+300 W Main St.<br />
+Grand Prairie, TX 75050<br />
+<br />
+<strong>Mailing Address<br /></strong>P.O. Box 534045<br />
+Grand Prairie, TX 75053<br />
+<br />
+<strong>Hours</strong><br />
+Monday - Friday<br />
+8 a.m. - 5 p.m.</p>
+
+</p>
+
+
+			</div>
+		</div>
+		
+	</div>
+    
+    
+</div>
+</div>
+</div><!--normalTemplateEnd-->
+                            
+                            
+                            
+							            </div>
+						            </div>
+					            </div>
+                        
+                            </div>
+                        </div>
+                        <div class="back-to-top-container text-center">
+                            <a href="#body-top" id="back-to-top"><i aria-hidden="true"></i><span class="js-visuallyhidden">Back to top</span></a>
+                        </div>
+                </div>
+            </div><!--groupTemplateEnd-->
+            <footer>
+                
+                    <div class="footer-outer-container footer-first-row">
+                        <div class="footer-container clearfix">
+                            <div class="grid grid-pad">
+                                <div class="col-xs-12 col-s-6 col-m-3 col-lg-3" >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Contact Us</h3>
+			
+	<p>Grand Prairie City Hall<br />
+300 W Main Street<br />
+<span style="font-size: 1em; font-family: inherit; color: inherit;">Grand Prairie, TX 75050</span></p>
+<p><span style="font-size: 1em; font-family: inherit; color: inherit;">Phone: <a href="tel:9722378000">972-237-8000</a></span></p>
+<p><a href="https://www.gptx.org/Contact-Us">Contact Directory</a></p>
+
+
+	<ul class="footer-links with-icons ">   </ul>
+	
+</div><div class="col-xs-12 col-s-6 col-m-3 col-lg-3" >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Quick Links</h3>
+			
+	
+	<ul class="footer-links with-icons ">   </ul>
+	<p><a href="https://www.gptx.org/Contact-Us/Report-Issue">Report an Issue</a><br />
+<a href="https://www.gptx.org/paywaterbill">Pay Water Bill</a><br />
+<a href="https://www.gptx.org/Departments/Municipal-Court/Citation-Payment">Pay Traffic Ticket</a><br />
+<a href="https://www.gptx.org/My-Neighborhood">My Neighborhood</a><br />
+<a href="https://www.gptx.org/Departments/Planning-and-Development">Permits</a><br />
+<a href="https://www.gptx.org/Departments/Human-Resources/Career-Opportunities">Apply for Jobs</a></p>
+
+
+</div><div class="col-xs-12 col-s-6 col-m-3 col-lg-3" >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Stay Informed</h3>
+			
+	
+	<ul class="footer-links with-icons ">   </ul>
+	<p><a href="https://www.gptx.org/Newsroom">City News</a><br />
+<a href="https://www.gptx.org/Community-Calendar">Community Calendar</a><br />
+<a href="https://www.gptx.org/Residents/Email-Notifications">eNotifications</a><br />
+<a href="https://www.gptx.org/Residents/City-Services/TextMyGov"><img alt="textMyGov" src="/files/sharedassets/public/v/2/home-page/images/icons/textmygov-textus.png" /></a></p>
+<div><elevenlabs-convai agent-id="agent_5901kvatk42kf93b8xbmep1ecq0k"></elevenlabs-convai><script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script></div>
+
+
+</div><div class="col-xs-12 col-s-6 col-m-3 col-lg-3" >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Share &amp; Connect</h3>
+			
+	<div role="navigation" aria-label="Social media links" style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;"><a href="https://www.facebook.com/cityofgptx/" target="_blank" rel="noopener noreferrer" aria-label="Visit our Facebook page"><img src="/files/sharedassets/public/v/3/home-page/images/icons/facebook-white.png" alt="" style="width: 28px; height: auto; max-width: 100%;" /></a> <a href="https://www.instagram.com/cityofgptx/" target="_blank" rel="noopener noreferrer" aria-label="Visit our Instagram page"><img src="/files/sharedassets/public/v/3/home-page/images/icons/instagram-white.png" alt="" style="width: 28px; height: auto; max-width: 100%;" /></a> <a href="https://twitter.com/gp_tx" target="_blank" rel="noopener noreferrer" aria-label="Visit our Twitter page"><img src="/files/sharedassets/public/v/2/home-page/images/icons/twitter-x-white-logo-png.png" alt="" style="width: 28px; height: auto; max-width: 100%;" /></a> <a href="https://www.youtube.com/user/cityofgptx" target="_blank" rel="noopener noreferrer" aria-label="Visit our YouTube page"><img src="/files/sharedassets/public/v/4/home-page/images/icons/youtube-white.png" alt="" style="width: 28px; height: auto; max-width: 100%;" /></a></div>
+
+
+	
+	
+</div>
+                            </div>
+                        </div>
+                    </div>
+                
+                <div class="footer-outer-container footer-second-row">
+                    <div class="footer-container clearfix">
+                        <div class="grid grid-pad footer-secondary-links">
+                            <div class="col-xs-12 col-m-7">
+                                
+                                    <div><a href="https://www.gptx.org/" target="_self"  >City of Grand Prairie, TX</a>&nbsp;| <a href="https://www.gptx.org/City-of-Grand-Prairie-Site-Map" target="_self"  >Site Map</a>&nbsp;| <a href="https://www.gptx.org/Accessibility" target="_self"  >Accessibility Information</a>&nbsp;| <a href="https://www.gptx.org/About-Grand-Prairie/Privacy-Policy" target="_self"  >Privacy Policy</a></div>
+                                
+                            </div>
+                            <div class="col-xs-12 col-m-5 powered-by">
+                                <div class="right">
+                                    &copy; 2026 City of Grand Prairie&nbsp;|&nbsp;<span class="powered-by">Powered by <a href="https://granicus.com/solution/govaccess/opencities/" target="_blank">Granicus</a></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="/files/oc-resources/b9015858-988c-48a4-9473-7c193df083e4/JsTextSnippets.js?ocsvclang=en-US" type="text/javascript"></script><script></script>
+    
+    <!-- Meta Pixel – ViewContent on Main Street Magic --> 
+<script> 
+if (typeof fbq === 'function' && 
+    window.location.pathname.toLowerCase().indexOf('/about-grand-prairie/main-street
+magic') === 0) { 
+  fbq('track', 'ViewContent', { 
+    content_name: 'Main Street Magic', 
+    content_category: 'Events' 
+  }); 
+} 
+</script> 
+
+<!-- Meta Pixel – AddToCart on Prekindle ticket links --> 
+<script> 
+document.addEventListener('click', function (e) { 
+  var link = e.target.closest ? e.target.closest('a') : null; 
+  if (!link || typeof fbq !== 'function') return; 
+  var href = (link.href || '').toLowerCase(); 
+  if (href.indexOf('prekindle.com') === -1) return; 
+ 
+  fbq('track', 'AddToCart', { 
+    content_name: document.title, 
+    content_category: 'Main Street Magic Tickets', 
+    content_type: 'product', 
+    currency: 'USD' 
+  }); 
+}); 
+</script>
+
+<script src="https://js.adsrvr.org/up_loader.1.1.0.js" type="text/javascript"></script>
+        <script type="text/javascript">
+            ttd_dom_ready( function() {
+                if (typeof TTDUniversalPixelApi === 'function') {
+                    var universalPixelApi = new TTDUniversalPixelApi();
+                    universalPixelApi.init("x5jrjhi", ["zmdhbwe"], "https://insight.adsrvr.org/track/up");
+                }
+            });
+        </script>
+        <script type="text/javascript">
+    window._monsido = window._monsido || {
+        token: "08DF031v-1-0S0l-hRB4sw",
+        statistics: {
+            enabled: true,
+            documentTracking: {
+                enabled: true,
+                documentCls: "monsido_download",
+                documentIgnoreCls: "monsido_ignore_download",
+                documentExt: ["pdf","PDF","doc","DOC"],
+            },
+        },
+        heatmap: {
+            enabled: true,
+        },
+        pageCorrect: {
+            enabled: true,
+        },
+        pageAssist: {
+            enabled: true,
+            theme: "light",
+            direction: "right",
+            skipTo: false,
+        },
+    };
+</script>
+<script type="text/javascript" async src="https://app-script.monsido.com/v2/monsido-script.js"></script>
+    <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9D8HB029WM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-9D8HB029WM');
+</script>
+    
+    
+
+<script type="text/javascript">
+//<![CDATA[
+window.__TsmHiddenField = $get('ctl04_seamless_script_manager_TSM');//]]>
+</script>
+</form>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{"event": "start", "run_id": "2026-12-27T0648Z", "step": "probe", "ts": "2026-12-27T06:48:20Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0648Z", "step": "fetch:arlington-contract-list", "ts": "2026-12-27T06:48:20Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 1}, "event": "end", "run_id": "2026-12-27T0648Z", "step": "fetch:arlington-contract-list", "ts": "2026-12-27T06:48:25Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0648Z", "step": "fetch:collin-county-eagenda", "ts": "2026-12-27T06:48:25Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 1}, "event": "end", "run_id": "2026-12-27T0648Z", "step": "fetch:collin-county-eagenda", "ts": "2026-12-27T06:48:29Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0648Z", "step": "fetch:mckinney-transparency", "ts": "2026-12-27T06:48:29Z"}
+{"detail": {"failed": 1, "status": "nothing_stored", "stored": 0}, "event": "end", "run_id": "2026-12-27T0648Z", "step": "fetch:mckinney-transparency", "ts": "2026-12-27T06:48:29Z"}
+{"detail": {"urls": 2}, "event": "start", "run_id": "2026-12-27T0648Z", "step": "fetch:collin-county-awards", "ts": "2026-12-27T06:48:29Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 2}, "event": "end", "run_id": "2026-12-27T0648Z", "step": "fetch:collin-county-awards", "ts": "2026-12-27T06:48:35Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0648Z", "step": "fetch:dallas-county-master-contracts", "ts": "2026-12-27T06:48:35Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 5}, "event": "end", "run_id": "2026-12-27T0648Z", "step": "fetch:dallas-county-master-contracts", "ts": "2026-12-27T06:48:54Z"}
+{"detail": {"urls": 2}, "event": "start", "run_id": "2026-12-27T0648Z", "step": "fetch:tarrant-county-contracts", "ts": "2026-12-27T06:48:54Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 3}, "event": "end", "run_id": "2026-12-27T0648Z", "step": "fetch:tarrant-county-contracts", "ts": "2026-12-27T06:49:04Z"}
+{"detail": {"urls": 2}, "event": "start", "run_id": "2026-12-27T0648Z", "step": "fetch:dallas-procurement", "ts": "2026-12-27T06:49:04Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 2}, "event": "end", "run_id": "2026-12-27T0648Z", "step": "fetch:dallas-procurement", "ts": "2026-12-27T06:49:11Z"}
+{"detail": {"urls": 4}, "event": "start", "run_id": "2026-12-27T0648Z", "step": "fetch:dallas-par", "ts": "2026-12-27T06:49:11Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 4}, "event": "end", "run_id": "2026-12-27T0648Z", "step": "fetch:dallas-par", "ts": "2026-12-27T06:49:26Z"}
+{"detail": {"urls": 2}, "event": "start", "run_id": "2026-12-27T0648Z", "step": "fetch:grand-prairie-contracts", "ts": "2026-12-27T06:49:26Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 3}, "event": "end", "run_id": "2026-12-27T0648Z", "step": "fetch:grand-prairie-contracts", "ts": "2026-12-27T06:49:36Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0648Z", "step": "fetch:grand-prairie-awards-sheet", "ts": "2026-12-27T06:49:36Z"}
+{"detail": {"failed": 1, "status": "nothing_stored", "stored": 0}, "event": "end", "run_id": "2026-12-27T0648Z", "step": "fetch:grand-prairie-awards-sheet", "ts": "2026-12-27T06:49:36Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0648Z", "step": "fetch:fort-worth-council-agenda", "ts": "2026-12-27T06:49:36Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 1}, "event": "end", "run_id": "2026-12-27T0648Z", "step": "fetch:fort-worth-council-agenda", "ts": "2026-12-27T06:49:40Z"}
+{"event": "start", "run_id": "2026-12-27T0648Z", "step": "manifest", "ts": "2026-12-27T06:49:40Z"}
+{"detail": {"status": "ok"}, "event": "end", "run_id": "2026-12-27T0648Z", "step": "manifest", "ts": "2026-12-27T06:49:40Z"}
+{"detail": {"sources_stored": 9, "sources_total": 11, "status": "ok"}, "event": "end", "run_id": "2026-12-27T0648Z", "step": "probe", "ts": "2026-12-27T06:49:40Z"}
