@@ -20,6 +20,10 @@ Makai's answers
 - D2: keep supply contracts on trade pages. Already in force. He tapped "Leave them off" on the card by
   mistake and corrected it in words in the same minute.
 
+Makai's instruction, 20:17 UTC
+- When something fails, find a fix and make it, without harm to the build and without a pile of new code.
+  It is quoted in STATE.md under "Standing instruction" for the Driver.
+
 Blocked on Makai
 - Nothing.
 
