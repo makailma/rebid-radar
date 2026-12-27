@@ -4,22 +4,8 @@ Short steps for the jobs that come up. Commands run from the repo root.
 
 ## First push
 
-Only Makai can do steps 1 and 2.
-
-1. Open <https://github.com/new>. Owner: makailma. Name: `rebid-radar`. Visibility: Public. Add no README,
-   no .gitignore and no license. Create the repository.
-2. Open <https://github.com/apps/claude/installations/select_target>. Pick makailma. Under Repository access,
-   choose "Only select repositories", pick `rebid-radar`, and save.
-3. Claude pushes the files. They are kept as a git bundle in the project's shared files at
-   `rebid-radar/rebid-radar.bundle`:
-
-   ```
-   git clone rebid-radar.bundle rebid-radar && cd rebid-radar
-   git remote set-url origin https://github.com/makailma/rebid-radar.git
-   git push -u origin main
-   ```
-
-4. The push starts the probe workflow, because config/sources.yaml is new.
+Done on 2026-12-27. The repo was created with SHA-256 object hashes, so the older git bundle in the project's
+shared files cannot be pushed to it. That bundle is out of date. Clone from GitHub.
 
 ## Run the probe
 

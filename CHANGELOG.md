@@ -2,6 +2,23 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-27, kickoff chat (Builder, Fable 5.2, then Opus 5.6 from probe round 3)
+
+Failed
+- 9 sources are closed to the bot: robots.txt disallows them or cannot be read, or the site answered 403. They
+  include every Legistar route and the Comptroller's list. None was worked around.
+- Most public contract pages lack a vendor, an amount or an end date. Only 3 agencies have a complete row.
+- Arlington's file is from 2026-07-10, and 125 of its 326 dated rows have ended.
+
+Passed
+- M0 pushed to GitHub. The probe ran 5 times on the runner: 2026-12-27T0633Z, 0637Z, 0642Z, 0645Z, 0648Z.
+- G0 closed. Launch agencies: Arlington (317 rows), Dallas (at least 16), Fort Worth (1).
+- The manifest now records what each robots.txt request returned, and counts contact details in PDF text.
+- 14 tests pass.
+
+Blocked on Makai
+- Nothing new. B1 is done.
+
 ## 2026-12-26, kickoff chat (Builder, Fable 5.2)
 
 Failed

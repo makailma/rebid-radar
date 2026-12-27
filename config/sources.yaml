@@ -31,7 +31,8 @@ sources:
   - id: mckinney-transparency
     agency: City of McKinney
     kind: page
-    status: candidate
+    status: paused
+    note: "Runs 2026-12-27T0637Z to 0645Z. Stored, but no row has vendor, amount and end date. robots.txt was unreadable in 2 of 5 runs."
     urls:
       - https://www.mckinneytexas.org/1644/Contracts-Procurement-Transparency
     follow:
@@ -87,7 +88,8 @@ sources:
   - id: dallas-county-master-contracts
     agency: Dallas County
     kind: register
-    status: candidate
+    status: paused
+    note: "Run 2026-12-27T0637Z. The page loaded with no contract list on it."
     urls:
       - https://www.dallascounty.org/departments/purchasing/master-contract.php
     follow:
@@ -97,7 +99,8 @@ sources:
   - id: tarrant-county-contracts
     agency: Tarrant County
     kind: register
-    status: candidate
+    status: paused
+    note: "Run 2026-12-27T0637Z. The solicitation list has award dates and order numbers. It has no vendor or amount column."
     urls:
       - https://www.tarrantcountytx.gov/en/openbooks/contracts-and-procurement-summary.html
       - https://www.tarrantcountytx.gov/content/dam/main/OpenBooks/2026_transparency_stars/contracts_and_procurement/Solicitations_YTD.pdf
@@ -120,7 +123,8 @@ sources:
   - id: dallas-procurement
     agency: City of Dallas
     kind: page
-    status: candidate
+    status: paused
+    note: "Run 2026-12-27T0637Z. A forecast of planned buys. It names no vendor. Possible later use on the rebid calendar."
     urls:
       - https://dallascityhall.com/departments/procurement/Documents/FY2027_Annual_Procurement_Report.pdf
       - https://dallascityhall.com/departments/procurement/DCH%20Documents/Procurement%20Quarterly/Procurement%20Quarterly%20FY25%20Q4.pdf
@@ -159,7 +163,7 @@ sources:
   - id: dallas-par
     agency: City of Dallas
     kind: register
-    status: candidate
+    status: launch
     urls:
       - https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Monthly%20Procurement%20Accountability%20Report%20-%20Information%20as%20of%20October%2031,%202026.pdf
       - https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Monthly%20Procurement%20Accountability%20Report%20-%20Information%20as%20of%20August%2031,%202026.pdf
@@ -169,7 +173,8 @@ sources:
   - id: grand-prairie-contracts
     agency: City of Grand Prairie
     kind: register
-    status: candidate
+    status: paused
+    note: "Run 2026-12-27T0645Z. The stored list is dated 08/24/2023 and has no amount column."
     urls:
       - https://gptx.org/city-government/city-departments/budget/purchasing/forms
       - https://www.gptx.org/files/sharedassets/public/v/4/departments/purchasing/documents/annual-contract-listing-08_24_2023.pdf
@@ -193,13 +198,14 @@ sources:
   - id: grand-prairie-awards-sheet
     agency: City of Grand Prairie
     kind: register
-    status: candidate
+    status: paused
+    note: "Run 2026-12-27T0648Z. robots.txt disallows the page."
     urls:
       - https://grandprairietexas.sharepoint.com/:x:/s/AuditServicesSharePoint/IQDtEK9jo1ZRRrCiDloSi0abAfzNDsTwSHrDHBB3PMuPlB8?e=bg1CVh
 
   - id: fort-worth-council-agenda
     agency: City of Fort Worth
     kind: agenda
-    status: candidate
+    status: launch
     urls:
       - https://www.fortworthtexas.gov/files/assets/public/v/3/city-secretary/documents/calendar/2025-agendas/city-council/evening-meetings/09-16-2025-city-council-agenda.pdf
