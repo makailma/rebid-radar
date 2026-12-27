@@ -46,6 +46,11 @@ EMAIL_RE = re.compile(rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 PHONE_RE = re.compile(rb"(?<!\d)(?:\(\d{3}\)\s?|\d{3}[-.\s])\d{3}[-.\s]\d{4}(?!\d)")
 
 
+def count_contacts(data: bytes) -> dict:
+    """How many email-shaped and phone-shaped strings the bytes hold. Counts only."""
+    return {"emails": len(EMAIL_RE.findall(data)), "phones": len(PHONE_RE.findall(data))}
+
+
 @dataclass
 class BotConfig:
     user_agent: str
@@ -137,7 +142,7 @@ class Fetcher:
         self.run_id = run_id
         self.session = session or requests.Session()
         self.session.headers.update({"User-Agent": bot.user_agent, "Accept": "*/*"})
-        self._robots: dict[str, tuple[str, urllib.robotparser.RobotFileParser | None]] = {}
+        self._robots: dict[str, tuple[str, urllib.robotparser.RobotFileParser | None, str]] = {}
         self._last_hit: dict[str, float] = {}
 
     # -- politeness -------------------------------------------------------
@@ -163,15 +168,16 @@ class Fetcher:
         origin = f"{parts.scheme}://{parts.netloc}"
         if origin not in self._robots:
             self._robots[origin] = self._load_robots(origin)
-        state, parser = self._robots[origin]
+        state, parser, _ = self._robots[origin]
         if state == "none":
             return "allowed"
         if state == "unreachable":
             return "unreachable"
         return "allowed" if parser.can_fetch(self.bot.robots_agent, url) else "disallowed"
 
-    def robots_state(self) -> dict[str, str]:
-        return {origin: state for origin, (state, _) in self._robots.items()}
+    def robots_state(self) -> dict[str, dict]:
+        """Per host: the verdict state and what the robots.txt request returned."""
+        return {origin: {"state": state, "detail": detail} for origin, (state, _, detail) in self._robots.items()}
 
     def _load_robots(self, origin: str):
         try:
@@ -179,15 +185,16 @@ class Fetcher:
             status = resp.status_code
             body = resp.content[: 512 * 1024] if status == 200 else b""
             resp.close()
-        except requests.RequestException:
-            return ("unreachable", None)
+        except requests.RequestException as exc:
+            return ("unreachable", None, f"request_failed: {type(exc).__name__}")
+        detail = f"http_{status}"
         if status == 200:
             parser = urllib.robotparser.RobotFileParser()
             parser.parse(body.decode("utf-8", errors="replace").splitlines())
-            return ("rules", parser)
-        if status in (401, 403) or status >= 500:
-            return ("unreachable", None)
-        return ("none", None)
+            return ("rules", parser, detail)
+        if status in (401, 403, 429) or status >= 500:
+            return ("unreachable", None, detail)
+        return ("none", None, detail)
 
     # -- fetch and store ----------------------------------------------------
     def fetch(self, source_id: str, url: str, role: str = "source") -> tuple[FetchResult, bytes | None]:
@@ -257,10 +264,7 @@ class Fetcher:
             with open(path, "xb") as handle:
                 handle.write(data)
         result.stored_path = rel.as_posix()
-        result.extra["contact_patterns"] = {
-            "emails": len(EMAIL_RE.findall(data)),
-            "phones": len(PHONE_RE.findall(data)),
-        }
+        result.extra["contact_patterns"] = count_contacts(data)
         self._index(source_id, result)
         return result, data
 

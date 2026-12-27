@@ -66,3 +66,74 @@ sources:
     status: candidate
     urls:
       - https://webapi.legistar.com/v1/cityofdallas/matters?$top=5
+
+  # Added 2026-12-27 after probe run 2026-12-27T0633Z stored rows for one agency only.
+
+  - id: collin-county-awards
+    agency: Collin County
+    kind: page
+    status: candidate
+    urls:
+      - https://www.collincountytx.gov/government/purchasing/Awards
+      - https://eagenda.collincountytx.gov/docs/2025/CC/20251013_3145/58875%5FContract%20Award%20Data%20Sheet%20%2D%202025%2D081%2Epdf
+      - https://eagenda.collincountytx.gov/docs/2026/CC/20260608_3210/60227%5FContract%20Data%2Epdf
+    follow:
+      match: "(?i)award|contract|bid tab"
+      max: 4
+
+  - id: dallas-county-master-contracts
+    agency: Dallas County
+    kind: register
+    status: candidate
+    urls:
+      - https://www.dallascounty.org/departments/purchasing/master-contract.php
+    follow:
+      match: "(?i)master.?contract|contract list|\\.(pdf|xlsx?|csv)$"
+      max: 4
+
+  - id: tarrant-county-contracts
+    agency: Tarrant County
+    kind: register
+    status: candidate
+    urls:
+      - https://www.tarrantcountytx.gov/en/openbooks/contracts-and-procurement-summary.html
+      - https://www.tarrantcountytx.gov/content/dam/main/OpenBooks/2026_transparency_stars/contracts_and_procurement/Solicitations_YTD.pdf
+    follow:
+      match: "(?i)solicitation|contract|award"
+      max: 4
+
+  - id: fort-worth-contracts
+    agency: City of Fort Worth
+    kind: page
+    status: candidate
+    urls:
+      - https://www.fortworthtexas.gov/residents/transparency-information/contracts-procurement-transparency
+      - https://www.fortworthtexas.gov/departments/finance/purchasing/bids-awarded
+    follow:
+      match: "(?i)award|contract list|\\.(pdf|xlsx?|csv)$"
+      max: 4
+
+  - id: dallas-procurement
+    agency: City of Dallas
+    kind: page
+    status: candidate
+    urls:
+      - https://dallascityhall.com/departments/procurement/Documents/FY2027_Annual_Procurement_Report.pdf
+      - https://dallascityhall.com/departments/procurement/DCH%20Documents/Procurement%20Quarterly/Procurement%20Quarterly%20FY25%20Q4.pdf
+
+  - id: richardson-contracts
+    agency: City of Richardson
+    kind: page
+    status: candidate
+    urls:
+      - https://www.cor.net/government/transparency-initiative/contracts-and-procurement
+    follow:
+      match: "(?i)award|contract|bid tab|\\.(pdf|xlsx?|csv)$"
+      max: 4
+
+  - id: comptroller-star-list
+    agency: Texas Comptroller of Public Accounts
+    kind: page
+    status: candidate
+    urls:
+      - https://comptroller.texas.gov/transparency/local/stars/approved.php

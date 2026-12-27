@@ -44,7 +44,8 @@ def make_pdf(lines: list[str]) -> bytes:
     return bytes(out)
 
 
-PDF = make_pdf(["CONTRACT 24-0001 MOWING SERVICES", "Example Lawn Co.  $80,000.00  2 28 27  1"])
+PDF = make_pdf(["CONTRACT 24-0001 MOWING SERVICES", "Example Lawn Co.  $80,000.00  2 28 27  1",
+                "Questions: buyer@example.gov or 972-555-0199"])
 PAGE = b"""<html><body>
 <a href="/docs/closed-solicitations.pdf">Closed solicitations</a>
 <a href="/docs/awarded-contracts.pdf">Awarded contracts</a>
@@ -170,6 +171,7 @@ def test_a_refusal_is_recorded_and_not_retried(site, tmp_path):
     manifest = load(probe.run(tmp_path, config, run_id="t1"))
     request = manifest["sources"][0]["requests"][0]
     assert request["http_status"] == 403 and request["error"] == "refused_http_403"
+    assert list(manifest["robots"].values()) == [{"state": "rules", "detail": "http_200"}]
     assert paths_hit().count("/blocked") == 1
     assert not (tmp_path / "raw" / "blocked").exists()
 
@@ -218,6 +220,15 @@ def test_contact_details_are_counted_and_never_copied_into_the_log(site, tmp_pat
     assert "clerk@example.gov" not in logged and "555-0100" not in logged
 
 
+def test_a_pdf_contact_count_comes_from_its_page_text(site, tmp_path):
+    config = write_config(tmp_path, site, [{"id": "list", "urls": ["/list.pdf"]}])
+    manifest_path = probe.run(tmp_path, config, run_id="t1")
+    request = load(manifest_path)["sources"][0]["requests"][0]
+    assert request["contact_patterns"] == {"emails": 1, "phones": 1}
+    assert "contact_patterns" not in request["text"]
+    assert "buyer@example.gov" not in manifest_path.read_text()
+
+
 def test_every_step_has_a_start_and_an_end_event(site, tmp_path):
     config = write_config(tmp_path, site, [{"id": "list", "urls": ["/list.pdf"]}, {"id": "blocked", "urls": ["/blocked"]}])
     manifest_path = probe.run(tmp_path, config, run_id="t1")
@@ -246,6 +257,7 @@ def test_an_unreadable_robots_file_keeps_the_bot_out(tmp_path):
     fetcher = Fetcher(tmp_path, BotConfig(**BOT), "t1")
     result, data = fetcher.fetch("dead", "http://127.0.0.1:9/list.pdf")
     assert data is None and result.robots == "unreachable" and result.error == "robots_unreachable"
+    assert list(fetcher.robots_state().values()) == [{"state": "unreachable", "detail": "request_failed: ConnectionError"}]
 
 
 def test_link_and_extension_helpers():

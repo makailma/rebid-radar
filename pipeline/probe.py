@@ -48,6 +48,8 @@ def probe_source(fetcher: Fetcher, root: Path, source: dict) -> dict:
         if data is not None and result.stored_path.endswith(".pdf"):
             try:
                 record["text"] = pdf_to_text(root, source["id"], result.sha256, root / result.stored_path)
+                # A PDF's bytes are compressed, so its contact count comes from the page text.
+                record["contact_patterns"] = record["text"].pop("contact_patterns")
             except Exception as exc:  # a broken PDF is a finding, not a crash
                 record["text"] = {"error": f"{type(exc).__name__}"}
         if data is not None and result.stored_path.endswith(".html"):
