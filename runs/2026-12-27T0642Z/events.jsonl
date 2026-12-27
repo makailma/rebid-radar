@@ -1,0 +1,20 @@
+{"event": "start", "run_id": "2026-12-27T0642Z", "step": "probe", "ts": "2026-12-27T06:42:25Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0642Z", "step": "fetch:arlington-contract-list", "ts": "2026-12-27T06:42:25Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 1}, "event": "end", "run_id": "2026-12-27T0642Z", "step": "fetch:arlington-contract-list", "ts": "2026-12-27T06:42:31Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0642Z", "step": "fetch:collin-county-eagenda", "ts": "2026-12-27T06:42:31Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 1}, "event": "end", "run_id": "2026-12-27T0642Z", "step": "fetch:collin-county-eagenda", "ts": "2026-12-27T06:42:34Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0642Z", "step": "fetch:mckinney-transparency", "ts": "2026-12-27T06:42:34Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 3}, "event": "end", "run_id": "2026-12-27T0642Z", "step": "fetch:mckinney-transparency", "ts": "2026-12-27T06:42:45Z"}
+{"detail": {"urls": 2}, "event": "start", "run_id": "2026-12-27T0642Z", "step": "fetch:collin-county-awards", "ts": "2026-12-27T06:42:45Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 2}, "event": "end", "run_id": "2026-12-27T0642Z", "step": "fetch:collin-county-awards", "ts": "2026-12-27T06:42:48Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0642Z", "step": "fetch:dallas-county-master-contracts", "ts": "2026-12-27T06:42:48Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 5}, "event": "end", "run_id": "2026-12-27T0642Z", "step": "fetch:dallas-county-master-contracts", "ts": "2026-12-27T06:43:10Z"}
+{"detail": {"urls": 2}, "event": "start", "run_id": "2026-12-27T0642Z", "step": "fetch:tarrant-county-contracts", "ts": "2026-12-27T06:43:10Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 3}, "event": "end", "run_id": "2026-12-27T0642Z", "step": "fetch:tarrant-county-contracts", "ts": "2026-12-27T06:43:22Z"}
+{"detail": {"urls": 2}, "event": "start", "run_id": "2026-12-27T0642Z", "step": "fetch:dallas-procurement", "ts": "2026-12-27T06:43:22Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 2}, "event": "end", "run_id": "2026-12-27T0642Z", "step": "fetch:dallas-procurement", "ts": "2026-12-27T06:43:30Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0642Z", "step": "fetch:collin-county-active-contracts", "ts": "2026-12-27T06:43:30Z"}
+{"detail": {"failed": 1, "status": "nothing_stored", "stored": 0}, "event": "end", "run_id": "2026-12-27T0642Z", "step": "fetch:collin-county-active-contracts", "ts": "2026-12-27T06:43:30Z"}
+{"event": "start", "run_id": "2026-12-27T0642Z", "step": "manifest", "ts": "2026-12-27T06:43:30Z"}
+{"detail": {"status": "ok"}, "event": "end", "run_id": "2026-12-27T0642Z", "step": "manifest", "ts": "2026-12-27T06:43:30Z"}
+{"detail": {"sources_stored": 7, "sources_total": 8, "status": "ok"}, "event": "end", "run_id": "2026-12-27T0642Z", "step": "probe", "ts": "2026-12-27T06:43:30Z"}
