@@ -1,0 +1,53 @@
+name: probe
+
+# M0 probe. Fetches every candidate source in config/sources.yaml from this runner,
+# stores hashed samples under raw/ and text/, and commits them with the run log.
+# Runs by hand, and when the source list or this file changes.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - config/sources.yaml
+      - .github/workflows/probe.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-writer
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Test
+        run: python -m pytest -q
+
+      - name: Probe
+        id: probe
+        run: python -m pipeline.probe
+
+      - name: Commit the run
+        env:
+          RUN_ID: ${{ steps.probe.outputs.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add raw text runs
+          git commit -m "run ${RUN_ID}: probe"
+          git pull --rebase origin main
+          git push origin HEAD:main
