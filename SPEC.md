@@ -53,12 +53,12 @@ writes data/records/.
   "source_id": "arlington-contract-list",
   "agency": "City of Arlington",
   "action": "listed contract",
-  "row": {"page": 3, "line": 41},
-  "bid_name":      {"value": "Mowing of City Parks", "quote": "Mowing of\nCity Parks", "page": 3, "lines": [40, 42], "rule": "TEXT"},
-  "vendor":        {"value": "Example Lawn Co.", "quote": "Example Lawn Co.", "page": 3, "lines": [41], "rule": "TEXT"},
-  "amount":        {"value": 80000.00, "quote": "$80,000.00", "page": 3, "lines": [41], "rule": "USD", "basis": "as listed"},
-  "term_end":      {"value": "2027-02-28", "quote": "2 28 27", "page": 3, "lines": [41], "rule": "M D YY"},
-  "renewals_left": {"value": "(1) 1 Year", "quote": "(1) 1 Year", "page": 3, "lines": [41], "rule": "TEXT"},
+  "row": {"page": 3, "row": 17},
+  "bid_name":      {"value": "Mowing of\nCity Parks", "quote": "Mowing of\nCity Parks", "page": 3, "rule": "TEXT"},
+  "vendor":        {"value": "Example Lawn Co.", "quote": "Example Lawn Co.", "page": 3, "rule": "TEXT"},
+  "amount":        {"value": 80000.00, "quote": "$80,000.00", "page": 3, "rule": "USD", "basis": "as listed"},
+  "term_end":      {"value": "2027-02-28", "quote": "2 28 27", "page": 3, "rule": "M D YY"},
+  "renewals_left": {"value": "(1) 1 Year", "quote": "(1) 1 Year", "page": 3, "rule": "TEXT"},
   "trade":         {"value": ["mowing-and-grounds"], "computed": true, "inputs": ["bid_name"], "rule": "MATCH WORDS",
                     "matched": {"mowing-and-grounds": "mowing"}},
   "source_url": "https://...",
@@ -72,18 +72,24 @@ writes data/records/.
 }
 ```
 
-- R1. Every published field is an object with value, quote, page and lines. The quote is the exact characters
-  the stored text shows. A quote that wraps keeps each of its lines, and lines gives the line number of each in
-  the stored page text. A field with no quote is not published.
+- R1. Every published field is an object with value, quote and page. The quote is the exact characters the
+  source shows, line for line as the cell prints them. A field with no quote is not published.
 - R2. A number or date is read as written. It is never rounded, estimated, inferred or filled in. When the
   value differs in form from the quote, the field names the rule that turns one into the other.
 - R3. Rules are named and tested. Starting set: `USD` (strip `$` and commas, keep every digit),
-  `M D YY` (the year is 20YY), `M/D/YYYY`, `MONTH D, YYYY`, `INT`, and `TEXT` (the value is the quote with line
-  breaks read as spaces). A rule that can read a quote two ways rejects the quote. When a rule cannot read a
-  quote, such as an amount printed as "Revenue" or a date printed as "9 31 28", the value is null and the page
-  shows the quote as printed. config/registers.yaml sets the rule for each column.
+  `M D YY` (the year is 20YY), `M/D/YYYY`, `MONTH D, YYYY`, `INT`, and `TEXT`. A rule that can read a quote two
+  ways rejects the quote. When a rule cannot read a quote, such as an amount printed as "Revenue" or a date
+  printed as "9 31 28", the value is null and the page shows the quote as printed. config/registers.yaml sets
+  the rule for each column.
+- R3a. `TEXT`: the value is the quote, with its line breaks. Nothing joins two lines. The list wraps a long word
+  at the cell's edge with no hyphen: it prints Resolution as "Resoluti" and "on". A joined value would have to
+  choose between a space and no space, which is reading the quote two ways. A page shows the lines as printed.
+  Review 2026-12-27, finding F1, is why: the first TEXT rule joined lines with a space and published 2 wrong
+  values.
 - R4. A computed value is labeled computed and lists its inputs by field name. Examples: days until term end,
-  and the trade label, which comes from the match words in config/trades.yaml applied to the quoted bid name.
+  and the trade label. The trade label comes from the match words in config/trades.yaml applied to the quoted
+  bid name with each line break read as a space. It is a label, not a quote. Known limit: a match word split
+  by a wrap inside the word is missed.
 - R5. Vendor names appear exactly as the record shows them. Nothing is added about a person: no home address,
   phone, email or owner lookup. Staff contact details never reach a record or a page. A column that holds
   staff names or initials is never read. config/registers.yaml marks it by giving it no field.
@@ -102,6 +108,14 @@ writes data/records/.
   reads cells with pdfplumber. pipeline/crossread.py reads the same file with pypdf. A row the second reader
   does not show that way is dropped with a reason. Nothing is repaired.
 - R13. A parser that meets a layout it was not written for stops. The source is held and the run says why.
+- R14. row gives the page and the row's number among the contract rows of that page's table, counted from 1.
+  Header rows and section rows are not counted. A rule that does not cross the whole table does not split a
+  row.
+- R15. record_id is the list's prefix, the contract number, and the first 8 hex digits of the SHA-256 of the
+  contract number, vendor and bid name, each with all white space removed, joined by "|". A different wrap of
+  the same text gives the same ID.
+- R16. config/registers.yaml may name contract numbers to hold back, each with a reason. A held-back row is a
+  dropped row. It is counted and never published.
 
 ## 5. Verifier (V)
 
@@ -111,10 +125,10 @@ one failed record holds its whole source at the last good records. The fixtures 
 | Check | What it proves | A fixture that must fail it |
 |---|---|---|
 | V1 Source stored | Each record's source file exists and its hash matches the manifest. | A raw file with one byte changed. |
-| V2 Quote exists | Each quote appears word for word on the stated page and lines of the stored text. A second reading of the source file shows the row's cells as one run, in column order. | A quote with one character changed, and a right quote on the wrong page. Also a right quote on the wrong line, and two rows with their suppliers swapped. |
-| V3 Number matches quote | The stored value equals the quote's digits under the rule set for the column. | A value off by one cent, and a date off by one day. Also a readable amount with no value, and an amount relabeled as text. |
-| V4 No bare values | Every published field has a quote, or is labeled computed with its inputs. No field outside the columns the list is read for. | A field with a value and no quote. Also a computed field with no inputs, and a staff column in a record. |
-| V5 Rows reconcile | Rows in equal rows staged plus rows dropped, each drop with a reason. The verifier's own count of rows in the source equals rows in. | A manifest whose counts are off by one, and a drop with no reason. Also a row left out of every count. |
+| V2 Quote exists | Each line of each quote is on the stated page of the stored text. The verifier's own reading of the file, cell by cell, shows every read cell of the record's row equal to its quote, line for line, and every cell the record leaves out empty. | A quote with one character changed, and a right quote on the wrong page. Also two rows with their suppliers swapped, a wrapped quote joined into one line, and a first, middle or last cell cut short or left out. |
+| V3 Number matches quote | The stored value equals the quote's digits under the rule set for the column. A text value equals its quote, line breaks kept. | A value off by one cent, and a date off by one day. Also a readable amount with no value, an amount relabeled as text, and a wrapped name joined with spaces. |
+| V4 No bare values | Every published field has a quote, or is labeled computed with its inputs. No field outside the columns the list is read for. The record ID is the one its cells give. | A field with a value and no quote. Also a computed field with no inputs, a staff column in a record, and an ID that names another contract. |
+| V5 Rows reconcile | Rows in equal rows staged plus rows dropped, each drop with a reason. Every contract row the verifier finds in the file is one record or one dropped row, and none is used twice. | A manifest whose counts are off by one, and a drop with no reason. Also a row left out of every count, and one row published twice while another is lost. |
 | V6 Page fidelity | Each page shows exactly its records. Headline counts equal row counts. Every row has a source link. | A page with one row removed, and a row with no link. |
 | V7 Freshness | The as-of date equals the fetch date. A source past its usual update cycle is flagged on the page. | A page dated a day after its fetch. |
 | V8 Site rules | Non-government notice present. No emails or phone numbers. robots.txt and sitemap valid. Pages read with scripts off. | A page with the notice removed, and a page holding a phone number. |
@@ -135,18 +149,22 @@ Verifier design:
 - V-D4. Each check returns pass or fail with the record IDs or files that failed. Results go in
   runs/<run_id>/checks.json, written once. The manifest is written before the verifier runs and names that
   file. A fail holds the source, so the site keeps its last good pages, and fails the run's job on GitHub.
-- V-D5. V2 compares after one normalization only: runs of spaces and line breaks become one space. Case,
-  punctuation and digits must match exactly.
+- V-D5. V2 compares after one normalization only: runs of spaces inside a line become one space. Line breaks,
+  case, punctuation and digits must match exactly.
 - V-D6. Checks arrive with their phase: V1 to V5 in M1, V6 to V11 in M2. A check not yet built is listed in
   the manifest as not built, never as passed.
-- V-D7. The second reading in V2 uses pypdf on the raw file, not the stored text. It proves that a name and an
-  amount sit in the same row, which a quote search alone cannot. Marks for an empty cell are left out of both
-  sides. Columns that are never read count as a gap of a few words, set in config/registers.yaml.
-- V-D8. config/registers.yaml states each list's columns, rules and row marker. The pipeline and the verifier
-  both read it and share no code.
-- V-D9. Known limit: the second reading proves the cells between a row's first and last read cell. It does not
-  prove that the last cell is present. A record that left out its renewals cell would pass. The parser tests
-  count that field on the stored file instead.
+- V-D7. The verifier reads the source file itself, cell by cell (verify/gridread.py). It uses PDFium, a reader
+  the pipeline does not use. It finds the table from the rules the file draws: each rule that crosses the whole
+  table is a row line, and each upright rule is a column line. It reads the characters inside each cell. It
+  checks the header against the column names in config/registers.yaml. This proves which row a value is in,
+  that no cell was cut short or left out, and that every row is accounted for.
+- V-D8. config/registers.yaml states each list's columns, rules and how many grid columns each spans. The
+  pipeline and the verifier both read it and share no code.
+- V-D9. Readers. Pipeline: pdfplumber for cells and stored text, pypdf for its second reading. Verifier: PDFium
+  for cells, and the stored text for the page check the pack asks for.
+- V-D10. Known limits. The stored text that V2 searches was written by the pipeline. The columns that are never
+  read are not checked. The verifier cannot check that a drop's reason is true, only that every dropped row is
+  counted. A trade label is checked against the match words, not against what the contract is.
 
 ## 6. Run log (L)
 
