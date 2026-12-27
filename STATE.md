@@ -3,8 +3,8 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-27, by the Driver, first scheduled Driver run, 12:44 to 12:52 UTC. No scheduled daily run
-had started by then.
+Last updated: 2026-12-27, by the Builder in the kickoff chat, 20:30 UTC, after scheduled run 2026-12-27T1722Z
+and Makai's answers to D1 and D2.
 
 ## Driver status
 
@@ -14,8 +14,10 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 - Phase: M1 Registers. The first G1 review returned FAIL on 2026-12-27. See reviews/2026-12-27.md. The fix is
   built, tested and pushed. G1 now waits for runs on the fixed code, then a second review.
-- Missing: the scheduled daily run of 2026-12-27, due at 11:07 UTC. At 12:52 UTC GitHub listed 0 runs started by
-  the schedule, ever. The workflow is active, on main, with the cron line in place. See "Next step" 1 and R-17.
+- The schedule fires, late. The run due on 2026-12-27 at 11:07 UTC started at 17:20 UTC, 6 hours 13 minutes
+  late. It is run 2026-12-27T1722Z and it passed: 339 rows in, 333 verified, 6 dropped, V1 to V5 pass, no
+  record changed. It read the stored file, because the last request to Arlington was under 20 hours before.
+  See R-17 and R-18.
 - What failed. F1: two published values were wrong. A wrapped cell was joined with a space, which split a word:
   "Resoluti on" and "E SRI ... U nisys". The verifier used the same rule, so it passed them. F2: the Reviewer
   damaged staged records in ten ways and the verifier passed each one.
@@ -33,7 +35,7 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
   - Contract 25-0267, page 1 row 1. The pipeline's second reader (pypdf) does not show its cells in order.
     PDFium and pdfplumber both read it as one row. Leave it dropped until G1 closes.
   - Held back in config/registers.yaml: 26-0110, 26-0043, 26-0023, 22-0003AR4, 26-0101. Each prints a person's
-    name as the supplier with no business name. Hard rule 4. Makai was asked on 2026-12-27 (D1 below).
+    name as the supplier with no business name. Hard rule 4. Makai said on 2026-12-27 to hold them back (D1).
 - Weak: 54 of the 333 rows match one of the 12 trades. 5 trades reach 5 rows: mowing 18, concrete 11, HVAC 5,
   janitorial 5, electrical 5. See R-7 and D2.
 - Stale: the Arlington file was last modified on 2026-07-10. 126 of its 328 dated rows have ended. See R-6.
@@ -44,23 +46,21 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 One step per run, in this order:
 
-1. Look for scheduled runs first:
-   `gh api 'repos/makailma/rebid-radar/actions/runs?event=schedule'`. The run due on 2026-12-27 at 11:07 UTC had
-   not started at 12:52 UTC. It may come late (R-17).
-   - A late run counts like any other, if it passes.
-   - No scheduled run at all by the Driver run of 2026-12-28: move the cron line in .github/workflows/daily.yml to
-     another hour and minute, match RUNBOOK.md, push, and log it. That file is not in pipeline/, verify/ or
-     config/, so the count stands. Do not start runs by hand to fill the count. They do not count as scheduled.
-   - Still none by the Driver run of 2026-12-30: write the evidence here and tell Makai the schedule does not fire.
-   Then read the daily runs since 2026-12-27T0911Z. Each is a commit named "run <run_id>: daily, verifier <outcome>".
-   If one failed, read runs/<run_id>/checks.json and fix the cause with a test before anything else. Never
-   change a fixture to make a check pass. A change to pipeline/, verify/ or config/ sets the G1 count back to 0.
+1. Read the daily runs since 2026-12-27T1722Z. Each is a commit named "run <run_id>: daily, verifier <outcome>".
+   List scheduled runs with `gh api 'repos/makailma/rebid-radar/actions/runs?event=schedule'`.
+   - The schedule can be hours late (R-17). A late run counts like any other, if it passes.
+   - Do not start runs by hand to fill the count. They do not count as scheduled.
+   - No scheduled run for 2 days in a row: write the evidence here and tell Makai the schedule does not fire.
+   - If a run failed, read runs/<run_id>/checks.json and fix the cause with a test before anything else. Never
+     change a fixture to make a check pass. A change to pipeline/, verify/ or config/ sets the G1 count back to 0.
 2. Count runs for G1. The rule, set after review note N2: 3 straight passing runs on the fixed code, at least 2
    of them started by the schedule, and at least 1 of those with a real request to the agency (the document is
-   not marked "reused" in the manifest). Run 0911Z is the first. It was started by hand and read the stored
-   file. Count now: 1 of 3, 0 of 2 from the schedule, 0 of 1 with a real request. The count can be met by
-   the scheduled run of 2026-12-28 at the earliest, and only if the one due on 2026-12-27 still comes. If it does
-   not, 2026-12-29.
+   not marked "reused" in the manifest). Count now: 2 of 3 runs (0911Z by hand, 1722Z by the schedule), 1 of 2
+   from the schedule, 0 of 1 with a real request. The scheduled run of 2026-12-28 meets the count if it passes.
+   Its request is real: the last one to Arlington was at 2026-12-27 08:06 UTC, over 20 hours before.
+   The Builder's chat checks for that run on 2026-12-28 after 18:30 UTC, because the Driver starts at 12:43 UTC
+   and can miss a late run. Whoever asks for the review writes "Second review asked" with the date in the G1
+   row first. If that line is there, do not ask again.
 3. When the count is met, ask the project's coordinator for a new Reviewer session for gate G1, on Fable 5.2 at
    Max, with REVIEWER.md as its only brief. Say it is the second review and that reviews/2026-12-27.md names
    what the first one found. The Builder and the Driver never write the review.
@@ -91,7 +91,7 @@ It does not prove the contract ended, because a renewal may not be in the file y
 | Gate | Status | Failures | Evidence |
 |---|---|---|---|
 | G0 | closed, passed, 2026-12-27 | 0 | 9 sources stored in runs/2026-12-27T0648Z/manifest.json and 9 in runs/2026-12-27T0637Z/manifest.json. Counts below. |
-| G1 | open | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Two wrong published values (F1) and ten kinds of damage the verifier passed (F2). Fix: commits 1cf593a, 27dbd79, 29001fa. Run 2026-12-27T0911Z passed on the fixed code. Count: 1 of 3 runs, 0 of 2 from the schedule. Open: the run count in "Next step", then a second review. |
+| G1 | open | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Two wrong published values (F1) and ten kinds of damage the verifier passed (F2). Fix: commits 1cf593a, 27dbd79, 29001fa. Runs 2026-12-27T0911Z (by hand) and 2026-12-27T1722Z (by the schedule) passed on the fixed code. Count: 2 of 3 runs, 1 of 2 from the schedule, 0 of 1 with a real request. Open: the run count in "Next step", then a second review. |
 | G2 | not started | 0 | |
 | G3 | not started | 0 | |
 | G4 | not started | 0 | |
@@ -135,12 +135,12 @@ Each item is reported to Makai once. "Reported" holds the date it was reported.
 
 ## Questions put to Makai
 
-Not blockers. The safer default is in force until he answers. Each was asked once.
+Not blockers. Each was asked once. Both are answered. Neither answer changed config/, so the G1 count stands.
 
-| ID | Question | Default in force | Asked |
+| ID | Question | In force | Asked |
 |---|---|---|---|
-| D1 | Five Arlington rows print a person's name as the supplier, with no business name. Show them or hold them back? Four more rows print a person's name with a business name. Those are shown. | Held back. | 2026-12-27 |
-| D2 | 10 of the trade-labeled rows are supply contracts, such as fertilizer or parts, not trade work. Keep them on trade pages or leave them off? Without them only mowing reaches 5 rows. | Kept, as the pack's match words give them. | 2026-12-27 |
+| D1 | Five Arlington rows print a person's name as the supplier, with no business name. Show them or hold them back? Four more rows print a person's name with a business name. Those are shown. | Held back. Makai's answer, 2026-12-27: hold them back. | 2026-12-27 |
+| D2 | 10 of the trade-labeled rows are supply contracts, such as fertilizer or parts, not trade work. Keep them on trade pages or leave them off? Without them only mowing reaches 5 rows. | Kept, as the pack's match words give them. Makai's answer, 2026-12-27: keep them. He tapped "Leave them off" by mistake and corrected it in words in the same minute. | 2026-12-27 |
 
 ## Standing instruction
 
@@ -257,6 +257,11 @@ Read from GitHub's docs on 2026-12-26.
   What it touches: the Driver starts at 12:43 UTC and will miss a late run until the next day. A dropped day
   could break the 14 straight runs at G3 and the 30 days at the finish line. Before M3 starts, decide how a dropped
   day counts and whether the Driver may start a missed run. A threshold cannot change once its phase begins (G-1).
+
+- R-18. A late scheduled run and an on-time run the next day can be under 20 hours apart. The second one then
+  reads the stored file and asks Arlington nothing, so a new file is seen a day later. SPEC.md S3a says the
+  daily schedule always asks. That is true only when runs are 20 hours apart or more. Fix after G1 closes, not
+  before, because it changes pipeline/: lower the wait to 12 hours and correct S3a first.
 
 ## Model plan
 

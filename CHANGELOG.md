@@ -2,6 +2,27 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-27, kickoff chat continued: the schedule fired, Makai answered D1 and D2 (Builder, Fable 5.2)
+
+No code, config, spec or data changed.
+
+Failed
+- The scheduled run started 6 hours 13 minutes late, at 17:20 UTC for 11:07 UTC.
+- G1 stays open. Count: 2 of 3 runs, 1 of 2 from the schedule, 0 of 1 with a real request.
+- New risk R-18: two scheduled runs under 20 hours apart, and the second asks the agency nothing that day.
+
+Passed
+- Run 2026-12-27T1722Z, the first run started by the schedule: 339 rows in, 333 verified, 6 dropped, V1 to V5
+  pass, no record changed. It read the stored file.
+
+Makai's answers
+- D1: hold back the five rows whose supplier is a person's name alone. Already in force.
+- D2: keep supply contracts on trade pages. Already in force. He tapped "Leave them off" on the card by
+  mistake and corrected it in words in the same minute.
+
+Blocked on Makai
+- Nothing.
+
 ## 2026-12-27, Driver run 1: the scheduled daily run is late
 
 Step taken: "Next step" 1 and 2, read the runs and count for G1. No code, config, spec or data changed.
