@@ -1,0 +1,77 @@
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+    19161 Emergency Mass Notification System Everbridge   GSA        09/30/23 1     
+    20146 Commercial Water Meter Replacement PEroxgcreal mTrenching RFB 05/31/23 3  
+    19037 Golf Cart Repairs     EZGO                      Sole Source 09/30/23      
+    21000 Concrete Supplies     Fabco                     RFB        10/31/23 2     
+    22124 Rebar , Concrete Steel Supplies Fabco           RFB        09/30/23 4     
+    20013 Advertisement & Notification Signs (CorFoapslta sSti)gns N. Arlington RFB 07/31/24 2
+    20013 Advertisement & Notification Signs (CorFoapslta sSti)gns. S. Arlington RFB 07/31/24 2
+    23073 MRO Supplies          Fastenal                  Sourcewell 01/31/24 3     
+    17074 Plumbing Parts        Faucet Parts Store Inc    RFB           N/A  NA     
+     NA  Shipping               FedEx                                09/30/23 NA    
+    23034 Water Utility Warehouse Supplies Ferguson Enterprises RFB  03/31/24 4     
+    23041 Custodial Supplies and Equipment Ferguson Failities - Matera Division BuyBoard 11/12/23 4
+     NA  Legal Representation   Figari & Davenport        Professional Service0s9/30/23 NA
+    20128 Library Books & Related Products Findaway       TXMAS      10/31/23 1     
+    21091 Fire Station Recliners Fire Station Outfitters  RFQ (Informal) 05/31/24 2 
+     NA  Digital Dashboard for Fire Stations First Arriving Sole Source 12/31/23    
+    20007 Employment Screening Services First Check Applicant Screening RFP 12/31/23 0
+    20080 Maintenance & Repairs of Fitness EquipmFiexnetd Fitness RFB 03/31/24 1    
+    20011 Network Service and Support Flair Data Systems  DIR        06/30/24 0     
+    20001 On-Line Live Homework Help Flandscape           RFP        12/31/23 1     
+    20175 License Plate Recognition Cameras/ PoleF Ilnosctka lGlartoiounp, Inc. Sole Source 12/31/23 3
+    20175 Wing Software         Flock Group, Inc.         Sole Source 12/31/23 3    
+    20216 Legislature Services  Focused Advocacy          Professional Service0s5/31/24 1
+   18-8208 Household Hazardous Waste Fort Worth, City of  Interlocal - Fort Wor0t9h/30/29 NA
+    20003 Concrete Pipe         Forterra Pipe & Precast LLC RFB      10/31/23 1     
+    23147 Comprehensive Health for Fire Dept Front Line Mobile Health Interlocal - Fort Wor0t5h/31/24 3
+    18040 Fiber Restoration Service Future Infrastructure RFB        04/30/23 4     
+    19134 Pre-cast Concrete Walls Future Outdoors LLC     RFB        02/28/24 1     
+    19125 Mailing PID Legal Notices G&C Direct Mail Marketing, Inc. RFQ (Informal) 07/31/24 1
+    19135 Fire Uniforms Interlocal-City of Frisco Galls, LLC - primary Interlocal - Frisco 08/06/24 0
+    22105 Mowing-Code/Illegal Dumping Gardners Lawn Care  RFB        07/31/24 4     
+    20039 Roof Repair Services  Garland/DBS               Omnia Partners 10/14/24 2 
+     NA  Proprietary Software   GDI Times                 Sole Source 09/30/23 NA   
+    22053 Bunker Gear Inspection, Cleaning & RepGaiera r Cleaning Solutions Interlocal - Allen 02/08/24 0
+    21101 Automotive Parts      Genuine Parts Co. dba NAPA Sourcewell 12/29/24 4    
+    22042 Glass & Mirror Install & Repairs Glass Doctor   BuyBoard   11/30/23 2     
+    23102 TxDOT ROW Mowing      Good Earth Corporation    RFB        05/31/24 4     
+    21174 Litter Removal Tx Dot Row Good Earth Corporation RFB       12/31/23 2     
+    20099 MRO Supplies          Grainger W.W (W.W. Grainger in LF) Omnia Partners 12/31/23 1
+     NA  2021-22 Arts Programming in exchange fGorra HndT MPrTai rRiee fAurntds Council Exempt 09/30/23 0
+    21127 Photos with Santa     Grand Prairie Chamber of Commerce Exempt 07/31/24 2 
+  CS3091/921R4esidential Waste  Grand Prairie Disposal (Republic Waste) Franchise Agreemen0t9/30/23 7
+    18101 Repair & Services for Ford Vehicles Grand Prairie Ford RFB 06/30/23 0     
+  CSID #1021Lease Agreement     Grand Prairie Gun Club, Inc. Sole Source 01/24/31 4 
+    20115 OpenForms             Granicus                  Interlocal - City of F0t.5 W/31o/r2th4 1
+    21114 Content Management System Granicus (OpenCities) Interlocal - City of F0t.3 W/01o/r2th4 2
+    22148 GrayKey License       Grayshift                 Sole Source 04/19/24 3    
+    23150 Landscape Maintenance Materials Green Dream International RFB 07/31/24 4  
+    23088 Regulated Waste Disposal Green Planet, Inc.     RFB        5/31/2024 4    
+    22082 Grass Sod Replacement Grey Construction         RFB        06/30/24 3     
+    19115 Irrigation Repairs    Grey Construction         RFB        07/31/24 0     
+    19004 Firearms & Holsters   GT Distributors           RFB        12/31/23 0     
+    20132 Police Flashlights    GT Distributors           RFQ (Informal) 05/31/24 1 
+    22038 Cellebrite Software Licenses GTS Technology Solutions TIPS 09/07/23 1     
+    23056 Police Clothing / Equipment GYC Uniform & Tactical Gear (Got You CovIenretedr;l oImcapl a-c Ft oPrrto Wmootr0ito1hn/3a1l /S2e4rvices)4
+    20055 Water Analysis Chemicals and Supplies Hach Company RFB     08/31/23       
+    23123 Annual Maintenance/Licenses and Hadronex, Inc. dba SmartCover Systems Sole Source 3/31/2024 4
+    20131 Comprehensive Disaster Recovery ManaHgeamgeerntty SCeorvniscuelsting, Inc. RFP 10/31/23 2
+    9695 Outside Legal Representation Haynes & Boone, LLC Professional Service0s9/30/23 NA
+    23142 Diverse Supplier Iniative Higgins & Thornton Consulting, LLC Professional Svc 07/31/23 3
+    22023 Advance Flood Warning System High Sierra        Sole Source 10/31/23 3    
+    9538 Annual Reports         Hilltop Securities        Professional Service0s1/31/24 0
+    20030 Animal Services Software HLP Chameleon          RFB        01/31/24 6     
+ (19026) 0702B6enefit Consulting Holmes Murphy & Associates Inc RFP  09/30/23 1     
+    19013 Generator Maintenance & Repair Holt Texas Ltd   Sourcewell 01/31/23 4     
+    21015 OEM Maint., Repairs,Parts & EquipmentH Roeltn Ttaelxas Ltd BuyBoard 11/30/23 0
+    17139 MRO Supplies          Home Depot                Omnia Partners 12/31/23 3 
+    21024 Short-Term Rental Compliance Host Compliance, LLC (Granicus) Interlocal - Arlington06/16/24 1
+    23030 Rescue Dive Gear      House of Scuba            RFB        03/31/24 4     
+    19043 SNAP tests            IDEXX Laboratories        Sole Source 01/31/23 1    
+                                                                                    
+                                                                                    
+                                                                                    

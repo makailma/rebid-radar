@@ -1,0 +1,77 @@
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+    23069 Fire Truck, Ambulance, and Other First Industrial Power Truck, LLC TIPS 200405 06/30/23 1
+    23071 Heavy Duty and Medium Duty Truck Industrial Power Truck, LLC TIPS 200803 10/31/23 1
+    21084 IT Temporary Staffing (21048) Infinity          DIR        02/01/24 0     
+    21067 Audio Visual Maintenance Infinity Sound         BuyBoard   01/31/24 2     
+     NA  Subscription Access S3 - Education ServIicnefos rSubcription See Comment Auto
+    22045 Background Investigations for Civilian PIDn fEomrmpalotiyoene Ds iscovery Services, LLC RFB 07/31/24 1
+    20128 Library Books & Related Services Ingram Library Services TXMAS 10/31/23 1 
+    21063 Surface Preservation Treatment Innovative Roadway Solutins RFB 04/30/24 2 
+    21051 LPAFA Prep and Processing - ConsultanItnnovative Transportaton Services (ITS) Professional Service1s2/31/23 2
+    21110 Adobe Software Subcription Licensing Insight Public Sector, Inc. DIR 04/30/24 1
+    18085 ISE Software License Agreement InTime Solutions Sole Source 09/30/23 0    
+    20064 TCP Software          Invarion | Rapid Plan     RFQ (Informal) 12/31/23 NA
+    19081 Irrigation Sys Repair Irri-Tech                 RFB        03/31/24 0     
+     NA  Joint Fire Training Center Irving, City of       Interlocal - Irving 09/30/35 NA
+    21097 Traffic Signal Controllers and Cabinets Iteris Inc BuyBoard 05/31/23 4    
+    22093 Signal Coordinating Software Iteris Inc         Sole Source 04/30/24 3    
+    20040 AMI System Annual Maintenance Itron             Sole Source 09/30/23 2    
+    20040 AMI System Equipment Orders Itron               Sole Source 09/30/23 2    
+    19143 Prairie Lights Concession Services J Bob's Kettle Corn & Fudge RFB 09/30/23 1
+    22086 Fuel, Diesel & Motor  Jack Ray Oil              Interlocal - Tarrant C0o4u/0n6ty/23 4
+    16097 Prairie Lights - Christmas Displays and LJiogshhti Bnga rSneertvt iPcreosductions, Inc. RFB 05/31/24 3
+    21156 Procurement Card, City Wide JP Morgan Chase     Interlocal - Fort Wor0t7h/30/25 0
+    20427 Youth Boxing Program - Assistant CoachJuan Paul Vaquera Personal Services 09/30/23 0
+     NA  Weekend/After Hours Arraignments Judge Ann Poston Personal Services 09/30/23 NA
+     NA  Weekend/After Hours Arraignments Judge Frank Hagle Personal Services 09/30/23 NA
+     NA  Weekend/After Hours Arraignments Judge Glenn Holley Personal Services 09/30/23 NA
+     NA  Weekend/After Hours Arraignments Judge William Mazur Personal Services 09/30/23 NA
+    22122 Grass Seed            Justin Seed               RFB        08/31/24 3     
+    21129 Fire Department Clothing Items (PrimaryK)9 sports RFB      08/31/24 2     
+     NA  Training Seminars      Keith Lowry Seminars, Inc. Personal Services NA NA  
+    20009 SCADA Maint & Repair Service Kimark Systems, Inc. (secondary) RFB 12/31/23 1
+    22122 Grass Sod & Seed      King Ranch Turf           RFB        08/31/24 3     
+    19087 Geotechnical & Material Testing Kleinfelder (deduct from 654) RFQ 05/31/24 0
+    20121 Concession Sr for Lake Parks Kona Ice           RFP        07/31/24 1     
+    22016 Vegetative Management Service Landmark Earth Services RFB  01/31/24 3     
+    19119 Landscape Maintenance, Various LocatioLnasndworks RFB      08/31/23 1     
+    21136 Avaya SA/UA Software Support Lantana Communications Choice Partners 06/15/24 0
+    21137 Enterprise Assist Core Management Lantana Communications Choice Partners 06/15/24 0
+    21085 Legal Services        Law Offices of Jim Jeffrey Professional Servic0e7s/20/24 NA
+     NA  Financial and HR Applications Lawson (NCTCOG)    NCTCOG     10/17/23 NA    
+    20013 Advertisement & Notification Signs (CorLoapwlatsot)n Reprographic Consultants, Inc. RFB 07/31/24 1
+    23064 Fire Promotional Exams LDN Consulting           RFQ (Informal) 02/28/24 4 
+    19128 LeadsOnline Criminal Investigation SysteLmeadsOnline Sole Source 11/30/23 1
+    21135 Pet Food & Cat Litter Legend + White            RFB        09/30/23 3     
+     NA  PoliceOne Software Subscription Lexipol (formerly Praetorian Group) RFQ (Informal) 09/30/23 3
+    20061 Online Policy Manual Subscription Lexipol, LLC  Sole Source 04/30/24 1    
+    19127 Accruint Virtual Crime Center LexisNexis        DIR        05/31/24 0     
+    21035 Original Manufacturer Service LHD Partners dba Longhorn Harley DavidsonBuyBoard 11/30/23 0
+    21061 EMS Fire Dept. Medical Supplies Life Assist     Interlocal - Midlothi1a2n/31/23 2
+     NA  Library Programmer     Linda Laib                Professional Service0s9/30/23 NA
+    19041 Linko CTS Upgrade - Annual Hosting, MLaiinnkteon Tanecche,n Soulopgpyort Sole Source 09/30/23 0
+    23074 Fence Repair and Replacement Llano River Fence Company LLC (Primary) RFB 2/28/2024 4
+     NA  Legal Representation   Lloyd Gosselink Rochelle & Townsend Professional Service0s9/30/23 NA
+    23109 Printing Services, Envelopes, Memorial GLaorgdaenn sG, rFaiprhe iScstation Forms RFB 06/30/24 4
+    21092 Grease and Sand Trap Cleaning Lone Star Grease Trap Service RFB 03/31/24 2
+    21176 Animal Services Shipping Lone Star Overnight               08/31/23 0     
+    23009 Armored Car Services  Loomis Armored            RFP        01/31/28 5     
+    23150 Landscape Maintenance Materials Lowery Sand & Gravel RFB   07/31/24 4     
+    20164 MRO Supplies          Lowe's Home Centers       Omnia Partners 03/31/24 1 
+    19132 Marketing Campaign (Tourism) Madden Media       RFP        09/30/23 2     
+    20059 Magazine Subscription Service Magazine Subscriptions PTP RFB 01/18/24 1   
+    21027 Axiom Licenses        Magnet Forensics          Sole Source 10/31/23 3    
+    20005 Preventative Pond Maintenance, Central MPaargknolia Fisheries RFB 10/31/23 1
+    20037 Police Car Graphics   Main Street Installers (Main Street Signs & GrBaupyhBicos)ard 11/30/23 0
+    22130 Fuel, Diesel & Motor  Mansfield Oil             Omnia Partners 12/31/23 2 
+    21062 Training Seminars     Mark Rich (Hydrotex Training) Personal Services 12/31/23 NA
+    16139 Golf Course Management Mark Viskozki Golf Management Sole Source 09/30/23 3
+    21049 Laserfiche Avante Support & MaintenancMeCCi, Inc. BuyBoard 11/30/23 0     
+     NA  Legistar Annual Support MCCi, Inc.               DIR        02/28/25 0     
+     NA  JustFOIA Annual Support MCCi, Inc.               DIR        12/31/23 0     
+                                                                                    
+                                                                                    
+                                                                                    

@@ -1,0 +1,77 @@
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+   Contract    Annual Contract            Vendor          Procurement Expires Renewals
+    19073 Cross Connection Device Testing 1-A Fire & Domestic Testing RFB 03/31/24 0
+    21106 Locksmith             A-1 Locksmith             RFB        07/31/24 2     
+    20144 Misc. Printing Services Absolute                RFB        10/31/23 2     
+    23109 Printing Services, Letterhead, Citation BoAoCks P, rPiniptienligne Newsletter RFB 06/30/24 4
+    21087 Rental Cars           Acme Auto Leasing         Interlocal - Plano 03/31/24 2
+    23080 GP Skate Park Operations and ManagemeAnctt iSoenr vPiacreks Alliance, Inc. RFP 06/30/24 5
+    21153 General Labor Temporary Staffing Ad A Staff     NCTCOG     06/25/24 2     
+    18089 Embroidery Services (includes purchase oAfd cvleonthtuinregs & screen printing) RFB 07/31/23 0
+    22085 Oxygen & Acetylene Gases/Cylinder RenAtairlgas  TXMAS      05/31/24 NA    
+    20031 Anhydrous Ammonia     Airgas                    RFB        01/31/24 1     
+    19107 Medical Oxygen        Airgas                    RFB        06/30/24 0     
+    18106 Microchips            AKC Reunite               RFB        07/31/23 0     
+    20907 GED Instructor        Alejandro N Padilla       Personal Services 09/30/23 NA
+    20424 Youth Boxing Program - Head Coach Alfredo Sanchez Personal Services 09/30/23 0
+    23031 Tire Recycling        All American Tire Recyclers RFB      03/31/24 4     
+    21094 School Crossing Guard Services All City Management Services (The Crossing RGFuPard Company) 05/31/23 3
+    21042 Inspection & Repair Services All State Fire Equipment RFQ (Informal) 11/30/23 0
+    20063 Asbestos Abatement & Mole Removal SeArvlliecne s& Company RFB 03/31/24 1  
+    22048 Engineering Services  Alliance Geotechnical     Professional Svc 01/31/24 3
+    19087 Geotechnical & Material Testing Alliance Geotechnical (deduct from PO 561) Professional Service0s5/31/24 0
+    20160 Police & Fire EAP     Alliance Work Partners (AWP; Workers AssisRtaFnPce Program) 12/01/23 2
+    23109 Printing Services, Business Cards Alpha Graphics   RFB     06/30/24 4     
+    23105 Psychological Testing Services Altman Psychological Services, PLLC Professional Service0s6/30/24 4
+    18122 Online Marketplace    Amazon                    Omnia Partners 01/18/24 4 
+     NA  EPIC Waters            American Resort Management           09/30/26 1     
+    19123 Alteration & Sewing Services Amy's Alterations  RFB        07/31/24 0     
+    19153 Ballistic Vests       Angel Armor               RFB        09/30/23 2     
+    21082 Emergency Veterinary Services Animal Emergency Hospital of Mansfield RFQ (Informal) 08/31/23 3
+    19094 Veterinary Services   Animal Health Care Center RFB        05/31/24 0     
+    22031 Temporary Staffing-Clerical AppleOne            NCTCOG     06/25/24 2     
+    22091 Aquarium Service      Aquatic Solutions         RFB        04/30/24 3     
+    20013 Advertisement & Notification Signs (CorAopRlCas tD)ocument Solutions / Riot Creative ImaRgiFnBg 07/31/24 2
+    19151 Epic Café Operations  ARM EPIC Waters                      10/31/23 1     
+    19126 Laboratory Testing Services Armstrong Forensic  RFB        07/31/24 0     
+    23115 Fleet Focus Software Maint. & Support AssetWorks, LLC DIR  03/31/24 1     
+    23054 Asphalt               Austin Asphalt            Interlocal - Fort Wor1t2h/14/23 0
+    21139 Aviation Fuel         Avfuel Corporation        RFB        08/31/24 2     
+     NA  AFIS software          Aware Inc (formerly Afix)            06/30/24 0     
+    21152 Police Mobile Technology Upgrade ProjeAcxton Enterprise Sourewell 08/30/23 9
+    23078 Body Worn Cameras, Combined ContracAtsx 2o0n0 E9n3t/e2r2p1r2is1e Sourcewell 08/30/24 8
+    21184 Initial Purchasing Agreement Axon/PolicAexon Enterprise Sourcewell 08/30/23 8
+    20008 Water Meters          Badger Meter (secondary)  RFB        04/30/23 2     
+    23093 Recycling Services    Balcones Resources        RFB        05/30/24 4     
+    19104 Water Meter Boxes & Lids Bass & Hays Foundry    RFB        08/31/23 1     
+    23110 Polygraph Services    Behavioral Measures & Forensic Services RFB 06/30/24 4
+    21098 Food & Supplies       Ben E Keith                          05/31/24 3     
+     NA  Microstation Select & StormCAD for AuBtoeCnAtleDy Systems, Inc.     NA     
+    20156 Language Proficiency Assesments Berlitz Languages, Inc. RFB 07/15/24 1    
+    20165 Volunteer Management Software Better Impact Inc. RFB       08/24/23 2     
+    22095 Flex-Base Material    Big City Crushed          RFB        07/31/24 3     
+    20074 Concrete Recycling    Big City Crushed Concrete RFB        03/31/24 1     
+    19042 BPA/Stoploss/PBM Guarantee Blue Cross Blue Shield RFP      12/31/23 1     
+    19045 ASA                   Blue Cross Blue Shield    RFP        12/31/23 2     
+    21061 EMS Fire Dept. Medical Supplies Bound Tree      Interlocal - Midlothi1a2n/31/23 2
+    19132 Marketing Campaign    Brandera                  RFP        09/30/24 0     
+    20128 Library Books & Related Products Brodart        TXMAS      10/31/23 2     
+    22119 Easement and Alley Clearing Bronco Land Clearing RFB       10/31/23 1     
+    22052 Hardwood Mulch        BWI Companies             RFQ        12/31/23 3     
+    21161 Pet Supplies          C. Specialties, Inc.      RFB        08/31/24 2     
+    23020 Pest Control Services Cantu Pest Control        RFB        02/29/24 4     
+    23130 Emergency Vehicle Equip & Install Cap Fleet Upfitters BuyBoard 03/31/24 1 
+    22056 Social Media Management Carahsoft Technology Corp. DIR     01/31/24 4     
+    19146 Main Street Fest - Carnival Rides Carnival Americana RFB   09/30/23 1     
+    21122 Prairie Lights - Carnival Rides Carnival Americana RFB     08/31/23 3     
+    19076 Landscape Maint       Carruthers Landscape Mgt  RFB        05/31/24 0     
+    23144 Firehouse Clothing and Supplies Casco           BuyBoard   03/31/24 2     
+    20137 Highway Safety & Traffic Products Centerline Supply BuyBoard 05/31/23 4   
+    19027 TrafficJet System Supplies Centerline Supply    RFB        12/31/23 0     
+    12071 One Solution          Central Square            RFI        09/30/23 NA    
+                                                                                    
+                                                                                    
+                                                                                    

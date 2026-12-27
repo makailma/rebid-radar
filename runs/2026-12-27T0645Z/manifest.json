@@ -1,0 +1,2451 @@
+{
+  "checks": null,
+  "code_commit": "55d28be179a38f034fd4878ba284485bf016ba3341be77f4b24c6f50b4fe8d32",
+  "config_path": "config/sources.yaml",
+  "config_sha256": "062acf85799ba93bdf319aefe7397b144a813471d121c327e9628e876ecad38a",
+  "ended_at": "2026-12-27T06:46:49Z",
+  "kind": "probe",
+  "outputs": [
+    {
+      "bytes": 376285,
+      "path": "raw/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503.pdf",
+      "sha256": "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503"
+    },
+    {
+      "bytes": 8278,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0001.txt",
+      "sha256": "50e5b221a72cfa5f0bc228692a56da55de10da7a457ecfb1a22fbf608eaa1fff"
+    },
+    {
+      "bytes": 8957,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0002.txt",
+      "sha256": "9be484c140a2635ed410139d0992e1ebbb35203b2211672931fee485000b0905"
+    },
+    {
+      "bytes": 8576,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0003.txt",
+      "sha256": "ae146779b758064431bdfe5f7981562913da11cf663ad1520e9902544fe594ed"
+    },
+    {
+      "bytes": 9300,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0004.txt",
+      "sha256": "c6bbf05f672c98f0d67ddd27f97c29b820158f99252b012ff663e7c9f396e12b"
+    },
+    {
+      "bytes": 8959,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0005.txt",
+      "sha256": "69ae997a87ee11c8119b0fd7be02a13014124b53ab552d6c2433ebee9501725b"
+    },
+    {
+      "bytes": 9605,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0006.txt",
+      "sha256": "83627f631c56ae7cc3f203810475ab2b50d0400c8939573dafae7f95a974f9b5"
+    },
+    {
+      "bytes": 10145,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0007.txt",
+      "sha256": "517d40154c81979c76e703de50b9699d0d24faa76043a84607f89ec5f69cc2fd"
+    },
+    {
+      "bytes": 9545,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0008.txt",
+      "sha256": "ce12f8aace8347980b56d49cdefec328258dbc0efacbedd947012366b7cce876"
+    },
+    {
+      "bytes": 9105,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0009.txt",
+      "sha256": "2a7041ad577447a9e1220bea0acdb03856c7dd7480e7b189c884870a7fa21120"
+    },
+    {
+      "bytes": 8991,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0010.txt",
+      "sha256": "57f2f08d876c8559cee6af92c85023e06c5885a822d7a518a5f63670faef5589"
+    },
+    {
+      "bytes": 8970,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0011.txt",
+      "sha256": "aaac2c515542b5c76cd655bc9891867720b030772b87c0b93d179aa826d61ccb"
+    },
+    {
+      "bytes": 5965,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0012.txt",
+      "sha256": "547ef922d37f56d7480f1a1fda88b2a036243d0fe3bf1bbe5cc5ce4a332f853d"
+    },
+    {
+      "bytes": 10875,
+      "path": "raw/collin-county-eagenda/691d385914f3d1e2061f7977f91c72c8ed24ba0b436cd3300d54fa85092477d6.pdf",
+      "sha256": "691d385914f3d1e2061f7977f91c72c8ed24ba0b436cd3300d54fa85092477d6"
+    },
+    {
+      "bytes": 5559,
+      "path": "text/collin-county-eagenda/691d385914f3d1e2061f7977f91c72c8ed24ba0b436cd3300d54fa85092477d6/page-0001.txt",
+      "sha256": "57d73d98d7a3c7db753a27aa30fa09b53eb3ef289058adb2c3d44c8611506605"
+    },
+    {
+      "bytes": 116145,
+      "path": "raw/mckinney-transparency/195d3c2f363d13fda71c2ac4c9bf44cdedcd7ac5f5d77d1befa8399d536e220b.html",
+      "sha256": "195d3c2f363d13fda71c2ac4c9bf44cdedcd7ac5f5d77d1befa8399d536e220b"
+    },
+    {
+      "bytes": 105553,
+      "path": "raw/mckinney-transparency/e3c6c70842e8ce81abe8eebe337c22f994a6f4196f5d7b1f3fc904996b844b64.html",
+      "sha256": "e3c6c70842e8ce81abe8eebe337c22f994a6f4196f5d7b1f3fc904996b844b64"
+    },
+    {
+      "bytes": 16935,
+      "path": "raw/mckinney-transparency/5aed0f919e78da6a1be72a3c3e6e80a24ca0c728364969d666e6aa83bfa5c245.xlsx",
+      "sha256": "5aed0f919e78da6a1be72a3c3e6e80a24ca0c728364969d666e6aa83bfa5c245"
+    },
+    {
+      "bytes": 151898,
+      "path": "raw/collin-county-awards/ac633d04bce17debad2e2c45584646d3fa7dc30fbcae3471b3639ac25e1a6bf9.pdf",
+      "sha256": "ac633d04bce17debad2e2c45584646d3fa7dc30fbcae3471b3639ac25e1a6bf9"
+    },
+    {
+      "bytes": 5205,
+      "path": "text/collin-county-awards/ac633d04bce17debad2e2c45584646d3fa7dc30fbcae3471b3639ac25e1a6bf9/page-0001.txt",
+      "sha256": "c13716c4becccd9bc46d55e560c2caf4182bb4b01531bed65eea851c1c4dfb0d"
+    },
+    {
+      "bytes": 10835,
+      "path": "raw/collin-county-awards/153c60840fd54574f1a31969843daa2fd78879cd7ef00a0a7952f07866324d7e.pdf",
+      "sha256": "153c60840fd54574f1a31969843daa2fd78879cd7ef00a0a7952f07866324d7e"
+    },
+    {
+      "bytes": 5186,
+      "path": "text/collin-county-awards/153c60840fd54574f1a31969843daa2fd78879cd7ef00a0a7952f07866324d7e/page-0001.txt",
+      "sha256": "ccadb59f7dd3db32d8f39f7832cf5bc96fafd4ccb7b226bb8683c463d82e2311"
+    },
+    {
+      "bytes": 54239,
+      "path": "raw/dallas-county-master-contracts/39981545402a859b9194c8d9f0066a6e5c438ed7bf48360b2b310b6870721691.html",
+      "sha256": "39981545402a859b9194c8d9f0066a6e5c438ed7bf48360b2b310b6870721691"
+    },
+    {
+      "bytes": 452877,
+      "path": "raw/dallas-county-master-contracts/0665a0d49bd82d0ccc19439d775c93adb77f09d43eb10ef9c5bd457a5e2b7e8c.pdf",
+      "sha256": "0665a0d49bd82d0ccc19439d775c93adb77f09d43eb10ef9c5bd457a5e2b7e8c"
+    },
+    {
+      "bytes": 5208,
+      "path": "text/dallas-county-master-contracts/0665a0d49bd82d0ccc19439d775c93adb77f09d43eb10ef9c5bd457a5e2b7e8c/page-0001.txt",
+      "sha256": "4ec101d6bef665978be1e8e64e1456e54101aca5f84a2f0e9fef43ed507a4486"
+    },
+    {
+      "bytes": 1123314,
+      "path": "raw/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1.pdf",
+      "sha256": "804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1"
+    },
+    {
+      "bytes": 5145,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0001.txt",
+      "sha256": "feabd8b13ef4fc14c2590e2be61b2e5cdc61ce265bf049b4a84441ddb998285c"
+    },
+    {
+      "bytes": 5701,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0002.txt",
+      "sha256": "ebee1cec8f4bfc06e14f6f79138d5df361dd3800ad9e47261e799943aac1b45c"
+    },
+    {
+      "bytes": 5744,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0003.txt",
+      "sha256": "2c2a508c6167f1dd2ae01b1871a3c1cf4b555a2705091eea4774e39d44c7483e"
+    },
+    {
+      "bytes": 5676,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0004.txt",
+      "sha256": "36f6e3d6e6da20f4d285cc2e82f85dd588d2fcc6cf527b7469f1d845d3291032"
+    },
+    {
+      "bytes": 5742,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0005.txt",
+      "sha256": "c475023ff4f348e365c8e69a2a98c92afe53566c79dc98c2b53c78f73ca0b8e9"
+    },
+    {
+      "bytes": 5732,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0006.txt",
+      "sha256": "763c4dc5837f75961cd64d0cbffed645ae96bd063b19ad65070e674a2823f31a"
+    },
+    {
+      "bytes": 5678,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0007.txt",
+      "sha256": "7d8fead7be171f84bd0c77fee618c590ee41e78b94ed68bf66c7427dd77b7c36"
+    },
+    {
+      "bytes": 5771,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0008.txt",
+      "sha256": "400c1cb06cc676ca1545c40e62ca75e931198a1c7cd50bdd1ebf570a9f7c435c"
+    },
+    {
+      "bytes": 5545,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0009.txt",
+      "sha256": "b8a8469dda54b42922b7e9ebd72f199f2386f6eb08308b3b29ea44087f26ede8"
+    },
+    {
+      "bytes": 5719,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0010.txt",
+      "sha256": "387ed4f01bdf57965d61b6c3398a51135d124a0d56273586c262c92f5945c2a7"
+    },
+    {
+      "bytes": 5729,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0011.txt",
+      "sha256": "55da01aa33a3471145873143b4bb470ec0fa71b87e1cb78326212ea006bf459f"
+    },
+    {
+      "bytes": 5429,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0012.txt",
+      "sha256": "938e73c0d2a019da9ff04617be456bb4c10c5995c59472cb39a5b8f093968a9f"
+    },
+    {
+      "bytes": 5742,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0013.txt",
+      "sha256": "506c9417cc697efcdf965b3ee904b14a0005943ffee4329ac65576d0a456c49d"
+    },
+    {
+      "bytes": 5537,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0014.txt",
+      "sha256": "7974e6d1a59b5f7de1c64f04ddae249195d0beaae8fe5caecd4fbe0e43394230"
+    },
+    {
+      "bytes": 5562,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0015.txt",
+      "sha256": "6c072ec41433c4f264596bb4124452588e2a1da960578a82d1532a77e6bf216c"
+    },
+    {
+      "bytes": 5243,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0016.txt",
+      "sha256": "2fd5e31720eabf705d42ff4a3c930203f4eba44673534fd25dd818b50b18a289"
+    },
+    {
+      "bytes": 5176,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0017.txt",
+      "sha256": "1720a6a96dc44238874ec591feefbf2f2f92ca65df9e154103f9c67e91f13222"
+    },
+    {
+      "bytes": 5162,
+      "path": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1/page-0018.txt",
+      "sha256": "393e608e9618709480929f295b48f0229ee4564728dd402a3bb559b6eaef2e08"
+    },
+    {
+      "bytes": 694473,
+      "path": "raw/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe.pdf",
+      "sha256": "016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe"
+    },
+    {
+      "bytes": 5099,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0001.txt",
+      "sha256": "9d830ea343b09f1c3f9158769e7f465d7d86bf33e13957960eaae68763cc79a8"
+    },
+    {
+      "bytes": 5814,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0002.txt",
+      "sha256": "f387620483b294cb9c4fb6de6fbed85fe45433e8818bdcb4595e1832cc00c84b"
+    },
+    {
+      "bytes": 5129,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0003.txt",
+      "sha256": "a8366bb7739b7a0070c29714d98ebeaac1339bda3765d99527429288c064c943"
+    },
+    {
+      "bytes": 5245,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0004.txt",
+      "sha256": "4740a3740b178d9c03f8565050617ecb828d8c2977b34e5053241972999f09b3"
+    },
+    {
+      "bytes": 5463,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0005.txt",
+      "sha256": "ad3669307e3e2ab1f7cb5f6c8c6c1ae28bb6eacacc69315caa2b63d8a6e0bb25"
+    },
+    {
+      "bytes": 5372,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0006.txt",
+      "sha256": "cc6e0941683621b70dd93e912cc3b7b65dc75977de8cb10c6d9a28c1d5b9db60"
+    },
+    {
+      "bytes": 5226,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0007.txt",
+      "sha256": "3c1c4be4ff7d10f06fab5d0081b774a489e0ead5d61cd8954c195b11f957a501"
+    },
+    {
+      "bytes": 5397,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0008.txt",
+      "sha256": "d479c3861c20296ef4ccc62c251faa97e9aca8d2d3c215772e3f79b825a51be1"
+    },
+    {
+      "bytes": 5263,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0009.txt",
+      "sha256": "7d12545063025c4bdf7c6315a73e8c9c7febe5107b4898e0144f76d76c554533"
+    },
+    {
+      "bytes": 5406,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0010.txt",
+      "sha256": "98076af8b59be11922d4935500f2264f0d6aeb661852bad4d39cdff129241c5e"
+    },
+    {
+      "bytes": 5268,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0011.txt",
+      "sha256": "f07b0d1f1fb50973a19f7ff1a5015730ec16a5e1f07058aedd107e5699e5c763"
+    },
+    {
+      "bytes": 5587,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0012.txt",
+      "sha256": "4ab4df95c22695445d8ae662332406dc645126fabba15d3707d37cd94e734e1d"
+    },
+    {
+      "bytes": 5567,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0013.txt",
+      "sha256": "8e72e18197431ca8ef02eb0d3f44b2f5ea059a00a7be20212aa734772bde5d1d"
+    },
+    {
+      "bytes": 5219,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0014.txt",
+      "sha256": "c618bbe8993470ba63cac22d8a3f13a2e6b6080cb28e0c10df344ea0235fdbbf"
+    },
+    {
+      "bytes": 5502,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0015.txt",
+      "sha256": "cf7f2288f4cd7c46b0a84f0dfae533a9f706f60aebb1d7dc2b5c29fce4eb5297"
+    },
+    {
+      "bytes": 5491,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0016.txt",
+      "sha256": "efd9d72eabf12a072f3f6b3ba7b62eed5745943c6df703da1070028e946e992e"
+    },
+    {
+      "bytes": 5680,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0017.txt",
+      "sha256": "f83cfb2dee36f3d610c95661b6206e3ea0b2ce725ae6a8773a11e2d830001b8a"
+    },
+    {
+      "bytes": 5625,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0018.txt",
+      "sha256": "17f2c1a11cf77e84cac3595a3b4e79f9ee9bb690127bf7e6eace57dccecc3a71"
+    },
+    {
+      "bytes": 5540,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0019.txt",
+      "sha256": "22d924060f32350f57ab0ad735810fb13fa71ee0b21fd5af1b2363bbda474b49"
+    },
+    {
+      "bytes": 5522,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0020.txt",
+      "sha256": "c21ad00dd65747775847caa78bdb369dbd38f39a95da9325f0a924e11eaab94b"
+    },
+    {
+      "bytes": 5519,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0021.txt",
+      "sha256": "f690d82ee70badf0d4dbc18d1ed1e88e238d96f979a1caf736444416ab3ae49e"
+    },
+    {
+      "bytes": 5415,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0022.txt",
+      "sha256": "e717f6286d5f979b18a50d0c5f3a5bc8cde175ce95f342b42a57c1f59461beff"
+    },
+    {
+      "bytes": 5390,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0023.txt",
+      "sha256": "35c3316e551990b99a3540e6f43a969d5e8df049e7d7e9c4962f48d4cef79421"
+    },
+    {
+      "bytes": 5320,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0024.txt",
+      "sha256": "cec34ff2edb5961cb752b6457cca2686c25b72056643a55b3b2c97eb6bd70b84"
+    },
+    {
+      "bytes": 5578,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0025.txt",
+      "sha256": "8b51f44894a1ba54e3ea9983af9485129fcbf705ec981e341268b6d446bd0af7"
+    },
+    {
+      "bytes": 5360,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0026.txt",
+      "sha256": "70c7f751a6e8180006c0165c9398d078d285b6b65fdb071a746bff3b14bba0c5"
+    },
+    {
+      "bytes": 5528,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0027.txt",
+      "sha256": "a60cfc6b0b096eec6a7c7ce826de47428f075258cfd416a163db00b73c21a784"
+    },
+    {
+      "bytes": 5417,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0028.txt",
+      "sha256": "52f1b61f605ad5bd7bdd2b13fabfc0ab3b2e9c5851d4f516e5db59500558c724"
+    },
+    {
+      "bytes": 5508,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0029.txt",
+      "sha256": "255737e558626aa8ab70d2e2143e214dcbd013d9163fce7d3a1191aa82b02156"
+    },
+    {
+      "bytes": 5479,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0030.txt",
+      "sha256": "ce2cae5566d3693f18d4ce7fa5191dec57b4a13b80698480e080234d99f09e80"
+    },
+    {
+      "bytes": 5433,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0031.txt",
+      "sha256": "806e95a3c1ede81dbab3a48d02bb5a672be08594cd91bb429cef85d6e4ebf45b"
+    },
+    {
+      "bytes": 5222,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0032.txt",
+      "sha256": "72a286b0792d7907c9555bc9516a7b7f6789d8c7981ccb5034acc9c0de6a379e"
+    },
+    {
+      "bytes": 5312,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0033.txt",
+      "sha256": "988df1135bd66f363d2c96ac8ed9faea80cb3d2c48a6a71f93f79a7bd4d40c28"
+    },
+    {
+      "bytes": 5382,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0034.txt",
+      "sha256": "24e621a7255a96a7803b14c72bdc44be7569a4729a2ffdb4278101be616c38bc"
+    },
+    {
+      "bytes": 5509,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0035.txt",
+      "sha256": "ce8b6a8b3ea0eb1ca9513efbc6817b1a334a87ba890256f5bfaade2a67e783a6"
+    },
+    {
+      "bytes": 5491,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0036.txt",
+      "sha256": "61a098d9ae19c6d285810eb5ee82933858b96ecd9073a2cd69a21a2d18e493ae"
+    },
+    {
+      "bytes": 5569,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0037.txt",
+      "sha256": "6f02617fafc6f1a038ea5f9a3cb8cbff9881f943ab5120cf64ac319a8d8e8025"
+    },
+    {
+      "bytes": 5539,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0038.txt",
+      "sha256": "1600c1547ed018e0940e9daac7b1de76f959c949b4a7b242dc0cbec0f5061ea1"
+    },
+    {
+      "bytes": 5614,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0039.txt",
+      "sha256": "4ee44c978776ce71962eefb59655bfd0032eb113c0aaab773a5d53c539c32422"
+    },
+    {
+      "bytes": 5456,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0040.txt",
+      "sha256": "50b4ef908eb2f7bf39a082ddaeb27f4745fff2ac7f4b18cd88061acbd31f0d01"
+    },
+    {
+      "bytes": 5497,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0041.txt",
+      "sha256": "052869ccb961c2634fb38a9f75236766860454f9a715dcc473ec0a276bd86229"
+    },
+    {
+      "bytes": 5530,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0042.txt",
+      "sha256": "9d1b122d71d84f3720e20c25dab59eb9cf0a4480532448f9801e8cd6ff50e6c5"
+    },
+    {
+      "bytes": 5576,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0043.txt",
+      "sha256": "d9d124692b734934f2389888267379298cf43f62b30ed64a1b57c9d00d386c0b"
+    },
+    {
+      "bytes": 5339,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0044.txt",
+      "sha256": "04260e794db46e142c2018312d2c3bf13748251d19c616bb1aeee2267e2f23bb"
+    },
+    {
+      "bytes": 5283,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0045.txt",
+      "sha256": "94bfece41361b07ad3569f5550f878880baaabe46b0c8a5cc8dce6ad0b87035d"
+    },
+    {
+      "bytes": 5305,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0046.txt",
+      "sha256": "a690fd35e6bb53b8274c09a48f080fbe40eddfa747953278ab7c05cbbe97f5d5"
+    },
+    {
+      "bytes": 5444,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0047.txt",
+      "sha256": "561339f672be4ddb6ad5ffb3967d09d18dd98aea8e36ef84b32360c985cfdead"
+    },
+    {
+      "bytes": 5558,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0048.txt",
+      "sha256": "e777eff8c3cde4a9f7e3a6adb3890f2c2151004b515a62683ade03607dede89f"
+    },
+    {
+      "bytes": 5550,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0049.txt",
+      "sha256": "f4684169ecfe1e6e1bfd5372b7ebfa1bc6be84b0d930abbb054ff5ad72e1772b"
+    },
+    {
+      "bytes": 5478,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0050.txt",
+      "sha256": "62b3d4423d1822c01c9a8b909ac9dea48e6f307e7572c23de4d2b4037211ba36"
+    },
+    {
+      "bytes": 5553,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0051.txt",
+      "sha256": "e494d15d73905fca935bf70b839f6168d4fc4f2b572403431e2c558b79c8f2a0"
+    },
+    {
+      "bytes": 5418,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0052.txt",
+      "sha256": "88ff4eb7b5e3a318fb482a95c4bcf34c9b12542bbd1194d0dc509c30d2eff2ed"
+    },
+    {
+      "bytes": 5465,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0053.txt",
+      "sha256": "19d1afc2476b85eb0cf3ce3a7f915e5912f6f9284e39e2db310222ec75255219"
+    },
+    {
+      "bytes": 5539,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0054.txt",
+      "sha256": "4aab8176f2e4316c815c4a1dc8d44d35f55207e0438752dc5621ccf0789a7146"
+    },
+    {
+      "bytes": 5698,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0055.txt",
+      "sha256": "54888b4df3fe124c5f1b08bc67fc2e3d29540e0a9b58d72235e1413dc9bae9e3"
+    },
+    {
+      "bytes": 5495,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0056.txt",
+      "sha256": "22125cfb6062f27f677606c1f7111803a9cca8efd8f4cad2249f9e586a0fbf50"
+    },
+    {
+      "bytes": 5290,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0057.txt",
+      "sha256": "3a74cbbc9289d125df0cf95c89a259502af389e66a464768638a8faa526cad7a"
+    },
+    {
+      "bytes": 5381,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0058.txt",
+      "sha256": "c6d1117d29b211f5ba595ec40bb333d849c00e3b58c91774293eb66a43c930c7"
+    },
+    {
+      "bytes": 5449,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0059.txt",
+      "sha256": "59a4c24ec10d86ca82a2297a413ae4b43ba25b48c0905a1ce3dcd9eedf6d8dcb"
+    },
+    {
+      "bytes": 5655,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0060.txt",
+      "sha256": "625fd708893c4f3bfcd635bdee222fc8676590373cae354864931be169cec113"
+    },
+    {
+      "bytes": 5764,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0061.txt",
+      "sha256": "3017b046f1ff7def4febde453d496c0856da921f5cfc7e590c91ee2c5c1de8bb"
+    },
+    {
+      "bytes": 5646,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0062.txt",
+      "sha256": "eafbad3abf0f4dfc313da4afe0f85b08ee5b6cbcba44c723c3d25e4903dabaca"
+    },
+    {
+      "bytes": 5554,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0063.txt",
+      "sha256": "8346b3386f525fa8104d7ddb52ec5c79e8bd9ad5231aa0be51836be8c9f27a0f"
+    },
+    {
+      "bytes": 5682,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0064.txt",
+      "sha256": "ded47a352211b1dac123a260be977591d2f6cb8c3e2cf8810519dc5bfcd8fafe"
+    },
+    {
+      "bytes": 5632,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0065.txt",
+      "sha256": "e126b46b85297b10ba03d31c28d59b9a103be330512244b29b9c0c84125d87c8"
+    },
+    {
+      "bytes": 5528,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0066.txt",
+      "sha256": "19caf8fa2cc4483b8b5301a1ef69ce3935d7035d0e70520951c14f4a823c64c6"
+    },
+    {
+      "bytes": 5586,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0067.txt",
+      "sha256": "35f1867d62fa52b7d6a4252b4824ee444db7a4df71d479d0b49a3b617f3c9752"
+    },
+    {
+      "bytes": 5500,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0068.txt",
+      "sha256": "c6733ab7ec8dd74b7f697656a8e24fe8289f4a53fa4afaaf8c573b022b3cd577"
+    },
+    {
+      "bytes": 5486,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0069.txt",
+      "sha256": "95683b5d0883cf37bf55e6d4a984303cfa784c7234e3fc737714d7931cd85d35"
+    },
+    {
+      "bytes": 5488,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0070.txt",
+      "sha256": "73e0f1baf4405ca48dd76bd56d82705489ca075bf5eb64988284246fe38b1e8f"
+    },
+    {
+      "bytes": 5602,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0071.txt",
+      "sha256": "a3a340e4929169b0c845fd55b7447429955f0e2d9eaeb510a64ab76271bf406f"
+    },
+    {
+      "bytes": 5547,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0072.txt",
+      "sha256": "20b56bf0b4e6b449f0cec016cbb95c6a645f25062424e33555a8b101a3f7f1ff"
+    },
+    {
+      "bytes": 5582,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0073.txt",
+      "sha256": "fd11cdbbcf3fecb27beb4ec940531af4b7130eb12f11e16a2ea7be57592aebd3"
+    },
+    {
+      "bytes": 5533,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0074.txt",
+      "sha256": "482da60d5d3184e949169ffb706eb4b26a9ce4d483e49cec9de2d3b1b965adbc"
+    },
+    {
+      "bytes": 5292,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0075.txt",
+      "sha256": "a5a321fab35b296cae2e7946c02796eef987d40689f175eb489f66d35aaa6fb7"
+    },
+    {
+      "bytes": 5407,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0076.txt",
+      "sha256": "efe7e14c80c3abbe69f2aa7742d3bb2d723794a5fbe067b9635efc8b5401040b"
+    },
+    {
+      "bytes": 5341,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0077.txt",
+      "sha256": "81754a9e0bd661ce58b9616abbd3b47337dcab50bfb2726586f00c37a8bdba9b"
+    },
+    {
+      "bytes": 5484,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0078.txt",
+      "sha256": "8fe585b7ce5aeb4fff1f7c850f27c278140daaa4cc0db89395575b1805f51314"
+    },
+    {
+      "bytes": 5464,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0079.txt",
+      "sha256": "ff749cdd492783595e1f2a6fd8cfd718b54a2449a1ee355f7ab831c3e1e68b95"
+    },
+    {
+      "bytes": 5392,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0080.txt",
+      "sha256": "d7ebfb2cd3d65373e236e91ccff0e6b9b37545cac5282f189c9ecc07f7cab9d5"
+    },
+    {
+      "bytes": 5534,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0081.txt",
+      "sha256": "92f96c393e8a8553675e37c1fee5628d49989ae2972a699380c92ecbbcdd747d"
+    },
+    {
+      "bytes": 5615,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0082.txt",
+      "sha256": "1b7e26cdc69f2daabcb2e159b779105c96ee8c90873d504a25a38790d95383ba"
+    },
+    {
+      "bytes": 5588,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0083.txt",
+      "sha256": "703606c57022f5baf409179e1cc59152c71d902b50f4b21334f355bdc6267e46"
+    },
+    {
+      "bytes": 5620,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0084.txt",
+      "sha256": "cdea411fbb869fb6411e4c9172dfc14bfea8e6f50165d5e8f6aeb72d40ce117b"
+    },
+    {
+      "bytes": 5396,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0085.txt",
+      "sha256": "d24bdbd64b2e7d76beb4a5c059043599967fe9dd2f459a6d41c06800fddcf45f"
+    },
+    {
+      "bytes": 5617,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0086.txt",
+      "sha256": "17a3f83c6d9d418dd8330a2e29af61fcff608c5b2895649007476415c33f69c4"
+    },
+    {
+      "bytes": 5629,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0087.txt",
+      "sha256": "141fe950c0e2b73bd9921326decd5da76b2c32aa916e2b4c762574807528ed1d"
+    },
+    {
+      "bytes": 5552,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0088.txt",
+      "sha256": "9b3dd8be472bf9929750c285352ea16ce63fbc8182ebf2c38a8187291e3fcddc"
+    },
+    {
+      "bytes": 5631,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0089.txt",
+      "sha256": "538e8f82dd6c2ef5522c34cdf2d5a0e6fcd45d9d49af386329a4d7874826fb54"
+    },
+    {
+      "bytes": 5554,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0090.txt",
+      "sha256": "511a475ea6dff12814bbbfbd5424c2aac82a826c623d6ac8d755141efb75d78f"
+    },
+    {
+      "bytes": 5647,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0091.txt",
+      "sha256": "9163935a0105abbcff3e2626df512e7a10c5cade9bc7fd010f8ffa16155cd4c2"
+    },
+    {
+      "bytes": 5662,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0092.txt",
+      "sha256": "e3d3cd247f2af9f1a98f7a45c14942069ade9a867b9d273f1751f720dd3496ec"
+    },
+    {
+      "bytes": 5655,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0093.txt",
+      "sha256": "ec8515e081b53b6bf1265ac75fb6a88f27c73f7801b7645fb92d7e32d5c6eb62"
+    },
+    {
+      "bytes": 5519,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0094.txt",
+      "sha256": "3fe49f584a4a1cdf8eb1d1cd38d5ccca0c4d8d4dacd80337c947da48ca670236"
+    },
+    {
+      "bytes": 5571,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0095.txt",
+      "sha256": "6e694afcbcc74a0ba0cf8ac51384fc8e1adedd0900d546277e398f709c51c750"
+    },
+    {
+      "bytes": 5329,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0096.txt",
+      "sha256": "649c06f3838ed99568492f0a0744f13a709cde7b1446d5ea69cbe712c9dc9aea"
+    },
+    {
+      "bytes": 5135,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0097.txt",
+      "sha256": "99f2dc74669a7e160a082c54ffb3aafbc14c9de654b1fbe656bea67373f7b943"
+    },
+    {
+      "bytes": 5210,
+      "path": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe/page-0098.txt",
+      "sha256": "a60f71593c54b8e286e9195643d41dc658b1d08e048bbaaffb299500e340a72c"
+    },
+    {
+      "bytes": 99265,
+      "path": "raw/dallas-county-master-contracts/1a98c3284ef929324499fb92c5dc31bc333eaa763b58b445ec3c7d73c7d8c469.pdf",
+      "sha256": "1a98c3284ef929324499fb92c5dc31bc333eaa763b58b445ec3c7d73c7d8c469"
+    },
+    {
+      "bytes": 6439,
+      "path": "text/dallas-county-master-contracts/1a98c3284ef929324499fb92c5dc31bc333eaa763b58b445ec3c7d73c7d8c469/page-0001.txt",
+      "sha256": "0f4a3b029c3b639e414149e12d7735aecf239d69fa250d1eed88cbaf949ef790"
+    },
+    {
+      "bytes": 348379,
+      "path": "raw/tarrant-county-contracts/7e74dbd3728fbc099320cbf391c8b1ad8b1432faf8bcbe1ea014f7dfcbcbdcd3.html",
+      "sha256": "7e74dbd3728fbc099320cbf391c8b1ad8b1432faf8bcbe1ea014f7dfcbcbdcd3"
+    },
+    {
+      "bytes": 1471767,
+      "path": "raw/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a.pdf",
+      "sha256": "9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a"
+    },
+    {
+      "bytes": 5609,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0001.txt",
+      "sha256": "89a87ed68bda59b6038cb60d189f493605623a2d94a4814b577e275f9ad0d175"
+    },
+    {
+      "bytes": 6204,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0002.txt",
+      "sha256": "312c4b843eb54f0eca1a120522c37cc1a1b58f6251af266335f4f6b2f448481a"
+    },
+    {
+      "bytes": 5864,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0003.txt",
+      "sha256": "99b42bf7df9ad29469056c969a34176428d973e424a4db76f93324ba233deeba"
+    },
+    {
+      "bytes": 6374,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0004.txt",
+      "sha256": "a67c7d2744c2927ad0faf84f3c3ba32cf7382e8f66d09c1d3f9db6be95f41f4b"
+    },
+    {
+      "bytes": 5099,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0005.txt",
+      "sha256": "c3830cdb29a7a6b027a9d4435b49e766326b56e730cf2384fd2e8c42c39dda10"
+    },
+    {
+      "bytes": 5526,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0006.txt",
+      "sha256": "dbd0db16850988cb436e90b4d7aa97170835c4538e4c58a937b3e0aae8b35947"
+    },
+    {
+      "bytes": 5695,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0007.txt",
+      "sha256": "ccd92c6ccf7716415e41c78cc428cbb87bb7df45dd86c912e2d7ea8b223f57ec"
+    },
+    {
+      "bytes": 5524,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0008.txt",
+      "sha256": "c5343699d9fa9f78a83a01748a276c56f9c3233ce4418a598c899077681cec56"
+    },
+    {
+      "bytes": 5609,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0009.txt",
+      "sha256": "67001d29a5e484035f44edbcb2b8b3e2a83f9924b5c009961293bba04831bf1c"
+    },
+    {
+      "bytes": 5524,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0010.txt",
+      "sha256": "978dcb88eb93c537608b9571739f6abf14bcae236cf733ff4bc1f33d2956d851"
+    },
+    {
+      "bytes": 5949,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0011.txt",
+      "sha256": "8776736b87c0c1aff6242f25b2bc2da361a5f163c2b9d7b15c5733521db91dde"
+    },
+    {
+      "bytes": 5439,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0012.txt",
+      "sha256": "bd85a375b18ae35a5b4f427ce78db3b9b0c8e13260081ce0088eddb9b8271db1"
+    },
+    {
+      "bytes": 5864,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0013.txt",
+      "sha256": "b55b5b33bbb80bf51dace663de55276df8e139fdee39aa9721037678123cebf5"
+    },
+    {
+      "bytes": 6204,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0014.txt",
+      "sha256": "814e5a07312067264eaf322955003d4dfdbee5401b6c9ec450e60a0c498453a7"
+    },
+    {
+      "bytes": 6119,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0015.txt",
+      "sha256": "ba89abe39a76735269ddc069f93fc8024e2cefa0f02fc77ad8e16e5eca895cc9"
+    },
+    {
+      "bytes": 5099,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0016.txt",
+      "sha256": "8067d8db58a047e6c09aaae98bf551a1e266180b0d7ea0aae66ce60b098dd68e"
+    },
+    {
+      "bytes": 6035,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0017.txt",
+      "sha256": "1072bd2b3490e8d3912639bb9abc2b115085e24406f5edaa55132cb904fe00c4"
+    },
+    {
+      "bytes": 6120,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0018.txt",
+      "sha256": "3082de7d5a24af21f5bfb57e916759f4ce3f6b5189c1d20a596fd02b213028a8"
+    },
+    {
+      "bytes": 6204,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0019.txt",
+      "sha256": "5ec52f03ecd9151da93d139a325f1e66325297e3c58c58cc2eb72f07dda47752"
+    },
+    {
+      "bytes": 6204,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0020.txt",
+      "sha256": "57c0fb9b8a80b5ed538f1a5a7ae94763199e3759fdc5b0b2f9345976fc4486b9"
+    },
+    {
+      "bytes": 5779,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0021.txt",
+      "sha256": "60274fb6ab9f093049d4083759f1daf06bef43715502b6284c583a6741ffe740"
+    },
+    {
+      "bytes": 6544,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0022.txt",
+      "sha256": "17c6b4dcfc9d71836c9448dc2c3164e5453412f8e0766ee0806194e47f679822"
+    },
+    {
+      "bytes": 6204,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0023.txt",
+      "sha256": "8e6b650369b20b65499925473c8272857205e63d528403ff120c0ecccd03cc0e"
+    },
+    {
+      "bytes": 5099,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0024.txt",
+      "sha256": "a5c3a5178538f7ff0e341cf8347c45581f60df614ab036799d1ee5dffa3a616c"
+    },
+    {
+      "bytes": 6212,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0025.txt",
+      "sha256": "18b360ed21cbd4054c21b2bfed53a1cabc6b257169243ffa2882ee45d82984e5"
+    },
+    {
+      "bytes": 5705,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0026.txt",
+      "sha256": "8e831bb46324aa03a0eac1fb395b98e774645ab822af05efddb143672e52a63a"
+    },
+    {
+      "bytes": 5696,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0027.txt",
+      "sha256": "c3aef85209e19c556b14ce5b30fcb9e7401a78074fb74a961d1e0edb386ab440"
+    },
+    {
+      "bytes": 5779,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0028.txt",
+      "sha256": "493d25289eb27108ab80f11b31fe2a1740f10169ba9c7a8b71b9e8dbc5d7df40"
+    },
+    {
+      "bytes": 6036,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0029.txt",
+      "sha256": "a6dd0da769ca2d8149a9ea806e57f1cdbec3bfa465bbaa9a17e69a60756fd351"
+    },
+    {
+      "bytes": 6123,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0030.txt",
+      "sha256": "b3b7bca6fd1571cf651b44688911449ecdf25390fa4363dca707289816784d05"
+    },
+    {
+      "bytes": 5365,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0031.txt",
+      "sha256": "f33b90c9e210e130d3a84bdff60ce81b7e649f8abe104766d661a051f87a0dd3"
+    },
+    {
+      "bytes": 5958,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0032.txt",
+      "sha256": "e1aec61826960562045d71e577cc08b030a7f448b862c1ef9b503590d58077ad"
+    },
+    {
+      "bytes": 5099,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0033.txt",
+      "sha256": "bff324e7307b117d641038ec321731ffd2614325ecaa71719cfc3753b1469c42"
+    },
+    {
+      "bytes": 5497,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0034.txt",
+      "sha256": "32e1d981b17f02f1b853e8486b72422df4718fa9654093c044c1deade1156bb7"
+    },
+    {
+      "bytes": 5358,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0035.txt",
+      "sha256": "8dde0d4ab6b8b65d2370cc5533547dab291215437eadde7bb0e393ec4f4b0f64"
+    },
+    {
+      "bytes": 5268,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0036.txt",
+      "sha256": "bb4728d10e71900bc6655a46fe6a0d3172d9a5af0b72559d6aafc949c9963409"
+    },
+    {
+      "bytes": 5580,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0037.txt",
+      "sha256": "4cf96d441d4074fdb58ec931453b5e2d05e0982f14c84cd9b37ca7dc8b011095"
+    },
+    {
+      "bytes": 5357,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0038.txt",
+      "sha256": "6997fffec5b81891517079c5cc3de821420045b748979707033e3b360859e1c6"
+    },
+    {
+      "bytes": 5758,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0039.txt",
+      "sha256": "4327a9d98b70019fb240726253695b36f9b0ecd3491b9f3cf1a9f02e6dd9122d"
+    },
+    {
+      "bytes": 5195,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0040.txt",
+      "sha256": "6d4d85300b7574f85fbda1ea7b31f0b898412d9bf6c3fae90525f614806b7c1f"
+    },
+    {
+      "bytes": 5199,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0041.txt",
+      "sha256": "cae8bfbc3e5e0316b05f8127ab772e89cf1412e7cb0ed5ac8afb10fc8859891b"
+    },
+    {
+      "bytes": 5749,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0042.txt",
+      "sha256": "48ba6311915820a8cca09b3b3c3e51cea7ac026dc73ca2a5a1e8d44105517562"
+    },
+    {
+      "bytes": 6147,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0043.txt",
+      "sha256": "1ecd38bd2323997dbc8a1f30787c8187e58f577ccdce7da1976fd6d396e6dad2"
+    },
+    {
+      "bytes": 5985,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0044.txt",
+      "sha256": "91335c81d982540b1ca7295714505ffa0ae027677c951c84ad9fdd141870cb2a"
+    },
+    {
+      "bytes": 5137,
+      "path": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a/page-0045.txt",
+      "sha256": "4cb03bd804c2447477f825b68607f9beb0efd1d4c15c803597c005501814001c"
+    },
+    {
+      "bytes": 1197157,
+      "path": "raw/tarrant-county-contracts/dd7a50e3356bd835c41bc3d271140af28fddea5db31bd1be95096588400b67dd.pdf",
+      "sha256": "dd7a50e3356bd835c41bc3d271140af28fddea5db31bd1be95096588400b67dd"
+    },
+    {
+      "bytes": 5458,
+      "path": "text/tarrant-county-contracts/dd7a50e3356bd835c41bc3d271140af28fddea5db31bd1be95096588400b67dd/page-0001.txt",
+      "sha256": "81c00d7716d31aa7fcea858ec509f3acea76a22913c568bed0e303296f61fdc1"
+    },
+    {
+      "bytes": 5460,
+      "path": "text/tarrant-county-contracts/dd7a50e3356bd835c41bc3d271140af28fddea5db31bd1be95096588400b67dd/page-0002.txt",
+      "sha256": "2bb13c0a6cb197f579261c43ee8e15710b21768c6845b91a6f5a7e830e100836"
+    },
+    {
+      "bytes": 5456,
+      "path": "text/tarrant-county-contracts/dd7a50e3356bd835c41bc3d271140af28fddea5db31bd1be95096588400b67dd/page-0003.txt",
+      "sha256": "0d75f8777980f2ff25c68b588c24379754de3a7f3e95eb476a27e4f273d124c5"
+    },
+    {
+      "bytes": 260087,
+      "path": "raw/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f.pdf",
+      "sha256": "47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f"
+    },
+    {
+      "bytes": 16530,
+      "path": "text/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f/page-0001.txt",
+      "sha256": "b3fcd64d9257651679ce681e319e18863e729901d55596ad49e524a04b426399"
+    },
+    {
+      "bytes": 16467,
+      "path": "text/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f/page-0002.txt",
+      "sha256": "abf4acfcc095ccd03f89c2ee728bdaf8af426e08a3f71a5b03e67c7da40d54fa"
+    },
+    {
+      "bytes": 16485,
+      "path": "text/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f/page-0003.txt",
+      "sha256": "cb6da1f81b681e4b86f92d7f7572d38d9797752a2134b47c455897bc173b855a"
+    },
+    {
+      "bytes": 16528,
+      "path": "text/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f/page-0004.txt",
+      "sha256": "5a5176c4aaf1301457f548b987a44968a30eb2d66c87ef50fa37bf110925c569"
+    },
+    {
+      "bytes": 16464,
+      "path": "text/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f/page-0005.txt",
+      "sha256": "2623975e8851b5ae13f349a7a08d85b1a1a6a44f10d933ebe7bc56ac6c8ee4a4"
+    },
+    {
+      "bytes": 16467,
+      "path": "text/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f/page-0006.txt",
+      "sha256": "6f73dec8566bfea87432a2e54f73ae644ae9d3be737da2370e1010f60b65fc69"
+    },
+    {
+      "bytes": 16508,
+      "path": "text/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f/page-0007.txt",
+      "sha256": "9d1f47cdd2d2646974fee1c005e45894e5c59d3ea90d7ba6cea5ac72efcbb8db"
+    },
+    {
+      "bytes": 16480,
+      "path": "text/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f/page-0008.txt",
+      "sha256": "d105a6de3fa7bb3ad410fc588f6d2f63bfcb835d20c078b6de3cf77063c7348e"
+    },
+    {
+      "bytes": 16446,
+      "path": "text/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f/page-0009.txt",
+      "sha256": "f51705a8b244b0c7d33aa298de416c00ad901f6c084df5a4faf36897a8694b98"
+    },
+    {
+      "bytes": 16480,
+      "path": "text/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f/page-0010.txt",
+      "sha256": "1c0d50010daa333244742e67004edd3aec8f48575a99345af24afca6b407309b"
+    },
+    {
+      "bytes": 16441,
+      "path": "text/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f/page-0011.txt",
+      "sha256": "e9c0dd2239f14cc72cdd79372278a5fe0f44cdf8bfc5c59f13739c29bbdd4f74"
+    },
+    {
+      "bytes": 16465,
+      "path": "text/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f/page-0012.txt",
+      "sha256": "48c2e14dd91bebca1fb40e913696b89573f1084557d9d0f2160d50d5c44e7dad"
+    },
+    {
+      "bytes": 16434,
+      "path": "text/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f/page-0013.txt",
+      "sha256": "d01c0e6180e34a25c772ab9303097f735ef0000e6f1b3a03d22f58e3b6150092"
+    },
+    {
+      "bytes": 16435,
+      "path": "text/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f/page-0014.txt",
+      "sha256": "507f8209a1d280f9cbfa1f0f32e9e95912d64dfcd2b2387c967f54b1043abfd5"
+    },
+    {
+      "bytes": 578429,
+      "path": "raw/dallas-procurement/3e82b8de724f03a5ea134c3ee6d1070217eb60ab0f7d2e7ff83e92ad05ce8cb5.pdf",
+      "sha256": "3e82b8de724f03a5ea134c3ee6d1070217eb60ab0f7d2e7ff83e92ad05ce8cb5"
+    },
+    {
+      "bytes": 5117,
+      "path": "text/dallas-procurement/3e82b8de724f03a5ea134c3ee6d1070217eb60ab0f7d2e7ff83e92ad05ce8cb5/page-0001.txt",
+      "sha256": "927ab41ee89e12f8e12c141777be84cceafd692a73275de24fe600b2713e5dff"
+    },
+    {
+      "bytes": 5151,
+      "path": "text/dallas-procurement/3e82b8de724f03a5ea134c3ee6d1070217eb60ab0f7d2e7ff83e92ad05ce8cb5/page-0002.txt",
+      "sha256": "e62ef213644ff26c6387aa03fdce655ab628860a41b8f6c1b2c331f1d14e5bee"
+    },
+    {
+      "bytes": 61123,
+      "path": "text/dallas-procurement/3e82b8de724f03a5ea134c3ee6d1070217eb60ab0f7d2e7ff83e92ad05ce8cb5/page-0003.txt",
+      "sha256": "7b2b0e02a6cb1932d06a227ae6897b29c1976c3f5f740018f4931df73005c93b"
+    },
+    {
+      "bytes": 61123,
+      "path": "text/dallas-procurement/3e82b8de724f03a5ea134c3ee6d1070217eb60ab0f7d2e7ff83e92ad05ce8cb5/page-0004.txt",
+      "sha256": "8bf230e5b73a0b2db6c0ffdc6358cbc57825e811d395cd4c15acf7563777136a"
+    },
+    {
+      "bytes": 61123,
+      "path": "text/dallas-procurement/3e82b8de724f03a5ea134c3ee6d1070217eb60ab0f7d2e7ff83e92ad05ce8cb5/page-0005.txt",
+      "sha256": "33755ce1229e48789ddf38fe5fc8d09a0b50f0f9b88acc272190c393f1bec02d"
+    },
+    {
+      "bytes": 61123,
+      "path": "text/dallas-procurement/3e82b8de724f03a5ea134c3ee6d1070217eb60ab0f7d2e7ff83e92ad05ce8cb5/page-0006.txt",
+      "sha256": "6168b0cd6a0c19e19b8dcf361baeb560fe2f1a750c19297ac78eb120a7205140"
+    },
+    {
+      "bytes": 61141,
+      "path": "text/dallas-procurement/3e82b8de724f03a5ea134c3ee6d1070217eb60ab0f7d2e7ff83e92ad05ce8cb5/page-0007.txt",
+      "sha256": "05cc7e4b0a341271fed55e27998fc99280299a8b4a32e1039a0b297208c37563"
+    },
+    {
+      "bytes": 48207,
+      "path": "text/dallas-procurement/3e82b8de724f03a5ea134c3ee6d1070217eb60ab0f7d2e7ff83e92ad05ce8cb5/page-0008.txt",
+      "sha256": "96b1c892f494bc5e1e48ffaee3c153afd690e41026ce1e5e7a25652468ea71e3"
+    },
+    {
+      "bytes": 2291727,
+      "path": "raw/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd.pdf",
+      "sha256": "2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd"
+    },
+    {
+      "bytes": 5259,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0001.txt",
+      "sha256": "3aaa4f2ecfac490a33388e89b2ceec0be57b77f70234b85a55d3bb2b8318fb8b"
+    },
+    {
+      "bytes": 5108,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0002.txt",
+      "sha256": "c7791725a2d285dd45c99ddfc973dfdedeb3ae8370d5bef64b874fb321905eec"
+    },
+    {
+      "bytes": 5328,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0003.txt",
+      "sha256": "4238b70f062e7230f3d95f97ed561b28642ca9d3a0fddd32949228dbc1769c26"
+    },
+    {
+      "bytes": 5310,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0004.txt",
+      "sha256": "ed6779634e3ae66769c778f1bb573be7c16539e23c56da64ca0882311dc03dad"
+    },
+    {
+      "bytes": 5155,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0005.txt",
+      "sha256": "38f68dfd9d7d9dfd17a60d26b25022733cbe38809a88885cd22299db431a0630"
+    },
+    {
+      "bytes": 5214,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0006.txt",
+      "sha256": "b4b3480caf7be02bd8c9919d9bb2fa0e876c16e3c9c03a0bc5aab90ac9bcaa5f"
+    },
+    {
+      "bytes": 5195,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0007.txt",
+      "sha256": "6e598e1832021297a4bb0f722bb5655ccee1e656555a798dac51d9473a91ebea"
+    },
+    {
+      "bytes": 5154,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0008.txt",
+      "sha256": "7c8b5087e5b974b54b83fc67c43e3d3d2f0e4c1f82526889e9382862dac1005a"
+    },
+    {
+      "bytes": 5220,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0009.txt",
+      "sha256": "775700f702f09b3df566c3e4dc2b05131ecf582541ff02d521529e9c44140b25"
+    },
+    {
+      "bytes": 5223,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0010.txt",
+      "sha256": "2d726ed99ff5bfec11ad95ae0bc8a3cc1c0044f2f2f7d1546e2eec386d69e9d9"
+    },
+    {
+      "bytes": 2603995,
+      "path": "raw/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e.pdf",
+      "sha256": "d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e"
+    },
+    {
+      "bytes": 5186,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0001.txt",
+      "sha256": "b050eb10e56923fca4879b7db6de2724f2fab33027e62724dfdbd8f4ef084062"
+    },
+    {
+      "bytes": 5108,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0002.txt",
+      "sha256": "24cb18df3ffbbf3ab5e077d663d4de4858d7ea25d13d87344e6f2746806b54f2"
+    },
+    {
+      "bytes": 5367,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0003.txt",
+      "sha256": "5c0d3f00524d9e1d04f89598909b9b5e170d702ee8c8f9b1b5d141c7b2d8d9cd"
+    },
+    {
+      "bytes": 5338,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0004.txt",
+      "sha256": "47bc1184d540993751e3998a602e362fdc54716d06c17d2305aa3be2b8178695"
+    },
+    {
+      "bytes": 5262,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0005.txt",
+      "sha256": "cb99cf6ad62e054d1fcebca4ba5f8ee3f97ec56f3f4ccf32e24e7f40c0b32da3"
+    },
+    {
+      "bytes": 5329,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0006.txt",
+      "sha256": "804a69daf3666f808ec907bad06c2bdc95762762819e20215895aece3ff9339d"
+    },
+    {
+      "bytes": 5262,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0007.txt",
+      "sha256": "f49df1c524d929d6febaf7680096b7dc3f8746c449a761c7bb855957185dbdca"
+    },
+    {
+      "bytes": 5307,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0008.txt",
+      "sha256": "a265a03641078901a8f00a31de03ba6827f38ae750dd1ed4fa41b333e349538b"
+    },
+    {
+      "bytes": 5296,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0009.txt",
+      "sha256": "01679bb956ed13a6f198db3927823e56d5f8ff5929a3d8636aa9b0014545ebf5"
+    },
+    {
+      "bytes": 5383,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0010.txt",
+      "sha256": "b4227e786d915cd81a621df5e59d9bbcea13fbd4d93cef79454d30efb9d77f6c"
+    },
+    {
+      "bytes": 5562,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0011.txt",
+      "sha256": "e5b5b0205133f60b1bc42c566cc4074fa60436c2098c17b8d740a5e0db883842"
+    },
+    {
+      "bytes": 6679,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0012.txt",
+      "sha256": "263bb9d0a077c17e30a0b1aaa8b9a7774aa57924f27f7d1a4029da7484a8a495"
+    },
+    {
+      "bytes": 6602,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0013.txt",
+      "sha256": "d3d9f45f880ed96aff0da1926c22664b6bd305089bfb7ca825d23abc2ca028ee"
+    },
+    {
+      "bytes": 5781,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0014.txt",
+      "sha256": "88b8cd65c7d43661ff4e2a61538a3deddc0d983cd39269025c2ccc9f9206066a"
+    },
+    {
+      "bytes": 6318,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0015.txt",
+      "sha256": "02410fc2e684000fbba9f174e72959f4b3c3f9da75ce1cec07cefac8d6c2487d"
+    },
+    {
+      "bytes": 5605965,
+      "path": "raw/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68.pdf",
+      "sha256": "2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68"
+    },
+    {
+      "bytes": 5185,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0001.txt",
+      "sha256": "3c082f5df9bd5c2eddac43c607f936c4a7688fafa24fa6d5366c16b947dc1c4c"
+    },
+    {
+      "bytes": 0,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0002.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 5108,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0003.txt",
+      "sha256": "28a6e15995c2903431d5f9f903b8c0dc214f20377cc7bbd1017362df54d6d429"
+    },
+    {
+      "bytes": 5381,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0004.txt",
+      "sha256": "d4659487be2750f959c7e3d043cbf6f6b1aede37d1e91fd10fa7e82573c41f38"
+    },
+    {
+      "bytes": 5799,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0005.txt",
+      "sha256": "1570797183a41312f9b1aacbe682b84bbf6274887d917aac75f4525f9ddd6b8c"
+    },
+    {
+      "bytes": 6560,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0006.txt",
+      "sha256": "c7bead026f78ef4e62bc0ec5c853cbcc5beadaf5e54fe596d2cfa9866a78ab98"
+    },
+    {
+      "bytes": 5316,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0007.txt",
+      "sha256": "16a2267d502b182e053cc882e969b920ba8c17ccf97c4ed8b47a2a82a541e961"
+    },
+    {
+      "bytes": 6013,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0008.txt",
+      "sha256": "18ce501285c36c668bd0092085c3a492d4d0df8e152f279fc87fe00054876f85"
+    },
+    {
+      "bytes": 6161,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0009.txt",
+      "sha256": "b5fa0d557730ddaeb5d6477d020a29f52fa737990a3fc52be2b00c1f31e8bda5"
+    },
+    {
+      "bytes": 5778,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0010.txt",
+      "sha256": "be0b6fe65285c0db3839eb7ffae9bfdff41d6c5bcfdcdc79edf1b8088b600720"
+    },
+    {
+      "bytes": 5511,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0011.txt",
+      "sha256": "7b6be83bae7defcea1a47bdbe0556d3d0ab148e17b0652f0efeed3310895aa94"
+    },
+    {
+      "bytes": 6206,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0012.txt",
+      "sha256": "3d62fc03376dfc3593065d56b099f4998348f5dea1108a0d873efad696ab3022"
+    },
+    {
+      "bytes": 5268,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0013.txt",
+      "sha256": "93545e8a5b4e4d079312ba5f7696cc939e12e0a1d35feef94530763c88ed8b87"
+    },
+    {
+      "bytes": 5099,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0014.txt",
+      "sha256": "b2750cb4fbc1aded08e0ec7861fc6a7af086aa4a1edb4483f9167fd17a78f823"
+    },
+    {
+      "bytes": 5526883,
+      "path": "raw/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7.pdf",
+      "sha256": "641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7"
+    },
+    {
+      "bytes": 5254,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0001.txt",
+      "sha256": "f88f153c2bedbf3842188fa8a97dc5475f8f3df05ed1cddb1fa8331637efbe30"
+    },
+    {
+      "bytes": 5108,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0002.txt",
+      "sha256": "1431c5836a90e0bbfe115b63fa9212d6d31ccaa7a9b675b030af5b14cac76136"
+    },
+    {
+      "bytes": 5498,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0003.txt",
+      "sha256": "547a4b2b28bbb0fc4d909d6ac4f1d34ccd61ce11508cfd72547250b633f9f12a"
+    },
+    {
+      "bytes": 5160,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0004.txt",
+      "sha256": "bc4d632fa1f345d188851e8003819bce86ea803439abc3e9357c142b5a108149"
+    },
+    {
+      "bytes": 6446,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0005.txt",
+      "sha256": "ea2d22932bb0c2ce5e093a4b1ac8de00dfb62da7d4d7ef1ac013a059deade217"
+    },
+    {
+      "bytes": 6896,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0006.txt",
+      "sha256": "7e5c79ca5c05f8d7c8d2137b8cd912dbaf51ea76e3051939c004d55a106ba7ae"
+    },
+    {
+      "bytes": 5165,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0007.txt",
+      "sha256": "b70933cc64634b0fa40b7efde609ede58691c523c9d66d740ad95ec588748ecd"
+    },
+    {
+      "bytes": 5099,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0008.txt",
+      "sha256": "f519c40459f56beae8fb8c018d2ab45a66f98732069bca51ca46bf69e401a13f"
+    },
+    {
+      "bytes": 129025,
+      "path": "raw/grand-prairie-contracts/12c20e6eb139c75c37590b2f2ca2310a5bf2a2406c97b5ad24081ada441ab9f1.html",
+      "sha256": "12c20e6eb139c75c37590b2f2ca2310a5bf2a2406c97b5ad24081ada441ab9f1"
+    },
+    {
+      "bytes": 185309,
+      "path": "raw/grand-prairie-contracts/d6415cf36a9181bdeab6280462e2bdbf6e8abaffa199e06832a0d0a964a61032.pdf",
+      "sha256": "d6415cf36a9181bdeab6280462e2bdbf6e8abaffa199e06832a0d0a964a61032"
+    },
+    {
+      "bytes": 6803,
+      "path": "text/grand-prairie-contracts/d6415cf36a9181bdeab6280462e2bdbf6e8abaffa199e06832a0d0a964a61032/page-0001.txt",
+      "sha256": "19c56be2c30246baa072da6633e6b7891c221ca09a94347412bfb66f8d39e5be"
+    },
+    {
+      "bytes": 6844,
+      "path": "text/grand-prairie-contracts/d6415cf36a9181bdeab6280462e2bdbf6e8abaffa199e06832a0d0a964a61032/page-0002.txt",
+      "sha256": "08b9288cd57beb58766dc9746faa61264be3ea6a64d9f008456d82ab8dd3e70d"
+    },
+    {
+      "bytes": 6901,
+      "path": "text/grand-prairie-contracts/d6415cf36a9181bdeab6280462e2bdbf6e8abaffa199e06832a0d0a964a61032/page-0003.txt",
+      "sha256": "1d04f5efd930c364f3d1ab35faab8208099b1a7e85396868abe00d4d46bb7d2b"
+    },
+    {
+      "bytes": 6918,
+      "path": "text/grand-prairie-contracts/d6415cf36a9181bdeab6280462e2bdbf6e8abaffa199e06832a0d0a964a61032/page-0004.txt",
+      "sha256": "1e0f9d55ec5b37fbf3eb13158c1e9d220207773c19c143d686e76b483a653c6a"
+    },
+    {
+      "bytes": 6856,
+      "path": "text/grand-prairie-contracts/d6415cf36a9181bdeab6280462e2bdbf6e8abaffa199e06832a0d0a964a61032/page-0005.txt",
+      "sha256": "a67471103f572bfb27987741abe12caf8a1c94e0e34fde392f76a8ca37db9f99"
+    },
+    {
+      "bytes": 6870,
+      "path": "text/grand-prairie-contracts/d6415cf36a9181bdeab6280462e2bdbf6e8abaffa199e06832a0d0a964a61032/page-0006.txt",
+      "sha256": "1b736b21efddea20e52b3e917e3134e88fe8d8517eecba524e6a9dcfabd71b7e"
+    },
+    {
+      "bytes": 6724,
+      "path": "text/grand-prairie-contracts/d6415cf36a9181bdeab6280462e2bdbf6e8abaffa199e06832a0d0a964a61032/page-0007.txt",
+      "sha256": "b93a45a51348ca5d23af3375cdf3bb59754cda37d5011c3ce8bf8f8f4e5390b5"
+    },
+    {
+      "bytes": 6710,
+      "path": "text/grand-prairie-contracts/d6415cf36a9181bdeab6280462e2bdbf6e8abaffa199e06832a0d0a964a61032/page-0008.txt",
+      "sha256": "3ec1225cfdeeb9ac1f0b39a3d52d91680f2e058182105977cc239080efc5230a"
+    },
+    {
+      "bytes": 113391,
+      "path": "raw/grand-prairie-contracts/946cd061a4e880517c6a7d3debdfb83201abec9a53ebe8cf9b284c72c1fbae7e.html",
+      "sha256": "946cd061a4e880517c6a7d3debdfb83201abec9a53ebe8cf9b284c72c1fbae7e"
+    }
+  ],
+  "robots": {
+    "https://dallascityhall.com": {
+      "detail": "http_200",
+      "state": "rules"
+    },
+    "https://eagenda.collincountytx.gov": {
+      "detail": "http_200",
+      "state": "rules"
+    },
+    "https://gptx.org": {
+      "detail": "http_200",
+      "state": "rules"
+    },
+    "https://www.arlingtontx.gov": {
+      "detail": "http_200",
+      "state": "rules"
+    },
+    "https://www.cityofkeller.com": {
+      "detail": "http_403",
+      "state": "unreachable"
+    },
+    "https://www.dallascounty.org": {
+      "detail": "http_200",
+      "state": "rules"
+    },
+    "https://www.gptx.org": {
+      "detail": "http_200",
+      "state": "rules"
+    },
+    "https://www.mckinneytexas.org": {
+      "detail": "http_200",
+      "state": "rules"
+    },
+    "https://www.tarrantcountytx.gov": {
+      "detail": "http_200",
+      "state": "rules"
+    }
+  },
+  "rows": null,
+  "run_id": "2026-12-27T0645Z",
+  "sources": [
+    {
+      "agency": "City of Arlington",
+      "failed": 0,
+      "id": "arlington-contract-list",
+      "kind": "register",
+      "requests": [
+        {
+          "already_stored": true,
+          "bytes": 376285,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"502e6345-a0ab-4e9e-8a55-cbe0cf786b60\"",
+          "fetched_at": "2026-12-27T06:45:26Z",
+          "final_url": "https://www.arlingtontx.gov/files/assets/city/v/2/finance/documents/purchasing/goods-services-contracts.pdf",
+          "http_status": 200,
+          "last_modified": "Fri, 10 Jul 2026 23:05:02 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503",
+          "stored_path": "raw/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503.pdf",
+          "text": {
+            "pages": 12,
+            "pages_without_text": 0,
+            "text_chars": 98248,
+            "text_dir": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503"
+          },
+          "url": "https://www.arlingtontx.gov/files/assets/city/v/1/finance/documents/purchasing/goods-services-contracts.pdf"
+        }
+      ],
+      "stored": 1
+    },
+    {
+      "agency": "Collin County",
+      "failed": 0,
+      "id": "collin-county-eagenda",
+      "kind": "agenda",
+      "requests": [
+        {
+          "already_stored": true,
+          "bytes": 10875,
+          "contact_patterns": {
+            "emails": 2,
+            "phones": 2
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"7662eff04f1adb1:0\"",
+          "fetched_at": "2026-12-27T06:45:32Z",
+          "final_url": "https://eagenda.collincountytx.gov/docs/2024/CC/20241021_3016/56888_Award%20letter%20CTC.pdf",
+          "http_status": 200,
+          "last_modified": "Wed, 09 Oct 2024 13:34:18 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "691d385914f3d1e2061f7977f91c72c8ed24ba0b436cd3300d54fa85092477d6",
+          "stored_path": "raw/collin-county-eagenda/691d385914f3d1e2061f7977f91c72c8ed24ba0b436cd3300d54fa85092477d6.pdf",
+          "text": {
+            "pages": 1,
+            "pages_without_text": 0,
+            "text_chars": 4742,
+            "text_dir": "text/collin-county-eagenda/691d385914f3d1e2061f7977f91c72c8ed24ba0b436cd3300d54fa85092477d6"
+          },
+          "url": "https://eagenda.collincountytx.gov/docs/2024/CC/20241021_3016/56888%5FAward%20letter%20CTC%2Epdf"
+        }
+      ],
+      "stored": 1
+    },
+    {
+      "agency": "City of McKinney",
+      "failed": 0,
+      "id": "mckinney-transparency",
+      "kind": "page",
+      "requests": [
+        {
+          "already_stored": false,
+          "bytes": 116145,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 5
+          },
+          "content_type": "text/html; charset=utf-8",
+          "document_links": [
+            {
+              "text": "Vendor Guide PDF",
+              "url": "https://www.mckinneytexas.org/DocumentCenter/View/32557/2022-Vendor-Guide"
+            },
+            {
+              "text": "Open Contracting, Bidding Opportunities & Closed Solicitations - Past 36 Months",
+              "url": "https://www.mckinneytexas.org/DocumentCenter/View/32560/36-Month-Bid-Activity-FY19---FY22"
+            },
+            {
+              "text": "Procurement Policy - PDF",
+              "url": "https://www.mckinneytexas.org/DocumentCenter/View/10132/Procurement-Services-Policy?bidId="
+            },
+            {
+              "text": "How to Register as a Vendor",
+              "url": "https://www.mckinneytexas.org/DocumentCenter/View/5870"
+            },
+            {
+              "text": "Vendor Guide",
+              "url": "https://www.mckinneytexas.org/DocumentCenter/View/31534/VendorGuide_2022"
+            }
+          ],
+          "error": null,
+          "etag": null,
+          "fetched_at": "2026-12-27T06:45:35Z",
+          "final_url": "https://www.mckinneytexas.org/1644/Contracts-Procurement-Transparency",
+          "http_status": 200,
+          "last_modified": "Sun, 27 Dec 2026 06:45:35 GMT",
+          "links_total": 57,
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "195d3c2f363d13fda71c2ac4c9bf44cdedcd7ac5f5d77d1befa8399d536e220b",
+          "stored_path": "raw/mckinney-transparency/195d3c2f363d13fda71c2ac4c9bf44cdedcd7ac5f5d77d1befa8399d536e220b.html",
+          "url": "https://www.mckinneytexas.org/1644/Contracts-Procurement-Transparency"
+        },
+        {
+          "already_stored": false,
+          "bytes": 105553,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 5
+          },
+          "content_type": "text/html; charset=utf-8",
+          "document_links": [
+            {
+              "text": "Agendas & Minutes",
+              "url": "https://mckinney.legistar.com/Calendar.aspx"
+            },
+            {
+              "text": "How to Register as a Vendor",
+              "url": "https://www.mckinneytexas.org/DocumentCenter/View/5870"
+            },
+            {
+              "text": "Vendor Guide",
+              "url": "https://www.mckinneytexas.org/DocumentCenter/View/31534/VendorGuide_2022"
+            }
+          ],
+          "error": null,
+          "etag": null,
+          "fetched_at": "2026-12-27T06:45:39Z",
+          "final_url": "https://www.mckinneytexas.org/1689/Award-Notices",
+          "http_status": 200,
+          "last_modified": "Sun, 27 Dec 2026 06:45:39 GMT",
+          "links_total": 42,
+          "robots": "allowed",
+          "role": "followed",
+          "sha256": "e3c6c70842e8ce81abe8eebe337c22f994a6f4196f5d7b1f3fc904996b844b64",
+          "stored_path": "raw/mckinney-transparency/e3c6c70842e8ce81abe8eebe337c22f994a6f4196f5d7b1f3fc904996b844b64.html",
+          "url": "https://www.mckinneytexas.org/1689/Award-Notices"
+        },
+        {
+          "already_stored": true,
+          "bytes": 16935,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "error": null,
+          "etag": null,
+          "fetched_at": "2026-12-27T06:45:42Z",
+          "final_url": "https://www.mckinneytexas.org/DocumentCenter/View/32560/36-Month-Bid-Activity?bidId=",
+          "http_status": 200,
+          "last_modified": "Sun, 27 Dec 2026 06:45:42 GMT",
+          "robots": "allowed",
+          "role": "followed",
+          "sha256": "5aed0f919e78da6a1be72a3c3e6e80a24ca0c728364969d666e6aa83bfa5c245",
+          "stored_path": "raw/mckinney-transparency/5aed0f919e78da6a1be72a3c3e6e80a24ca0c728364969d666e6aa83bfa5c245.xlsx",
+          "url": "https://www.mckinneytexas.org/DocumentCenter/View/32560/36-Month-Bid-Activity-FY19---FY22"
+        }
+      ],
+      "stored": 3
+    },
+    {
+      "agency": "Collin County",
+      "failed": 0,
+      "id": "collin-county-awards",
+      "kind": "page",
+      "requests": [
+        {
+          "already_stored": true,
+          "bytes": 151898,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"b01b4291f32dc1:0\"",
+          "fetched_at": "2026-12-27T06:45:42Z",
+          "final_url": "https://eagenda.collincountytx.gov/docs/2025/CC/20251013_3145/58875_Contract%20Award%20Data%20Sheet%20-%202025-081.pdf",
+          "http_status": 200,
+          "last_modified": "Tue, 30 Sep 2025 15:30:33 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "ac633d04bce17debad2e2c45584646d3fa7dc30fbcae3471b3639ac25e1a6bf9",
+          "stored_path": "raw/collin-county-awards/ac633d04bce17debad2e2c45584646d3fa7dc30fbcae3471b3639ac25e1a6bf9.pdf",
+          "text": {
+            "pages": 1,
+            "pages_without_text": 0,
+            "text_chars": 3987,
+            "text_dir": "text/collin-county-awards/ac633d04bce17debad2e2c45584646d3fa7dc30fbcae3471b3639ac25e1a6bf9"
+          },
+          "url": "https://eagenda.collincountytx.gov/docs/2025/CC/20251013_3145/58875%5FContract%20Award%20Data%20Sheet%20%2D%202025%2D081%2Epdf"
+        },
+        {
+          "already_stored": true,
+          "bytes": 10835,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"1a90a25b39eddc1:0\"",
+          "fetched_at": "2026-12-27T06:45:45Z",
+          "final_url": "https://eagenda.collincountytx.gov/docs/2026/CC/20260608_3210/60227_Contract%20Data.pdf",
+          "http_status": 200,
+          "last_modified": "Tue, 26 May 2026 17:59:12 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "153c60840fd54574f1a31969843daa2fd78879cd7ef00a0a7952f07866324d7e",
+          "stored_path": "raw/collin-county-awards/153c60840fd54574f1a31969843daa2fd78879cd7ef00a0a7952f07866324d7e.pdf",
+          "text": {
+            "pages": 1,
+            "pages_without_text": 0,
+            "text_chars": 3290,
+            "text_dir": "text/collin-county-awards/153c60840fd54574f1a31969843daa2fd78879cd7ef00a0a7952f07866324d7e"
+          },
+          "url": "https://eagenda.collincountytx.gov/docs/2026/CC/20260608_3210/60227%5FContract%20Data%2Epdf"
+        }
+      ],
+      "stored": 2
+    },
+    {
+      "agency": "Dallas County",
+      "failed": 0,
+      "id": "dallas-county-master-contracts",
+      "kind": "register",
+      "requests": [
+        {
+          "already_stored": true,
+          "bytes": 54239,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 2
+          },
+          "content_type": "text/html; charset=UTF-8",
+          "document_links": [
+            {
+              "text": "Vehicle Registration - VTR 68-A Inspections",
+              "url": "https://www.dallascounty.org/Assets/uploads/docs/sheriff/68-A_InspectionFlyer.pdf"
+            },
+            {
+              "text": "Code Of Ethics",
+              "url": "https://www.dallascounty.org/Assets/uploads/docs/purchasing/DallasCountyPurchasingCodeOfEthicsPolicy2016-Updated1-20250612.pdf"
+            },
+            {
+              "text": "Purchasing Manual",
+              "url": "https://www.dallascounty.org/Assets/uploads/docs/purchasing/Purchasing-Manual-Revised-2022.pdf"
+            },
+            {
+              "text": "Organization Chart",
+              "url": "https://www.dallascounty.org/Assets/uploads/docs/purchasing/org-chart/Organization-Chart-Purchasing-FY2025-9.11.25.pdf"
+            },
+            {
+              "text": "Birth/Death Certificate Info",
+              "url": "https://www.dallascounty.org/Assets/uploads/docs/county-clerk/vital-records/Birth%20and%20Death%20Records%20Request%202021.pdf"
+            },
+            {
+              "text": "Divorce Decree Form",
+              "url": "https://www.dallascounty.org/Assets/uploads/docs/district-clerk/Request_DivorceDecree_103116.pdf"
+            },
+            {
+              "text": "Inmate Package Program",
+              "url": "https://www.dallascounty.org/Assets/uploads/docs/legal-info/SecurePakInmateCommissaryProgram.pdf"
+            },
+            {
+              "text": "Local Rules Civil Courts",
+              "url": "https://www.dallascounty.org/Assets/uploads/docs/district-clerk/Local-Rules-for-Civil-District-Courts-With-Appendixes-Included.pdf"
+            }
+          ],
+          "error": null,
+          "etag": null,
+          "fetched_at": "2026-12-27T06:45:48Z",
+          "final_url": "https://www.dallascounty.org/departments/purchasing/master-contract.php",
+          "http_status": 200,
+          "last_modified": null,
+          "links_total": 173,
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "39981545402a859b9194c8d9f0066a6e5c438ed7bf48360b2b310b6870721691",
+          "stored_path": "raw/dallas-county-master-contracts/39981545402a859b9194c8d9f0066a6e5c438ed7bf48360b2b310b6870721691.html",
+          "url": "https://www.dallascounty.org/departments/purchasing/master-contract.php"
+        },
+        {
+          "already_stored": true,
+          "bytes": 452877,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 1
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": null,
+          "fetched_at": "2026-12-27T06:45:51Z",
+          "final_url": "https://www.dallascounty.org/Assets/uploads/docs/sheriff/68-A_InspectionFlyer.pdf",
+          "http_status": 200,
+          "last_modified": "Thu, 02 Jun 2022 06:37:59 GMT",
+          "robots": "allowed",
+          "role": "followed",
+          "sha256": "0665a0d49bd82d0ccc19439d775c93adb77f09d43eb10ef9c5bd457a5e2b7e8c",
+          "stored_path": "raw/dallas-county-master-contracts/0665a0d49bd82d0ccc19439d775c93adb77f09d43eb10ef9c5bd457a5e2b7e8c.pdf",
+          "text": {
+            "pages": 1,
+            "pages_without_text": 0,
+            "text_chars": 4214,
+            "text_dir": "text/dallas-county-master-contracts/0665a0d49bd82d0ccc19439d775c93adb77f09d43eb10ef9c5bd457a5e2b7e8c"
+          },
+          "url": "https://www.dallascounty.org/Assets/uploads/docs/sheriff/68-A_InspectionFlyer.pdf"
+        },
+        {
+          "already_stored": true,
+          "bytes": 1123314,
+          "contact_patterns": {
+            "emails": 3,
+            "phones": 3
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": null,
+          "fetched_at": "2026-12-27T06:45:54Z",
+          "final_url": "https://www.dallascounty.org/Assets/uploads/docs/purchasing/DallasCountyPurchasingCodeOfEthicsPolicy2016-Updated1-20250612.pdf",
+          "http_status": 200,
+          "last_modified": "Fri, 13 Jun 2025 18:00:17 GMT",
+          "robots": "allowed",
+          "role": "followed",
+          "sha256": "804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1",
+          "stored_path": "raw/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1.pdf",
+          "text": {
+            "pages": 18,
+            "pages_without_text": 0,
+            "text_chars": 83048,
+            "text_dir": "text/dallas-county-master-contracts/804de40e1e4beef7145e15970b45bf824d2be9abc7238a65a8753990de154cb1"
+          },
+          "url": "https://www.dallascounty.org/Assets/uploads/docs/purchasing/DallasCountyPurchasingCodeOfEthicsPolicy2016-Updated1-20250612.pdf"
+        },
+        {
+          "already_stored": true,
+          "bytes": 694473,
+          "contact_patterns": {
+            "emails": 1,
+            "phones": 1
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": null,
+          "fetched_at": "2026-12-27T06:45:57Z",
+          "final_url": "https://www.dallascounty.org/Assets/uploads/docs/purchasing/Purchasing-Manual-Revised-2022.pdf",
+          "http_status": 200,
+          "last_modified": "Mon, 26 Sep 2022 21:23:30 GMT",
+          "robots": "allowed",
+          "role": "followed",
+          "sha256": "016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe",
+          "stored_path": "raw/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe.pdf",
+          "text": {
+            "pages": 98,
+            "pages_without_text": 0,
+            "text_chars": 485682,
+            "text_dir": "text/dallas-county-master-contracts/016be10735e4eddc5787028e766b3a4ade13c0fca4c851c8cd67d4e84963fffe"
+          },
+          "url": "https://www.dallascounty.org/Assets/uploads/docs/purchasing/Purchasing-Manual-Revised-2022.pdf"
+        },
+        {
+          "already_stored": true,
+          "bytes": 99265,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": null,
+          "fetched_at": "2026-12-27T06:46:06Z",
+          "final_url": "https://www.dallascounty.org/Assets/uploads/docs/purchasing/org-chart/Organization-Chart-Purchasing-FY2025-9.11.25.pdf",
+          "http_status": 200,
+          "last_modified": "Fri, 28 Aug 2026 15:17:14 GMT",
+          "robots": "allowed",
+          "role": "followed",
+          "sha256": "1a98c3284ef929324499fb92c5dc31bc333eaa763b58b445ec3c7d73c7d8c469",
+          "stored_path": "raw/dallas-county-master-contracts/1a98c3284ef929324499fb92c5dc31bc333eaa763b58b445ec3c7d73c7d8c469.pdf",
+          "text": {
+            "pages": 1,
+            "pages_without_text": 0,
+            "text_chars": 5557,
+            "text_dir": "text/dallas-county-master-contracts/1a98c3284ef929324499fb92c5dc31bc333eaa763b58b445ec3c7d73c7d8c469"
+          },
+          "url": "https://www.dallascounty.org/Assets/uploads/docs/purchasing/org-chart/Organization-Chart-Purchasing-FY2025-9.11.25.pdf"
+        }
+      ],
+      "stored": 5
+    },
+    {
+      "agency": "Tarrant County",
+      "failed": 0,
+      "id": "tarrant-county-contracts",
+      "kind": "register",
+      "requests": [
+        {
+          "already_stored": false,
+          "bytes": 348379,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 3
+          },
+          "content_type": "text/html;charset=utf-8",
+          "document_links": [
+            {
+              "text": "Court Agendas",
+              "url": "https://www.tarrantcountytx.gov/en/commissioners-court/commissioners-court-agenda-videos.html"
+            },
+            {
+              "text": "Felony Fees",
+              "url": "https://www.tarrantcountytx.gov/content/dam/main/district-clerk/Criminal_Felony_Payments-web.pdf"
+            },
+            {
+              "text": "Guidelines for Development in Unincorporated Areas",
+              "url": "https://www.tarrantcountytx.gov/content/dam/main/engineering-services/Guideline_for_Development_in_Unincorporated_areas_of_Tarrant_County.pdf"
+            },
+            {
+              "text": "Commissioners Court Agendas and Public Notices",
+              "url": "https://www.tarrantcountytx.gov/en/openbooks/commissioners-court-agendas-and-public-notices.html"
+            },
+            {
+              "text": "Procurement Manual and Glossary of Procurement Terms",
+              "url": "https://www.tarrantcountytx.gov/content/dam/main/purchasing/Policies%20and%20Procedures%20Manual/PoliciesProceduresManual.pdf"
+            },
+            {
+              "text": "Procurement Expenditures FY2021 - FY2025",
+              "url": "https://www.tarrantcountytx.gov/content/dam/main/OpenBooks/2026_transparency_stars/contracts_and_procurement/Procurement_Expenditures.pdf"
+            },
+            {
+              "text": "Solicitations by Fiscal Year",
+              "url": "https://www.tarrantcountytx.gov/content/dam/main/OpenBooks/2026_transparency_stars/contracts_and_procurement/Solicitations_YTD.pdf"
+            }
+          ],
+          "error": null,
+          "etag": "\"550db-66358662b325e-gzip\"",
+          "fetched_at": "2026-12-27T06:46:09Z",
+          "final_url": "https://www.tarrantcountytx.gov/en/openbooks/contracts-and-procurement-summary.html",
+          "http_status": 200,
+          "last_modified": "Thu, 24 Dec 2026 02:59:42 GMT",
+          "links_total": 199,
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "7e74dbd3728fbc099320cbf391c8b1ad8b1432faf8bcbe1ea014f7dfcbcbdcd3",
+          "stored_path": "raw/tarrant-county-contracts/7e74dbd3728fbc099320cbf391c8b1ad8b1432faf8bcbe1ea014f7dfcbcbdcd3.html",
+          "url": "https://www.tarrantcountytx.gov/en/openbooks/contracts-and-procurement-summary.html"
+        },
+        {
+          "already_stored": true,
+          "bytes": 1471767,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"167517-64f1bf7d66c40-gzip\"",
+          "fetched_at": "2026-12-27T06:46:12Z",
+          "final_url": "https://www.tarrantcountytx.gov/content/dam/main/OpenBooks/2026_transparency_stars/contracts_and_procurement/Solicitations_YTD.pdf",
+          "http_status": 200,
+          "last_modified": "Fri, 10 Apr 2026 14:30:01 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a",
+          "stored_path": "raw/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a.pdf",
+          "text": {
+            "pages": 45,
+            "pages_without_text": 0,
+            "text_chars": 234746,
+            "text_dir": "text/tarrant-county-contracts/9bedf37ed320f0abe2c15c524f5f7d5d2df89212f68e5981fec5a16c1ba42b5a"
+          },
+          "url": "https://www.tarrantcountytx.gov/content/dam/main/OpenBooks/2026_transparency_stars/contracts_and_procurement/Solicitations_YTD.pdf"
+        },
+        {
+          "already_stored": true,
+          "bytes": 1197157,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"124465-64f5dc2fa4b80-gzip\"",
+          "fetched_at": "2026-12-27T06:46:17Z",
+          "final_url": "https://www.tarrantcountytx.gov/content/dam/main/OpenBooks/2026_transparency_stars/contracts_and_procurement/Procurement_Expenditures.pdf",
+          "http_status": 200,
+          "last_modified": "Mon, 13 Apr 2026 20:59:42 GMT",
+          "robots": "allowed",
+          "role": "followed",
+          "sha256": "dd7a50e3356bd835c41bc3d271140af28fddea5db31bd1be95096588400b67dd",
+          "stored_path": "raw/tarrant-county-contracts/dd7a50e3356bd835c41bc3d271140af28fddea5db31bd1be95096588400b67dd.pdf",
+          "text": {
+            "pages": 3,
+            "pages_without_text": 0,
+            "text_chars": 14652,
+            "text_dir": "text/tarrant-county-contracts/dd7a50e3356bd835c41bc3d271140af28fddea5db31bd1be95096588400b67dd"
+          },
+          "url": "https://www.tarrantcountytx.gov/content/dam/main/OpenBooks/2026_transparency_stars/contracts_and_procurement/Procurement_Expenditures.pdf"
+        }
+      ],
+      "stored": 3
+    },
+    {
+      "agency": "City of Dallas",
+      "failed": 0,
+      "id": "dallas-procurement",
+      "kind": "page",
+      "requests": [
+        {
+          "already_stored": true,
+          "bytes": 260087,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"{94169D8A-3E19-4653-BBB0-24F033CC327D},2\"",
+          "fetched_at": "2026-12-27T06:46:20Z",
+          "final_url": "https://dallascityhall.com/departments/procurement/Documents/FY2027_Annual_Procurement_Report.pdf",
+          "http_status": 200,
+          "last_modified": "Tue, 17 Nov 2026 17:19:21 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f",
+          "stored_path": "raw/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f.pdf",
+          "text": {
+            "pages": 14,
+            "pages_without_text": 0,
+            "text_chars": 172930,
+            "text_dir": "text/dallas-procurement/47cdd8bcacc2cc557a2234fb1108874c5bf292c8104496973c8eacdb077fd23f"
+          },
+          "url": "https://dallascityhall.com/departments/procurement/Documents/FY2027_Annual_Procurement_Report.pdf"
+        },
+        {
+          "already_stored": true,
+          "bytes": 578429,
+          "contact_patterns": {
+            "emails": 1,
+            "phones": 2
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"{3FA17CCA-1B3F-47EA-97A2-15E33334A750},4\"",
+          "fetched_at": "2026-12-27T06:46:23Z",
+          "final_url": "https://dallascityhall.com/departments/procurement/DCH%20Documents/Procurement%20Quarterly/Procurement%20Quarterly%20FY25%20Q4.pdf",
+          "http_status": 200,
+          "last_modified": "Tue, 08 Jul 2025 16:24:58 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "3e82b8de724f03a5ea134c3ee6d1070217eb60ab0f7d2e7ff83e92ad05ce8cb5",
+          "stored_path": "raw/dallas-procurement/3e82b8de724f03a5ea134c3ee6d1070217eb60ab0f7d2e7ff83e92ad05ce8cb5.pdf",
+          "text": {
+            "pages": 8,
+            "pages_without_text": 0,
+            "text_chars": 319852,
+            "text_dir": "text/dallas-procurement/3e82b8de724f03a5ea134c3ee6d1070217eb60ab0f7d2e7ff83e92ad05ce8cb5"
+          },
+          "url": "https://dallascityhall.com/departments/procurement/DCH%20Documents/Procurement%20Quarterly/Procurement%20Quarterly%20FY25%20Q4.pdf"
+        }
+      ],
+      "stored": 2
+    },
+    {
+      "agency": "City of Dallas",
+      "failed": 0,
+      "id": "dallas-par",
+      "kind": "register",
+      "requests": [
+        {
+          "already_stored": false,
+          "bytes": 2291727,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"{BB367829-AA44-4C81-A0C4-3A73789AAFDF},4\"",
+          "fetched_at": "2026-12-27T06:46:27Z",
+          "final_url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Monthly%20Procurement%20Accountability%20Report%20-%20Information%20as%20of%20October%2031,%202026.pdf",
+          "http_status": 200,
+          "last_modified": "Sat, 14 Nov 2026 17:39:07 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd",
+          "stored_path": "raw/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd.pdf",
+          "text": {
+            "pages": 10,
+            "pages_without_text": 0,
+            "text_chars": 45117,
+            "text_dir": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd"
+          },
+          "url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Monthly%20Procurement%20Accountability%20Report%20-%20Information%20as%20of%20October%2031,%202026.pdf"
+        },
+        {
+          "already_stored": false,
+          "bytes": 2603995,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"{A1CAC84D-6FF0-43EC-A71D-D9389D9D0C1C},3\"",
+          "fetched_at": "2026-12-27T06:46:30Z",
+          "final_url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Monthly%20Procurement%20Accountability%20Report%20-%20Information%20as%20of%20August%2031,%202026.pdf",
+          "http_status": 200,
+          "last_modified": "Fri, 18 Sep 2026 20:48:04 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e",
+          "stored_path": "raw/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e.pdf",
+          "text": {
+            "pages": 15,
+            "pages_without_text": 0,
+            "text_chars": 74103,
+            "text_dir": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e"
+          },
+          "url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Monthly%20Procurement%20Accountability%20Report%20-%20Information%20as%20of%20August%2031,%202026.pdf"
+        },
+        {
+          "already_stored": false,
+          "bytes": 5605965,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"{CA723C06-0DBA-444C-8CB5-F69B856ED6BC},3\"",
+          "fetched_at": "2026-12-27T06:46:34Z",
+          "final_url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Procurement%20Accountability%20Report%20April%202026.pdf",
+          "http_status": 200,
+          "last_modified": "Fri, 22 May 2026 20:55:04 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68",
+          "stored_path": "raw/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68.pdf",
+          "text": {
+            "pages": 14,
+            "pages_without_text": 1,
+            "text_chars": 60236,
+            "text_dir": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68"
+          },
+          "url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Procurement%20Accountability%20Report%20April%202026.pdf"
+        },
+        {
+          "already_stored": false,
+          "bytes": 5526883,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"{D20B939D-0E0F-4BD8-81DC-B34EFF9B0607},4\"",
+          "fetched_at": "2026-12-27T06:46:37Z",
+          "final_url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/J.%20PAR%20032426.pdf",
+          "http_status": 200,
+          "last_modified": "Fri, 20 Mar 2026 20:33:47 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7",
+          "stored_path": "raw/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7.pdf",
+          "text": {
+            "pages": 8,
+            "pages_without_text": 0,
+            "text_chars": 34219,
+            "text_dir": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7"
+          },
+          "url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/J.%20PAR%20032426.pdf"
+        }
+      ],
+      "stored": 4
+    },
+    {
+      "agency": "City of Grand Prairie",
+      "failed": 0,
+      "id": "grand-prairie-contracts",
+      "kind": "register",
+      "requests": [
+        {
+          "already_stored": false,
+          "bytes": 129025,
+          "contact_patterns": {
+            "emails": 2,
+            "phones": 2
+          },
+          "content_type": "text/html; charset=utf-8",
+          "document_links": [
+            {
+              "text": "FY26/27 Adopted Budget Book(PDF, 117MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/fy-27-budget-documents/fy27-adopted-budget-book-final.pdf"
+            },
+            {
+              "text": "FY26/27 Adopted Budget in Brief(PDF, 4MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/fy-27-budget-documents/gptx_budgetinbrief_adopted_fy27-1.pdf"
+            },
+            {
+              "text": "FY26/27 Proposed Budget Book(PDF, 99MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/fy-2627-budget-documents/fy27-proposed-budget-book.pdf"
+            },
+            {
+              "text": "FY26/27 Proposed Budget in Brief(PDF, 5MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/fy-2627-budget-documents/budget-in-brief-for-the-proposed-fy27-budget.pdf"
+            },
+            {
+              "text": "FY25/26 Adopted Budget Book(PDF, 22MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/approved_budget/fy25-26-adopted-budget-book.pdf"
+            },
+            {
+              "text": "FY25/26 Adopted Budget in Brief(PDF, 2MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/3/departments/budget/documents/approved_budget/fy25-26-adopted-budget-in-brief.pdf"
+            },
+            {
+              "text": "FY25/26 Proposed Budget Book(PDF, 6MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/proposed_budget/fy25-26-proposed-budget-book.pdf"
+            },
+            {
+              "text": "FY25/26 Proposed Budget in Brief(PDF, 2MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/proposed_budget/fy25-26-proposed-budget-in-brief.pdf"
+            },
+            {
+              "text": "FY24/25 Approved Budget Book(PDF, 14MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/approved_budget/fy2024-2025-adopted-budget-book.pdf"
+            },
+            {
+              "text": "FY24/25 Budget in Brief Book(PDF, 2MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/budget_in_brief/budget_budgetinbrief_2024.pdf"
+            },
+            {
+              "text": "FY24/25 Proposed Budget Book(PDF, 10MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/proposed_budget/proposed-book-08.06.24-final.pdf"
+            },
+            {
+              "text": "FY23/24 Approved Budget Book(PDF, 33MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/approved_budget/2023-2024-approved-budget-book.pdf"
+            },
+            {
+              "text": "FY23/24 Budget in Brief Book(PDF, 3MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/budget_in_brief/budget-in-brief-23-24_compressed.pdf"
+            },
+            {
+              "text": "FY23/24 Proposed Budget Book(PDF, 15MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/fy24-proposed-book.pdf"
+            },
+            {
+              "text": "FY22/23 Approved Budget Book(PDF, 38MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/approved-budget-book-2022-2023.pdf"
+            },
+            {
+              "text": "FY22/23 Budget in Brief Book(PDF, 7MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/budget-in-brief-22-23.pdf"
+            },
+            {
+              "text": "FY22/23 Proposed Budget Book(PDF, 8MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/proposed-budget-book-2022-2023.pdf"
+            },
+            {
+              "text": "FY21/22 Approved Budget Book(PDF, 11MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/3/departments/budget/documents/approved-budget-book-2021-2022.pdf"
+            },
+            {
+              "text": "FY21/22 Budget in Brief Book(PDF, 2MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/budget-in-brief-2021-2022.pdf"
+            },
+            {
+              "text": "FY21/22 Proposed Budget Book(PDF, 28MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/proposed-budget-book-2021-2022.pdf"
+            },
+            {
+              "text": "FY20/21 Approved Budget Book(PDF, 21MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/approved-budget-book-2020-2021.pdf"
+            },
+            {
+              "text": "FY20/21 Budget in Brief Book(PDF, 4MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/budget-in-brief-2020-2021.pdf"
+            },
+            {
+              "text": "FY20/21 Proposed Budget Book(PDF, 18MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/proposed-budget-book-2020-2021.pdf"
+            },
+            {
+              "text": "FY19/20 Approved Budget Book(PDF, 48MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/approved-budget-book-2019-2020.pdf"
+            },
+            {
+              "text": "FY19/20 Budget in Brief Book(PDF, 3MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/budget-in-brief-2019-2020.pdf"
+            },
+            {
+              "text": "FY18/19 Approved Budget Book(PDF, 9MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/approved-budget-book-2018-2019.pdf"
+            },
+            {
+              "text": "FY18/19 Budget in Brief Book(PDF, 2MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/budget-in-brief-2018-2019.pdf"
+            },
+            {
+              "text": "FY17/18 Approved Budget Book(PDF, 25MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/approved-budget-book-2017-2018.pdf"
+            },
+            {
+              "text": "FY17/18 Budget in Brief Book(PDF, 1MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/budget-in-brief-2017-2018.pdf"
+            },
+            {
+              "text": "FY16/17 Approved Budget Book(PDF, 7MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/approved-budget-book-2016-2017.pdf"
+            },
+            {
+              "text": "FY16/17 Budget in Brief Book(PDF, 1MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/budget-in-brief-2016-2017.pdf"
+            },
+            {
+              "text": "FY15/16 Approved Budget Book(PDF, 7MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/approved-budget-book-2015-2016.pdf"
+            },
+            {
+              "text": "FY15/16 Budget in Brief Book(PDF, 2MB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/budget-in-brief-2015-2016.pdf"
+            },
+            {
+              "text": "HB 1378 Summary of Debt Issues - Sept. 30, 2025(PDF, 145KB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/budget/documents/hb/hb_1378_summary_of_debt_issues_09_30_2025.pdf"
+            },
+            {
+              "text": "HB 1378 Summary of Debt Issues - Sept. 30, 2024(PDF, 780KB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/hb-1378-2024-summary-of-debt-obligations.pdf"
+            },
+            {
+              "text": "HB 1378 Summary of Debt Issues - Sept. 30, 2023(PDF, 468KB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/hb-1378-2023-summary-of-debt-obligations.pdf"
+            },
+            {
+              "text": "HB 1378 9/30/22 Summary of Debt Obligations(PDF, 458KB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/finance/documents/hb-1378-9-30-22.pdf"
+            },
+            {
+              "text": "HB 1378 9/30/21, Summary of Debt Obligations(PDF, 457KB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/finance/documents/summary-of-debt-obligations-2021.pdf"
+            },
+            {
+              "text": "HB 1378 9/30/19, Summary of Debt Obligations(PDF, 457KB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/finance/documents/summary-of-debt-obligations-2019.pdf"
+            },
+            {
+              "text": "HB 1378 9/30/18, Summary of Debt Obligations(PDF, 107KB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/finance/documents/summary-of-debt-obligations-2018.pdf"
+            },
+            {
+              "text": "HB 1378 9/30/17, Summary of Debt Obligations(PDF, 106KB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/finance/documents/summary-of-debt-obligations-2017.pdf"
+            },
+            {
+              "text": "HB 1378 9/30/16, Summary of Debt Obligations(PDF, 96KB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/2/departments/finance/documents/summary-of-debt-obligations-2016.pdf"
+            },
+            {
+              "text": "Notice of Intent to Issue 2026 Combination Tax and Revenue Certificates of Obligation Bonds(PDF, 69KB)",
+              "url": "https://www.gptx.org/files/sharedassets/public/v/1/departments/budget/documents/notice-of-intent-to-issue-bonds_2026-cos.pdf"
+            }
+          ],
+          "error": null,
+          "etag": null,
+          "fetched_at": "2026-12-27T06:46:43Z",
+          "final_url": "https://www.gptx.org/Departments/Budget",
+          "http_status": 200,
+          "last_modified": null,
+          "links_total": 454,
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "12c20e6eb139c75c37590b2f2ca2310a5bf2a2406c97b5ad24081ada441ab9f1",
+          "stored_path": "raw/grand-prairie-contracts/12c20e6eb139c75c37590b2f2ca2310a5bf2a2406c97b5ad24081ada441ab9f1.html",
+          "url": "https://gptx.org/city-government/city-departments/budget/purchasing/forms"
+        },
+        {
+          "already_stored": false,
+          "bytes": 185309,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"3129649b-5605-4608-8b1d-9b018ca2139a\"",
+          "fetched_at": "2026-12-27T06:46:46Z",
+          "final_url": "https://www.gptx.org/files/sharedassets/public/v/4/departments/purchasing/documents/annual-contract-listing-08_24_2023.pdf",
+          "http_status": 200,
+          "last_modified": "Thu, 20 Feb 2025 09:04:41 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "d6415cf36a9181bdeab6280462e2bdbf6e8abaffa199e06832a0d0a964a61032",
+          "stored_path": "raw/grand-prairie-contracts/d6415cf36a9181bdeab6280462e2bdbf6e8abaffa199e06832a0d0a964a61032.pdf",
+          "text": {
+            "pages": 8,
+            "pages_without_text": 0,
+            "text_chars": 44284,
+            "text_dir": "text/grand-prairie-contracts/d6415cf36a9181bdeab6280462e2bdbf6e8abaffa199e06832a0d0a964a61032"
+          },
+          "url": "https://www.gptx.org/files/sharedassets/public/v/4/departments/purchasing/documents/annual-contract-listing-08_24_2023.pdf"
+        },
+        {
+          "already_stored": false,
+          "bytes": 113391,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 1
+          },
+          "content_type": "text/html; charset=utf-8",
+          "document_links": [],
+          "error": null,
+          "etag": null,
+          "fetched_at": "2026-12-27T06:46:49Z",
+          "final_url": "https://www.gptx.org/Departments/Purchasing/Awarded-Contracts",
+          "http_status": 200,
+          "last_modified": null,
+          "links_total": 409,
+          "robots": "allowed",
+          "role": "followed",
+          "sha256": "946cd061a4e880517c6a7d3debdfb83201abec9a53ebe8cf9b284c72c1fbae7e",
+          "stored_path": "raw/grand-prairie-contracts/946cd061a4e880517c6a7d3debdfb83201abec9a53ebe8cf9b284c72c1fbae7e.html",
+          "url": "https://www.gptx.org/Departments/Purchasing/Awarded-Contracts"
+        }
+      ],
+      "stored": 3
+    },
+    {
+      "agency": "City of Keller",
+      "failed": 1,
+      "id": "keller-contracts",
+      "kind": "page",
+      "requests": [
+        {
+          "already_stored": false,
+          "bytes": null,
+          "content_type": null,
+          "error": "robots_unreachable",
+          "etag": null,
+          "fetched_at": "2026-12-27T06:46:49Z",
+          "final_url": null,
+          "http_status": null,
+          "last_modified": null,
+          "robots": "unreachable",
+          "role": "source",
+          "sha256": null,
+          "stored_path": null,
+          "url": "https://www.cityofkeller.com/about-us/departments-a-g/finance/financial-transparency/contracts-and-procurement"
+        }
+      ],
+      "stored": 0
+    }
+  ],
+  "started_at": "2026-12-27T06:45:23Z",
+  "summary": {
+    "sources_failed_ids": [
+      "keller-contracts"
+    ],
+    "sources_stored": 9,
+    "sources_stored_ids": [
+      "arlington-contract-list",
+      "collin-county-eagenda",
+      "mckinney-transparency",
+      "collin-county-awards",
+      "dallas-county-master-contracts",
+      "tarrant-county-contracts",
+      "dallas-procurement",
+      "dallas-par",
+      "grand-prairie-contracts"
+    ],
+    "sources_total": 10
+  },
+  "user_agent": "RebidRadarBot/0.1 (+https://makaiacquisitions.com/)"
+}

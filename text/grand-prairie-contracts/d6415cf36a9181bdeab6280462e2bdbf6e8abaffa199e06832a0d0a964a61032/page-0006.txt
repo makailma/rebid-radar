@@ -1,0 +1,77 @@
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+    19118 EMS Medical Direction Questcare Medical         RFQ        12/31/23 2     
+    19114 RCCP Welding Services Rangeline Pipeline Services RFB      08/31/23 1     
+    21021 Property Title Search Services Real Estate Information Services (REIS) RFQ (Informal) 12/31/23 2
+    21011 Safety Boots & Shoes  Red Wing                  RFB        11/30/23 2     
+    23044 Concrete Ready Mix    Redi-Mix                  RFB        01/31/24 4     
+    21055 Auctioneering Service - Police Rene Bates       BuyBoard   09/30/23 1     
+    23011 Tent and Event Set Up Rentals Rental Stop       RFB        12/30/23 4     
+  ORD 10782Waste Pickups        Republic Services 794     Ordinance  10/17/28 NA    
+    22144 Temporay Heavy Labor Staffing Results Staffing  Interlocal - Richards0o8n/30/23
+    22144 Temporay Heavy Labor Staffing Results Staffing  Interlocal - Richard8s/o3n0/2023
+    19029 Hot-Mix Asphaltic Concrete Reynolds Asphalt & Const. Interlocal - Arlington11/30/23 0
+    21117 Pavement Resurfacing Service Reynolds Asphalt & Const. RFB 08/31/24 2     
+    19055 Fleet Tire Repair Services Rick's Tire Service  RFB        04/30/24 0     
+    20043 Copier Lease          Ricoh, Inc.               DIR        09/30/24 0     
+    22007 Microtransit - Transportation-as-a-ServicRe i(vTeara NS)orth Transit, LLC (Via TransportationR) FP 05/14/24 2
+    20168 Cemetery Consulting Services RMS Consulting LLC RFQ        09/30/23 0     
+    20125 Campground Reservation Software RMS North America RFP      07/31/24 6     
+    21143 IT Temporary Staffing Robert Half Intl          HGAC       05/31/24 0     
+     NA  Legal Representation   Ross & Gannaway PPLLC     Professional Service0s9/30/23 NA
+    21053 Veterinary Services   RSVP dba Relief Services for Vets RFB 02/28/23 3    
+     NA  Actuarial Analysis - Casualty & WorkersR Cuodmd p& Wisdom Professional Service0s9/30/24 0
+    18027 Psychological & Polygraph Testing ServiScaegse Cognitive Solutions RFB 01/31/24 0
+    23183 Vehicle and Equipment Telematics Samsara Inc    Sourcewell 7/11/2024 2    
+     NA  Legal Representation   San San Lee               Professional Service0s9/30/23 NA
+    23085 Concrete Paving (Primary Supplier) Santos Construction RFB 3/31/2024 4    
+    18021 Inmate Phone Services Securus Technologies, Inc. RFB       01/31/24 0     
+     NA  Zumba                  Sharon Rojas              Personal Services 09/01/23 1
+    21060 Vehicle Window Tinting Sharp Auto Shields       RFQ (Informal) 02/28/24 2 
+    23068 Tree & Brush Services (Secondary) Shawnee Mission dba Arbor Masters RFB 4/30/2024 4
+    20173 NEOGOV                SHI Government Solutions  DIR        10/31/23 2     
+    20103 Microsoft Office 365 Migration SHI Government Solutions DIR 05/31/24 0    
+    21083 ManageEngine Endpoint Services SHI Government Solutions BuyBoard 03/27/24 0
+    22103 Cyber Security Services (Crowdstrike) SHI Government Solutions DIR 05/17/24 3
+    22015 Fire Apparatus Equipment Repairs Siddons Martin Emergency Group LLC BuyBoard 09/30/23 1
+    23120 Autobody Repairs for Medium-Hvy Siddons Martin Emergency Group LLC RFB 6/30/2024 4
+    23122 Physical Security Technology Siemens Industry   Sourcewell 04/22/24 1     
+    19159 Comprehensive Cardiac Screenings - POLSiIgCmEa Tactical Wellness Professional Service0s9/30/23 1
+    19139 Lawson Support & Maintenance Simacor            RFB        08/31/23 1     
+    21177 Library Integrated System SirsiDynix            Sole Source 08/30/26 4    
+    21047 Traffic Barricade Rental Equipment Site Partners LLC/ Site Barricades Interlocal - Fort Wor1t0h/31/23 2
+    22101 Email protection, Email cloud backups, aSnodl iDd oBmoardine rN Ianmc.e System (DNS) filtering DIR 05/17/24 3
+    20117 EPIC's Elevator PM, Inspections & RepaSirouthwest Elevator NCPA 05/31/24 0
+    20119 Elevator PM, Inspections & Repair Southwest Elevator (NCPA 02-98) NCPA 12/31/23 2
+    23033 ADC Hydromulch Materials Space Savers           RFB        03/31/24 4     
+    20092 Telephone Pagers w/ service Spok, Inc                      02/28/24 NA    
+    21019 Radar Equipment       Stalker Radar (Applied Concepts, Inc.) HGAC 03/31/24 0
+    23154 Window Tinting Services (Fleet Services) Starbase Systems Inc. dba Sharp Autoshields RFB 5/31/2024 4
+    21029 Cleaning & Chemical Supplies State Industrial Products TIPS 12/31/23 2    
+    18040 Fiber Restoration Service STC Utility Srv (secondary) RFB  04/30/23 4     
+    23081 PM of Fuel Systems Maintenance, Stovall Commercial Contractors, LLC Buyboard 673-22 06/30/24 1
+    21116 Pavement Marking Service Stripe-A-Zone          RFB        07/31/24 2     
+    21134 Procare ALS 360       Stryker Sales, LLC        Sole Source 11/01/23 8    
+    23026 Inmate Food Services (Prisoner Food) Sunbeam Foods RFB     01/31/24 4     
+    18076 Group Vision Insurance Superior Vision Services, Inc./ Metlife RFP 12/31/23 0
+    21165 Car Wash Service      SuperShine Car Wash       RFB        12/31/23 1     
+    19090 Live & Archived Streaming Swagit                TIPS       04/30/24 0     
+    19058 Street Sweeping Services Sweeping Corporation of America RFB 05/31/24 0   
+    19123 Alteration & Sewing Services Sylvia's Alterations RFB      07/31/24 0     
+    23060 Heavy Duty Tire Repair Service T C Tire LLC dba Texas Commercial Tire RFB 3/31/2024 4
+    22057 Parking Management Systems T2 Systems, Inc.     Sourcewell 03/31/24 1     
+    21169 Gift Card Rewards / Incentive Program Tango Card RFQ (Informal) 12/31/23 3
+     NA  Quarterly Allocations  Tarrant Appraisal District Exempt    09/30/23 NA    
+    4207 Lien Fees              Tarrant County            Exempt     09/30/23 NA    
+    19087 Geotechnical & Material Testing Team Consultants, Inc. (deduct from PO 563)RFQ 05/31/24 0
+    22055 Ground Boxes          Techline Inc.             RFB        02/28/24 3     
+    19044 Landscape Maint - Water Locations Terry Rutland RFB        05/31/23 1     
+    23079 Wellsites Mowing & Grounds MaintenanTceer ry Rutland       04/19/24 4     
+    23024 Landscape Maintenance GSW Nature ParTkerry Rutland RFB     02/28/24 4     
+    22017 Landscape Maint. Channels, Levees, & ETaeserrmy eRnutstland RFB 01/31/24 3
+    22110 HVAC Filters          Tex Air Filter (Air Relief Technologies) BuyBoard 11/30/23 0
+                                                                                    
+                                                                                    
+                                                                                    

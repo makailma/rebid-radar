@@ -1,0 +1,77 @@
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+  CSID 1128Naviline             Central Square            Sole Source 09/30/23 NA   
+    19060 Disaster Debris Hauling Ceres Environmental Services, Inc. RFB 05/31/24 0 
+    21073 Auto Body Repair Services Champion Collision Sport City Auto World )RFB 04/30/24 2
+    23020 Pest Control Services (Secondary) Charles Pest Control Services, Inc. RFB 2/29/2024 4
+    19095 Pest Control Services for EPIC Charles Pest Control Services RFQ (Informal) 05/31/24 0
+    23076 Water Treatment Services Chem-Aqua, Inc         Choice Partners 1/31/2024 4
+    22120 Ice Skate Rink Rental Chill Entertainment       RFB        08/31/23 4     
+    22072 Dental DHMO           Cigna Health              RFB        12/31/23 4     
+    22072 Dental DPPO           Cigna Health              RFB        12/31/23 4     
+    22025 Logo Mat Services at RJC Cintas Corporation     Omnia Partners 10/20/24 0 
+    23065 Uniform Mats & Towel Rentals Cintas Corporation Omnia Partners 05/19/24 3 
+    20148 Agenda Management System (MunicodeC) ivicPlus   RFP        09/30/23 1     
+     NA  Legal Representation   Coats Rose, P.C.          Professional Svc 09/30/23 NA
+    19142 Scrap Metal           Commercial Metals Co.     RFQ (Informal) 08/31/23 1 
+    20126 Occupational, Health, Injury, Drug, & AlCcoohnocle Tntersating RFP 12/31/23 2
+    19057 Traffic Signal Heads  Consolidated Traffic      RFB        04/30/23 1     
+    21112 Traffic Control Devices Consolidated Traffic    HGAC       04/30/23 4     
+    22070 LED Traffic Signal Lamps Consolidated Traffic Controls RFB 03/31/24 3     
+    22146 Water Storage Tank Inspect. & Clean SerCvo.nsor Engineer, LLC dba US Underwater SeRrvFiBces 10/31/23 4
+    23034 Water Utility Warehouse Supplies Core & Main    RFP        03/31/24 4     
+    22014 Learning Management System Cornerstone OnDemand, Inc. GSA  11/30/24 2     
+    21041 Unemployment Cost Management ServicCesorporate Cost Control RFQ (Informal) 02/28/24 2
+    18047 GPS Trackers & Bait Car CovertTrack Group Inc.  Sole Source 11/30/23 0    
+    18073 Compound Pharmaceuticals for Pets Covetrus North America, LLC (WA Butler CoRmFpBany dba ) 05/31/23 0
+    20069 Veterinary Clinic Supplies Covetrus North America, LLC (WA Butler CoRmFpBany dba) 03/31/24 1
+    19047 Police Promotional Testing CPS-HR Consulting    RFB        02/28/24 0     
+    21142 Police Entrance Exams CPS-HR Consulting         RFQ (Informal) 08/31/23 3 
+    21145 Fire Entrance Exams   CPS-HR Consulting         RFQ (Informal) 08/31/23 3 
+    19103 Traffic Signal Cabinets Cubic formerly Trafficware RFB     07/31/23 1     
+    21119 Crack & Joint Sealing Services Curtco           RFB        08/31/24 2     
+    20110 Medical Waste Disposal Cyntox                   RFB        07/15/24 1     
+    21132 Cabling Installation Services Cyson Technology Group RFB   08/31/23 3     
+    19060 Disaster Debris Hauling (Secondary) D&J Enterprises, Inc. RFB 05/31/24 0  
+     NA  Quarterly Allocations  Dallas Appraisal District Exempt     09/30/23 NA    
+     522 Lien Fees              Dallas County             Exempt     09/30/23 NA    
+    22039 Security System Monitoring & Repairs Dallas Security Systems, Inc. Sole Source 11/30/24 2
+    21028 Time Clock System     Data Management/Time Clock Plus TIPS 10/31/23 2     
+    22073 Utility Billing & Printing Dataprose            Interlocal - Plano 02/21/24 8
+    19102 Wrecker Services      Dave's Hi Way Wrecker     RFP        08/31/23 6     
+    22109 UPS Maintenance & Repair DC Group Inc.                     08/31/23 4     
+    19060 Disaster Debris Monitoring DebrisTech           RFB        05/31/24 0     
+    18123 EAP                   Deer Oaks EAP Services, LLC RFP      12/31/23 0     
+    23037 Racial Profiling Services Del Carmen Consulting, LLC Sole Source 01/31/24 4
+    18121 Dell Branded Products and Services Dell Marketing, LP DIR  01/10/24 0     
+    22079 Quality Assurance Review Denise Amber Lee Foundation Professional Service0s9/30/23 4
+    22142 Christmas Decorations, Installations, DisDasFseWm Hbloel i&d aMy aKinintegnsance RFB 09/30/23 4
+    23074 Fence Repair and Replacement (SecondaDryi)amond Fence and Concrete RFB 2/28/2024 4
+     NA  Uptown Rental          Donna Easterling                     09/30/27 5     
+    21001 Overhead Door Maintenance & Repairs Door Tech of Texas RFB 10/31/24 1     
+    22086 Fuel, Diesel & Motor  Douglass Distributing     Interlocal - Tarrant C0o4u/0n6ty/23 4
+    22128 Chlorine Cylinders    DPC Industries            RFB        10/31/23 4     
+    17102 LendIT Book Vending Machine Annual SDu-pTpeocrht International 09/30/23 0 
+    20081 Inductive Loops, Installation of Durable Specialties RFB   03/31/24 1     
+    22051 Traffic Signal & Misc. Traffic ConstructiDonurable Specialties Interlocal - McKinne0y9/17/23 0
+    20042 PSB - HVAC & BMS Services Dyna Ten              RFB        02/29/24 1     
+    18141 Repair & Service for GM Veh Ed Morse Freedom Chevrolet BuyBoard 08/31/23 0
+    18142 Repair & Service for Dodge Veh Ed Morse Freedom Dodge BuyBoard 08/31/23 0 
+    21074 Electrical Maint and Repair Service Ed's Electric RFB      06/30/24 2     
+    21118 ZacTax Data Services  Eight 20 Consulting LLC   Sole Source 05/22/24 2    
+    19157 Website Design, Hosting & Support Eight-28 Web Design (828 Web Design) RFB 10/31/23 2
+     NA  Quarterly Allocations  Ellis Appraisal District  Exempt     09/30/23 NA    
+    20133 Surgery Plus          Employer Direct Healthcare Interlocal - Fort Wor1t2h/31/23 0
+     NA  Britannica Online      Encylopaedia Britannica   Sole Source 12/31/23 2    
+    23050 Asbestos Survey Services Ensolum LLC            RFB        4/30/2024 4    
+    21036 HVAC services         Enviromatic Systems       BuyBoard   11/30/23 0     
+    19089 Annual Software Maintenance EnvisionWare                   07/31/24 2     
+    21123 Jiu-Jitsu for PD (Dallas Co.) Eric Flores Martial Arts RFQ (Informal) 05/31/24 2
+    18006 EMS Field Data Collections & EMS BilliEnSgO S oSfotwluatiroen/Fsirehouse Suite Sole Source 09/30/23 4
+     NA  ArcGIS Software and Maintenance AgreeEmSeRnIt, Inc. (Environmental Systems Research DInIsRtitute, Inc.) 10/29/23 0
+    23040 Monthly Software Subscription Fee EventPro Software Sole Source 11/01/23 2
+                                                                                    
+                                                                                    
+                                                                                    

@@ -1,0 +1,77 @@
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+    21055 Newspaper Advertisment Mcclatchy (Fort Worth Star Telegram ) RFB 03/31/24 2
+    19011 Risk Consultant       Mcgriff Seibels and Williams Professional Service0s8/31/23 0
+    23055 Dectron Dehumidifier PM & Repairs McMillan James Equipment Co. BuyBoard 11/30/23 0
+    19069 Fire & EMS Training Software Medic-CE.com (Career Step, LLC) RFQ (Informal) 02/29/24 0
+    19006 Fire Fighting Foam    Metro Fire Apparatus Specialist RFB  12/31/23 0     
+    20134 Ethanol Free Fuel     Metro Fire Apparatus Specialist RFQ (Informal) 05/31/24 1
+    21106 Locksmith             Michael’s Keys Inc.       RFB        07/31/24 3     
+    22035 CMMS Software         Micromain                 Sole Source 05/14/24 3    
+    20128 Library Books & Related Products Midwest Tape   TXMAS      10/31/23 2     
+    22147 Hoopla Services       Midwest Tape              Sole Source 09/30/23 4    
+    21023 Audio Visual & Event Production Mike Milligan              01/31/24 7     
+    21081 Uniform Services - Fleet Mission Linen          RFQ (Informal) 03/31/24 0 
+    9895 401a Plan              Mission Square Retirement Professional Svc 09/30/23 NA
+    21080 Maint & Repair Motorola Equipment Mobile Communications America BuyBoard 03/31/24 1
+    23049 Professional Engineer or Geoscientist Modern Geosciences RFB 23049 4/30/2024 4
+    20177 Website Quality Assurance Monsido               RFQ (Informal) 03/31/24 0 
+    17044 Astro P25 Infrastructure Network ManagMe Sovtosr &ol aS Syso lMutaioinnts HGAC 12/31/24 0
+    20146 SCBA                  Municipal Emergency Services (MES) Interlocal - Austin 06/20/23 2
+    18077 FSA                   Navia Benefit Solutions   RFP        12/31/23 0     
+    18077 JP                    Navia Benefit Solutions   RFP        12/31/23 0     
+    18031 Facial Recognition Software NEC Corporation of America RFB 08/31/23 0     
+    20000 Utility Cut Services  New Star                  RFB        10/31/23 0     
+    21033 Sidewalk Repairs      New Star                  RFB        01/31/24 2     
+    23085 Concrete Paving (Secondary Supplier) New Star Grading & Paving Co. RFB 03/31/24 4
+    21347 MSAT Satelite Radio service NI Government Services, Inc.   12/03/24 NA    
+     NA  Legal Representation   Nichols Jackson Dillard Hager Professional Service0s9/30/23 NA
+    21158 Pavement Leveling Services Nortex Concrete Lift RFB        10/31/23 3     
+    22143 Water & Wastewater Repair & Replace (INDoIrQth) Texas Contracting RFB 11/30/23 4
+    20122 Software Data License Agreement Nsure, Inc.     Sole Source 05/31/24 3    
+    20068 Office Supplies & Furniture Office Depot        Omnia Partners 06/30/24 NA
+    20746 ClearRec Software for Bank ReconciliatiOonpsen Gov Inc. N/A 02/28/24 NA   
+    21007 Credit Card Payment System OpenEdge             Sole Source 10/31/23 2    
+    22001 Traffic Signs & Sign Blanks Osburn Associates   RFB        11/30/23 3     
+    19062 Digital eBooks        OverDrive, Inc.           RFP        05/31/24 2     
+    20104 Audit & Consulting Services - HIPAA Page, Wolfberg & Wirth, LLC RFP 06/30/24 1
+     NA  Custom Scale & Routing Software Paradigm Software, LLC Sole Source 11/30/23 1
+    21165 Car Wash Service      Parkway Car Wash          RFB        09/30/23 3     
+     NA  PARS                   PARS - Public Agency Retirement Services Exempt 09/30/23 NA
+    19122 Online/IVR Payment Processing ServicesPaymentus Corporation Sole Source 06/30/24 NA
+    21159 Tent Rental - Prairie Lights Peerless Events & Tents RFB   08/31/23 3     
+    23111 Fleet Glass Repair Services (secondary vePnedruonr)a Glass, Inc. dba Glass Doctor of NTX RFB 6/30/2024 4
+    22084 Water Chemicals (Hypochlorite) Petra Chemical - DCC BuyBoard 05/31/23 0   
+    22130 Fuel, Diesel & Motor  Petroleum Traders         Omnia Partners 12/31/23 2 
+    22130 Fuel, Diesel & Motor  Pinnacle Oil              Omnia Partners 12/31/23 2 
+    23176 Mail Inserter Lease   Pitney Bowes              BuyBoard   03/31/28 4     
+    21044 Mail Equipment Lease (SendPro) Pitney Bowes     BuyBoard   12/15/24 0     
+    17039 Postage Meter         Pitney Bowes              BuyBoard   12/15/24 NA    
+     w   Planet Bids            Planet Bids               RFQ (Informal) 05/31/24 3 
+    19037 Golf Cart Lease/Maintenance5yrs +5yrs PNC Bank (EZ Go Textron) RFB 04/30/24 1
+    20159 Lake Parks Golf Cart Lease/MaintenanceP 4N yCr Bank (EZ Go Textron) (formerly Luber)RFB 09/30/24 0
+    22028 Custodial Supplies and Equipment Pollock Investments, Inc. BuyBoard 09/30/23 4
+    21020 PowerDETAILS.com Subscription & CliPenotw LeircDeentsaeils LLC RFP 04/13/24 7
+    20141 Web Based Ticketing System Prekindle            RFP        07/31/24 6     
+    20144 Misc. Printing Services Prestige Business Solutions (Secondary) RFB 10/31/23 2
+    23105 Psychological Testing Services Price, Proctor & Assoc Professional Service0s6/30/24 4
+    20009 SCADA Maint & Repair Service Prime Controls, L.P. (primary) RFB 12/31/23 1
+    19092 ProQA - ESP (P) M System License RenePwriaolrity Dispatch Corp Sole Source 11/10/24 0
+    20485 TxDOT Coordination    Priority Group, Inc.      Professional Service0s9/30/23 2
+    21074 Electrical Maint and Repair Service Prism Electric RFB     06/30/24 2     
+    22138 PHPM 50               Professional Coating Technologies Interlocal - Arlington08/31/24 3
+     NA  Ancestry Library Edition Proquest LLC,                      12/31/23 2     
+    23047 Mosquito ID & Real Time PCR Testing PRP Services LLC dba Municipal Mosquito RFB 23047 3/31/2024 4
+    23022 Ambulance Supplemental Payment ProgrPaumblic Consulting Group Interlocal - Frisco 09/30/23 4
+    23035 Parks Janitorial Services Pure Service Corp     Interlocal - Grapevin0e2/28/24 4
+    22005 Fire Alarm Service for the Epic PYE Barker Fire & Safety TIPS 04/30/24 2  
+    21088 Fire Alarm Services   PYE Barker Fire & Safety formerly (LPS FIRET)IPS 04/30/24 0
+    22074 Appraisal Services - Professional Srv Pyles Whatley Corporation Professional Service0s3/31/24 3
+    21030 Phase "2" Marketing Strategy for Epic CePnytrroal Brand Development 09/30/23 3
+    10043 Group Dental Coverage QCD of America Inc.       RFB        12/31/23 1     
+    20065 EMS Collections Service Quality Asset Recovery, LLC (QAR) RFB 04/30/24 1  
+                                                                                    
+                                                                                    
+                                                                                    
