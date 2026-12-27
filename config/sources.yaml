@@ -4,6 +4,7 @@
 # status: candidate (probed only) | launch (in the daily run) | paused (skipped)
 # kind:   register (structured contract list) | agenda (packets, award letters) | page | api
 # follow: on an HTML page, fetch up to `max` same-host links whose URL or link text matches `match`.
+# note:   why a source is paused, with the run that showed it. A paused source is not requested again.
 
 bot:
   user_agent: "RebidRadarBot/0.1 (+https://makaiacquisitions.com/)"
@@ -16,7 +17,7 @@ sources:
   - id: arlington-contract-list
     agency: City of Arlington
     kind: register
-    status: candidate
+    status: launch
     urls:
       - https://www.arlingtontx.gov/files/assets/city/v/1/finance/documents/purchasing/goods-services-contracts.pdf
 
@@ -26,7 +27,6 @@ sources:
     status: candidate
     urls:
       - https://eagenda.collincountytx.gov/docs/2024/CC/20241021_3016/56888%5FAward%20letter%20CTC%2Epdf
-      - https://eagenda.collincountytx.gov/
 
   - id: mckinney-transparency
     agency: City of McKinney
@@ -41,14 +41,16 @@ sources:
   - id: mckinney-legistar
     agency: City of McKinney
     kind: agenda
-    status: candidate
+    status: paused
+    note: "Run 2026-12-27T0637Z. robots.txt answered 403."
     urls:
       - https://mckinney.legistar.com/
 
   - id: dallas-council-agenda
     agency: City of Dallas
     kind: agenda
-    status: candidate
+    status: paused
+    note: "Run 2026-12-27T0637Z. An index page that points to cityofdallas.legistar.com, whose robots.txt answered 403."
     urls:
       - https://dallascityhall.com/government/Pages/Council-Agenda.aspx
       - https://cityofdallas.legistar.com/
@@ -56,14 +58,16 @@ sources:
   - id: legistar-api-mckinney
     agency: City of McKinney
     kind: api
-    status: candidate
+    status: paused
+    note: "Run 2026-12-27T0637Z. webapi.legistar.com robots.txt answered 403."
     urls:
       - https://webapi.legistar.com/v1/mckinney/matters?$top=5
 
   - id: legistar-api-dallas
     agency: City of Dallas
     kind: api
-    status: candidate
+    status: paused
+    note: "Run 2026-12-27T0637Z. webapi.legistar.com robots.txt answered 403."
     urls:
       - https://webapi.legistar.com/v1/cityofdallas/matters?$top=5
 
@@ -74,7 +78,6 @@ sources:
     kind: page
     status: candidate
     urls:
-      - https://www.collincountytx.gov/government/purchasing/Awards
       - https://eagenda.collincountytx.gov/docs/2025/CC/20251013_3145/58875%5FContract%20Award%20Data%20Sheet%20%2D%202025%2D081%2Epdf
       - https://eagenda.collincountytx.gov/docs/2026/CC/20260608_3210/60227%5FContract%20Data%2Epdf
     follow:
@@ -105,7 +108,8 @@ sources:
   - id: fort-worth-contracts
     agency: City of Fort Worth
     kind: page
-    status: candidate
+    status: paused
+    note: "Run 2026-12-27T0637Z. Pages loaded but hold no contract rows. The award page answered 403 and the bid portal is closed by robots.txt."
     urls:
       - https://www.fortworthtexas.gov/residents/transparency-information/contracts-procurement-transparency
       - https://www.fortworthtexas.gov/departments/finance/purchasing/bids-awarded
@@ -124,7 +128,8 @@ sources:
   - id: richardson-contracts
     agency: City of Richardson
     kind: page
-    status: candidate
+    status: paused
+    note: "Run 2026-12-27T0637Z. robots.txt answered 403."
     urls:
       - https://www.cor.net/government/transparency-initiative/contracts-and-procurement
     follow:
@@ -134,6 +139,16 @@ sources:
   - id: comptroller-star-list
     agency: Texas Comptroller of Public Accounts
     kind: page
-    status: candidate
+    status: paused
+    note: "Run 2026-12-27T0637Z. robots.txt disallows the page."
     urls:
       - https://comptroller.texas.gov/transparency/local/stars/approved.php
+
+  # Added 2026-12-27 after run 2026-12-27T0637Z. Collin County's Awards page links to this list.
+
+  - id: collin-county-active-contracts
+    agency: Collin County
+    kind: register
+    status: candidate
+    urls:
+      - https://collincountytx.ionwave.net/ActiveContractList.aspx
