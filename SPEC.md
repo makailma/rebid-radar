@@ -26,11 +26,16 @@ Working line, used once on the home page: Who holds the contract, what it pays, 
 ## 3. Sources (S)
 
 - S1. Public records only, from the agency's own site or API. No login, no paywall, no way around a block or
-  a rate limit. A 401, 403 or 429 is recorded and never retried. Test: tests/test_probe.py.
+  a rate limit. A 401, 403 or 429 is recorded and never retried, in that run or in a later one. Before it asks
+  an address, a run reads what every earlier run logged for it. Tests: tests/test_probe.py, tests/test_daily.py.
 - S2. robots.txt is read before any other request to a host and obeyed. A host whose robots.txt cannot be read
   is skipped for that run. Test: tests/test_probe.py.
 - S3. One request at a time, with a pause between requests to the same host. The bot names itself and gives a
   contact URL in the User-Agent. Values live in config/sources.yaml.
+- S3a. One address is asked at most once in 20 hours, whoever starts the run. Inside that time a run reads the
+  file the last request stored, makes no request, and marks the document "reused" in its manifest. The time
+  counts from the last real request. The daily schedule is 24 hours apart, so it always asks. This rule came
+  from review 2026-12-27, note N9. Test: tests/test_daily.py.
 - S4. Every fetched file is stored under raw/<source_id>/<sha256>.<ext>, and each fetch appends a line to
   raw/index.jsonl with URL, time, status, bytes and SHA-256. A stored file is never changed or deleted.
 - S5. PDF text is stored page by page under text/<source_id>/<sha256>/page-NNNN.txt. OCR runs only on a page

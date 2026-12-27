@@ -30,6 +30,10 @@ The daily run fetches each launch source that has a parser, stages its rows, and
 - data/staging/<source_id>.jsonl: what the pipeline read. data/records/<source_id>.jsonl: what passed. Only the
   verifier writes data/records/.
 - A source that fails any check is held. Its file in data/records/ stays as it was.
+- A run started less than 20 hours after the last request to an address does not ask again. It reads the stored
+  file and marks the document "reused" in the manifest. Use this to test a code change without asking the agency
+  again. An address that answered 401, 403 or 429 is never asked again. There is no switch to reopen one. That
+  takes a code change and a yes from Makai.
 - On a laptop: `python -m pipeline.daily`, then `python -m verify.verify --run-id <run_id>`. A laptop run is a
   test. Do not commit its runs/ folder.
 
@@ -62,7 +66,8 @@ A FAIL review sets reviews/status.json to "under review". The next build shows t
 2. Do not edit or delete the review, any log, or any raw file.
 3. Fix the cause in code or config, with a test that fails before the fix and passes after it.
 4. A wrong published value: fix the parser or the rule, with a test. The verifier never repairs a record. It
-   holds the whole source until every record passes. Add the case to the corrections log.
+   holds the whole source until every record passes. Add the case to the corrections log,
+   data/corrections.jsonl, one appended line per corrected value. Never edit a line.
 5. The banner comes down only when a later review returns PASS or PASS WITH NOTES and resets status.json.
 6. Record the FAIL and the fix in CHANGELOG.md.
 
@@ -91,3 +96,5 @@ M0 to M4 use no keys. The first secret arrives at M5 for the email service.
 ## Change the bot's contact URL or pace
 
 Edit `bot` in config/sources.yaml. Keep one request at a time and a pause of at least 1 second per host.
+`min_hours_between_asks` is 20 when the file does not set it. Do not set it below 20 for a real run.
+A push that changes config/sources.yaml starts a probe run.
