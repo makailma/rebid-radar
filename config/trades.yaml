@@ -1,6 +1,6 @@
 # Trade names and match words. A record gets a trade when a match word appears in its bid name
-# or description, compared without case. These are starting words. M1 tests them against real rows
-# and records every change in CHANGELOG.md. A trade gets pages once it has 5 sourced rows.
+# or description, compared without case. M1 tested them against the Arlington rows on 2026-12-27 and added
+# seven. Every change is recorded in CHANGELOG.md. A trade gets pages once it has 5 sourced rows.
 #
 # name: the one spelling used on every page.
 # slug: the path under /trades/.
@@ -9,7 +9,8 @@
 trades:
   - name: Mowing and grounds
     slug: mowing-and-grounds
-    match: [mowing, mow, lawn care, lawn maintenance, grounds maintenance, landscape maintenance, landscaping]
+    match: [mowing, mow, lawn care, lawn maintenance, grounds maintenance, grounds maint, landscape maintenance,
+            landscape bed maintenance, landscaping, gardening services, vegetation maintenance]
   - name: Janitorial
     slug: janitorial
     match: [janitorial, custodial, cleaning services]
@@ -27,7 +28,7 @@ trades:
     match: [roofing, roof repair, roof replacement]
   - name: Pest control
     slug: pest-control
-    match: [pest control, extermination, termite]
+    match: [pest control, extermination, termite, mosquito control]
   - name: Fencing
     slug: fencing
     match: [fencing, fence]
@@ -36,7 +37,7 @@ trades:
     match: [painting, painter]
   - name: Concrete and paving
     slug: concrete-and-paving
-    match: [concrete, paving, asphalt, sidewalk]
+    match: [concrete, paving, asphalt, sidewalk, crack sealing, pavement leveling]
   - name: Tree trimming
     slug: tree-trimming
     match: [tree trimming, tree removal, tree maintenance, arborist]
