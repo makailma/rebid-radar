@@ -1,0 +1,60 @@
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+          GASB   87  Lease  Policy                                                  
+                                                                                    
+                                                                                    
+              amount equivalent to the value of the asset. Examples of nonfinancial assets include
+              buildings, land, vehicles, and equipment. Any agreement that meets this definition will be
+              accounted for under the lease guidance, unless specifically excluded. 
+                                                                                    
+              Under GASB Statement 96, a SBITA is a contract or agreement which conveys control of
+              the right to use another party’s IT software alone, or in combination with tangible capital
+              assets (underlying IT assets), as specified in the contract/agreement for a period of time in an
+              exchange or exchange-like transaction, for an amount equivalent to the value of the asset.
+              Any agreement that meets this definition will be accounted for under the lease guidance,
+              unless specifically excluded.                                         
+                                                                                    
+              A. Lessee Accounting                                                  
+                                                                                    
+                 1. A lessee will recognize a lease liability and a lease asset at the commencement of
+                   the lease term, unless the lease is a short-term lease or it transfers ownership of the
+                   underlying asset.                                                
+                                                                                    
+                 2. The lease liability will be measured at the present value of payments expected to be
+                   made during the lease term (less any lease incentives). The lease asset will be
+                   measured at the amount of the initial measurement of the lease liability, plus any
+                   payments made to the lessor at or before the commencement of the lease term and
+                   certain direct costs.                                            
+                                                                                    
+                 3. A lessee will reduce the lease liability as payments are made and recognize an
+                   outflow of resources (for example, expense) for interest on the liability. The lessee
+                   will amortize the lease asset in a systematic and rational manner over the shorter of
+                   the lease term or the useful life of the underlying asset.       
+                                                                                    
+                 4. The notes to financial statements will include a description of leasing arrangements,
+                   the amount of lease assets recognized, and a schedule of future lease payments to
+                   be made.                                                         
+                                                                                    
+              B. Lessor Accounting                                                  
+                                                                                    
+                 1. A lessor will recognize a lease receivable and a deferred inflow of resources at the
+                   commencement of the lease term, with certain exceptions for leases of assets held as
+                   investments, certain regulated leases, short-term leases, and leases that transfer
+                   ownership of the underlying asset.                               
+                 2. A lessor will not derecognize the asset underlying the lease. The lease receivable will
+                                                                                    
+                   be measured at the present value of lease payments expected to be received during
+                   the lease term.                                                  
+                 3. The deferred inflow of resources will be measured at the value of the lease
+                   receivable plus any payments received at or before the commencement of the lease
+                   term that relate to future periods.                              
+                                                                                    
+                 4. A lessor will recognize interest revenue on the lease receivable and an inflow of
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                      2 | Pa ge     

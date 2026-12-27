@@ -1,0 +1,60 @@
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+          Commodity                                                                 
+          Purchases                                                                 
+          Limits   Important: If cumulative purchases from a single commodity code are
+                   anticipated to exceed $50,000 in a fiscal year, then formal competitive bidding
+                   is required and an annual term contract is established. Cumulative purchases
+                   include countywide purchases, and are not limited to department requirements.
+                                                                                    
+          Violations and                                                            
+          Penalties   Intentionally separating purchases or invoices to avoid the competitive
+                      procurement requirement is a violation of law, and a Class B misdemeanor for
+                      purchases over $50,000.                                       
+                                                                                    
+                              Open Market Requisition Checklist                     
+                                                                                    
+          Step                            Reference Source:                         
+                                                                                    
+          Identify the commodity and sub-commodity Oracle system (purchasing module for
+          code for the item(s) to determine the commodity/sub-commodity and financial
+          accounting line item(s) to be used and ensure module for account line item balances)
+          that there are sufficient budgeted funds                                  
+          available. Perform budget transfer is                                     
+          necessary, before submitting requisition.                                 
+          Find the desired item(s) and obtain the Vendor catalog, Internet research 
+          following information:                                                    
+          • Manufacturer Name (e.g. Dell) Helpful hint: Copy the model description  
+          • Model Number (e.g. Pentium Series II, information from the source and either type it
+            model number 135867)          in the requisition or forward via interoffice
+          • Unit of measure (e.g. each)   mail or email to purchasing. Also, identify
+          • Unit price, quantity, and total price where you got the information (e.g. Office
+                                          Depot catalog p. 22 or online at          
+          • Item description (complete description                                  
+                                          222.officedepot.com, item xxx)            
+            with as much detail as possible)                                        
+          Obtain the full description for the item(s) Vendor catalog, Internet research
+          being purchased. Example of full                                          
+          description (file cabinet):                                               
+          File Cabinet, Vertical, 2 Drawer, Letter Size                             
+          Color: Steel Gray                                                         
+          Shipping Weight: 320 lb.                                                  
+          MFG: FireKing P/N FK25                                                    
+          (seen online at Office Depot catalog)                                     
+          Check the vendor name to see if the vendor Oracle Purchasing module       
+          exists in the Oracle system and verify the (requisition function)         
+          vendor number. If the vendor does not exist,                              
+          obtain the following to enter into requisition                            
+          comments:                                                                 
+          • Vendor name                                                             
+          • Vendor address                                                          
+          • Vendor telephone number                                                 
+          • Vendor point of contact (who you talked                                 
+            with to get product information)                                        
+          • HUB status (ethnicity, gender, expiration                               
+                                                                                    
+                                                                         32         
+                                 Dallas County Purchasing Department                
+                                                                                    

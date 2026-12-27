@@ -1,0 +1,32 @@
+{"event": "start", "run_id": "2026-12-27T0637Z", "step": "probe", "ts": "2026-12-27T06:37:30Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0637Z", "step": "fetch:arlington-contract-list", "ts": "2026-12-27T06:37:30Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 1}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "fetch:arlington-contract-list", "ts": "2026-12-27T06:37:37Z"}
+{"detail": {"urls": 2}, "event": "start", "run_id": "2026-12-27T0637Z", "step": "fetch:collin-county-eagenda", "ts": "2026-12-27T06:37:37Z"}
+{"detail": {"failed": 1, "status": "ok", "stored": 1}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "fetch:collin-county-eagenda", "ts": "2026-12-27T06:37:43Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0637Z", "step": "fetch:mckinney-transparency", "ts": "2026-12-27T06:37:43Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 3}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "fetch:mckinney-transparency", "ts": "2026-12-27T06:37:54Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0637Z", "step": "fetch:mckinney-legistar", "ts": "2026-12-27T06:37:54Z"}
+{"detail": {"failed": 1, "status": "nothing_stored", "stored": 0}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "fetch:mckinney-legistar", "ts": "2026-12-27T06:37:54Z"}
+{"detail": {"urls": 2}, "event": "start", "run_id": "2026-12-27T0637Z", "step": "fetch:dallas-council-agenda", "ts": "2026-12-27T06:37:54Z"}
+{"detail": {"failed": 1, "status": "ok", "stored": 1}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "fetch:dallas-council-agenda", "ts": "2026-12-27T06:37:57Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0637Z", "step": "fetch:legistar-api-mckinney", "ts": "2026-12-27T06:37:57Z"}
+{"detail": {"failed": 1, "status": "nothing_stored", "stored": 0}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "fetch:legistar-api-mckinney", "ts": "2026-12-27T06:37:57Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0637Z", "step": "fetch:legistar-api-dallas", "ts": "2026-12-27T06:37:57Z"}
+{"detail": {"failed": 1, "status": "nothing_stored", "stored": 0}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "fetch:legistar-api-dallas", "ts": "2026-12-27T06:37:57Z"}
+{"detail": {"urls": 3}, "event": "start", "run_id": "2026-12-27T0637Z", "step": "fetch:collin-county-awards", "ts": "2026-12-27T06:37:57Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 3}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "fetch:collin-county-awards", "ts": "2026-12-27T06:38:05Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0637Z", "step": "fetch:dallas-county-master-contracts", "ts": "2026-12-27T06:38:05Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 5}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "fetch:dallas-county-master-contracts", "ts": "2026-12-27T06:38:27Z"}
+{"detail": {"urls": 2}, "event": "start", "run_id": "2026-12-27T0637Z", "step": "fetch:tarrant-county-contracts", "ts": "2026-12-27T06:38:27Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 3}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "fetch:tarrant-county-contracts", "ts": "2026-12-27T06:38:42Z"}
+{"detail": {"urls": 2}, "event": "start", "run_id": "2026-12-27T0637Z", "step": "fetch:fort-worth-contracts", "ts": "2026-12-27T06:38:42Z"}
+{"detail": {"failed": 2, "status": "ok", "stored": 4}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "fetch:fort-worth-contracts", "ts": "2026-12-27T06:39:06Z"}
+{"detail": {"urls": 2}, "event": "start", "run_id": "2026-12-27T0637Z", "step": "fetch:dallas-procurement", "ts": "2026-12-27T06:39:06Z"}
+{"detail": {"failed": 0, "status": "ok", "stored": 2}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "fetch:dallas-procurement", "ts": "2026-12-27T06:39:11Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0637Z", "step": "fetch:richardson-contracts", "ts": "2026-12-27T06:39:11Z"}
+{"detail": {"failed": 1, "status": "nothing_stored", "stored": 0}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "fetch:richardson-contracts", "ts": "2026-12-27T06:39:11Z"}
+{"detail": {"urls": 1}, "event": "start", "run_id": "2026-12-27T0637Z", "step": "fetch:comptroller-star-list", "ts": "2026-12-27T06:39:11Z"}
+{"detail": {"failed": 1, "status": "nothing_stored", "stored": 0}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "fetch:comptroller-star-list", "ts": "2026-12-27T06:39:11Z"}
+{"event": "start", "run_id": "2026-12-27T0637Z", "step": "manifest", "ts": "2026-12-27T06:39:11Z"}
+{"detail": {"status": "ok"}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "manifest", "ts": "2026-12-27T06:39:11Z"}
+{"detail": {"sources_stored": 9, "sources_total": 14, "status": "ok"}, "event": "end", "run_id": "2026-12-27T0637Z", "step": "probe", "ts": "2026-12-27T06:39:11Z"}

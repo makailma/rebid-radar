@@ -1,0 +1,60 @@
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+          GASB   87  Lease  Policy                                                  
+                                                                                    
+                                                                                    
+                 1. Fixed payments.                                                 
+                                                                                    
+                 2. Variable payments that depend on an index or rate, initially measured
+                   using the index or rate as of the lease term’s commencement.     
+                                                                                    
+                 3. Variable payments that are fixed in substance.                  
+                                                                                    
+                 4. RVG payments that are fixed in substance.                       
+                                                                                    
+                 5. Any lease incentives payable to the lessee.                     
+                                                                                    
+                                                                                    
+                                                                                    
+          XI. Payments                                                              
+                                                                                    
+              A. Types of Payments Relevant to Lease Accounting                     
+                                                                                    
+                 1. Fixed payments.                                                 
+                                                                                    
+                 2. Variable payments that depend on an index or rate, initially measured
+                   using the index or rate as of the lease term’s commencement.     
+                                                                                    
+                 3. Variable payments that are fixed in substance.                  
+                                                                                    
+              B. Lessee Payments                                                    
+                                                                                    
+                 Fixed rate payment is an unchanging rate charged on a liability, such as a loan or
+                 mortgage and receivable, such as a rent from a property owned. It might apply during
+                 the entire term of the loan or for just part of the term, but it remains the same throughout
+                 a set period.                                                      
+                                                                                    
+                 Variable payment depends on the lessee’s future performance or usage of the underlying
+                 asset do not have a baseline measurement at lease term commencement and are excluded
+                 from the initial liability, e.g., copier lease payments contingent on copier usage or rental
+                 car payments dependent on miles incurred. However, any minimum guarantee amounts
+                                                                                    
+                 or other portions of variable payments that are fixed in substance, i.e., they can be readily
+                 measured, are to be included in the lease liability.               
+                                                                                    
+              C. Lessor Payments                                                    
+                                                                                    
+                 Fixed rate payment will record a lease receivable and recognize inflows of resources, e.g.,
+                 revenue, at the time a not-fixed-in-substance RVG’s guarantee payment is required as
+                 agreed to by the lessee and lessor and the amount can be reasonably estimated. Amounts
+                 to be received for the exercise price of a purchase option or penalty for lease termination
+                 will be recognized as a receivable and an inflow of resources, e.g., revenue, when those
+                 options are exercised.                                             
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                      8 | Pa ge     

@@ -1,0 +1,60 @@
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+          GASB   87  Lease  Policy                                                  
+                                                                                    
+                                                                                    
+              A leased asset will be amortized in a systematic and rational manner over the shorter of the
+              lease term or the useful life of the underlying asset. The amortization of the leased asset will
+              be reported as an inflow or outflow of resources (for example, amortization expense), which
+              may be combined with depreciation expense related to other capital assets for financial
+              reporting purposes.                                                   
+                                                                                    
+                                                                                    
+                                                                                    
+          X.  Initial Measurement                                                   
+                                                                                    
+              A. Lease Liability                                                    
+                                                                                    
+                                                                                    
+                 For all leases meeting the GASB standard, the lessee will record a lease liability. The
+                 lease liability will be measured at the present value of future lease payments expected to
+                 be made during the lease term and include the following:           
+                                                                                    
+                 1. Fixed payments which are payments established at specific amounts in the lease
+                   contract for which the lessee is obligated to make.              
+                                                                                    
+                 2. Variable payments that depend on an index or rate; such as the Consumer Price Index
+                   (CPI) or a market interest rate—initially measured using the index or rate as of the
+                   lease term’s commencement and assumed to stay in effect throughout the lease term.
+                                                                                    
+                 3. Variable payments that are fixed in substance.                  
+                 4. Amounts that are reasonably certain of being required to be paid by the lessee
+                   under residual value guarantees (RVG).                           
+                                                                                    
+                 5. The exercise price of a purchase option if it is reasonably certain that the
+                                                                                    
+                   lessee will exercise that option.                                
+                                                                                    
+                 6. Payments for penalties for terminating the lease if the lease term reflects the
+                   lessee exercising (1) an option to terminate the lease or (2) a fiscal funding or
+                   cancellation clause.                                             
+                                                                                    
+                 7. Any lease incentives receivable from the lessor.                
+                                                                                    
+                 8. Any other payments that are reasonably certain of being required based on an
+                   assessment of all relevant factors.                              
+                                                                                    
+              B. Lease Receivable                                                   
+                                                                                    
+                 A lessor initially will measure the lease receivable at the present value of lease payments
+                 expected to be received during the lease term, reduced by any provision for estimated
+                 uncollectible amounts. Measurement of the lease receivable include the following:
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                      7 | Pa ge     

@@ -1,0 +1,60 @@
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+            date)                                                                   
+          Identify shipping and delivery information Oracle Purchasing module       
+          including:                      (requisition function)                    
+          • Date required                                                           
+          • Shipping (determine if it is included in                                
+            price of is a separate item)                                            
+          • Department point of contact to whom item                                
+            will be delivered                                                       
+          • The “Ship to” location                                                  
+          • Any specific delivery instructions                                      
+                                                                                    
+            (location, time of day, etc.)                                           
+          • Any special options that are available, but                             
+            not part of description (color, fabric, etc.)                           
+                                                                                    
+                      Development of Specifications of Open Market Purchases        
+                                                                                    
+          Definition A specification is a concise description of goods or services that user departments
+                   seek to buy and the requirements the vendor must meet to be considered for the
+                   award. A specification may include requirements for testing, inspection, preparing
+                   any goods or services for delivery, or installing them for use. The specification is
+                   the total description of the goods and services to be purchased. 
+                                                                                    
+          Purpose  The primary purposes of any specification is to provide vendors with firm criteria
+                   about a minimum standard acceptable for goods or services by providing
+                   reasonable tests and inspections to determine their acceptability and to provide
+                                                                                    
+                   purchasing personnel with clear guidelines from which to purchase. As a result,
+                   the specification also:                                          
+                                                                                    
+                •   promotes competitive procurement; and                           
+                •   provides a means to make an equitable award to the lowest and best bid from a
+                    responsible bidder.                                             
+                                                                                    
+          Preparation In writing specifications, user departments are encouraged to obtain an existing
+                   specification before starting to write a new one. The existing specification
+                   can provide ideas and examples that can be customized for Dallas County
+                   purposes. The user department should contact the Purchasing Office for
+                   assistance in obtaining existing specifications to facilitate the
+                   specification development process.                               
+                                                                                    
+                                                                                    
+                   There are numerous sources for specifications. These include other
+                   governments, professional trade associations, professional purchasing
+                   associations and user knowledge. Some specification libraries that are available
+                   include:                                                         
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                         33         
+                                 Dallas County Purchasing Department                
+                                                                                    
