@@ -2,6 +2,26 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-27, kickoff chat continued: G1 runs, trade words, Dallas (Builder, Fable 5.2)
+
+Failed
+- Dallas reports cannot be read by rule. Each entry names its vendor inside a sentence. They wait for the
+  Extractor at M4, as Fort Worth does. Until then only Arlington is published.
+- 283 of 338 verified rows still match no trade. 5 trades have 5 rows or more.
+- G1 is open. The Reviewer pass on 15 records has not happened.
+
+Passed
+- 6 daily runs on the runner, all passed: 2026-12-27T0751Z, 0757Z, 0759Z, 0803Z, 0804Z, 0806Z. The last 3 ran
+  on the final M1 code and config. Each read 339 rows, verified 338 and dropped 1 with a reason.
+- config/trades.yaml: 7 match words added after reading every unmatched bid name. Mowing and grounds: grounds
+  maint, landscape bed maintenance, gardening services, vegetation maintenance. Pest control: mosquito control.
+  Concrete and paving: crack sealing, pavement leveling. Rows with a trade went from 47 to 55. No word removed.
+- The pipeline's trade matcher and the verifier's own matcher agree on all 338 rows.
+
+Blocked on Makai
+- Nothing. One offer, not built: add trades for work the list holds and the 12 trades miss (fire protection,
+  doors and glass, generators, irrigation, street sweeping).
+
 ## 2026-12-27, kickoff chat continued: M1 for Arlington (Builder, Fable 5.2)
 
 The model plan names Opus 5.6 at Extra high for M1 coding. This chat ran on Fable 5.2.
