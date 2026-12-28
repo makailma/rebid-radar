@@ -2,6 +2,28 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-28, Driver run 2: today's scheduled run is late, G1 waits
+
+Step taken: "Next step" 1, 2 and 4, read the runs, count for G1, record repo growth. No code, config, spec or
+data changed.
+
+Failed
+- The daily run due at 11:07 UTC had not started at 12:48 UTC. This is the second day it is late.
+- G1 stays open. Count unchanged: 2 of 3 runs, 1 of 2 from the schedule, 0 of 1 with a real request. This is not
+  a gate failure. The failure count stays at 1.
+
+Passed
+- 152 tests on main at 9707f21, in the Driver's workspace.
+- Run 2026-12-27T1722Z checked again on a private copy: V1 to V5 pass, the parser gives the staged file byte for
+  byte, the published file differs only in the verified flag, and all 14 output hashes match. 339 rows in, 333
+  published, 6 dropped with reasons.
+- A rehearsal of the next run on a private copy, with a stub in place of Arlington's site: it asks for the file,
+  V1 to V5 pass, no record changes. It does not count for G1.
+- Repo growth: the scheduled run added 13,699 bytes (STATE.md R-3).
+
+Blocked on Makai
+- Nothing.
+
 ## 2026-12-27, kickoff chat continued: the schedule fired, Makai answered D1 and D2 (Builder, Fable 5.2)
 
 No code, config, spec or data changed.

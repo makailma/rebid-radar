@@ -3,8 +3,7 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-27, by the Builder in the kickoff chat, 20:30 UTC, after scheduled run 2026-12-27T1722Z
-and Makai's answers to D1 and D2.
+Last updated: 2026-12-28, 12:50 UTC, by the Driver (run 2). The scheduled run of 2026-12-28 had not started yet.
 
 ## Driver status
 
@@ -14,6 +13,12 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 - Phase: M1 Registers. The first G1 review returned FAIL on 2026-12-27. See reviews/2026-12-27.md. The fix is
   built, tested and pushed. G1 now waits for runs on the fixed code, then a second review.
+- 2026-12-28, 12:48 UTC: the run due at 11:07 UTC today has not started. The G1 count is unchanged at 2 of 3. Not a
+  gate failure. Yesterday's run started 6 hours 13 minutes late. The Builder's chat checks again at 18:30 UTC.
+- Checked on 2026-12-28, on private copies. Run 2026-12-27T1722Z: V1 to V5 pass again, the parser gives the staged
+  file byte for byte, all 14 output hashes match. A rehearsal of the next run, with a stub in place of Arlington's
+  site and the stored PDF as its answer: the run asks instead of reading the stored file, V1 to V5 pass, no record
+  changes. It does not count for G1. It does not show what Arlington's site will answer or that the file is the same.
 - The schedule fires, late. The run due on 2026-12-27 at 11:07 UTC started at 17:20 UTC, 6 hours 13 minutes
   late. It is run 2026-12-27T1722Z and it passed: 339 rows in, 333 verified, 6 dropped, V1 to V5 pass, no
   record changed. It read the stored file, because the last request to Arlington was under 20 hours before.
@@ -229,8 +234,9 @@ Read from GitHub's docs on 2026-12-26.
   (contact_patterns). If Makai wants them out of public view, the repo goes private and staging moves off
   free Pages.
 - R-3. Repo size. Daily raw files add up toward the 1 GB guide. Files are stored by hash, so an unchanged
-  file adds nothing to raw/. Measured 2026-12-27: raw/ 26.4 MB, text/ 2.2 MB, all git history packed 17 MB. A
-  daily run on an unchanged file adds a run folder of 12 to 14 KB. That is about 5 MB a year (computed: 13.7 KB x
+  file adds nothing to raw/. Measured 2026-12-28: raw/ 26.4 MB, text/ 2.2 MB, runs/ 0.6 MB, data/ 1.2 MB, all git
+  history packed 17 MB. A daily run on an unchanged file adds a run folder of 12 to 14 KB. Run 2026-12-27T1722Z
+  added 13,699 bytes and nothing to raw/, text/ or data/. That is about 5 MB a year (computed: 13.7 KB x
   365). A changed Arlington file adds about 0.4 MB. The manifest does not record growth, though this line once
   said so. Adding it changes pipeline/, so it waits until G1 closes.
 - R-4. The Legistar sites and API answered 403 to the bot in every round, for McKinney and Dallas. That route is
