@@ -2,6 +2,23 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-28, kickoff chat continued: three start times for the daily run (Builder, Fable 5.2)
+
+Failed
+- The scheduled run due at 11:07 UTC had not started at 18:31 UTC, 7 hours 24 minutes late. GitHub showed no run
+  queued or in progress. Yesterday's was 6 hours 13 minutes late.
+- G1 stays open. Count unchanged: 2 of 3 runs, 1 of 2 from the schedule, 0 of 1 with a real request.
+
+Changed
+- .github/workflows/daily.yml: two more start times, 15:37 and 20:37 UTC, beside 11:07 UTC. Two lines.
+  The 20-hour rule already keeps a day to one request to the agency. A run that finds a fresh request reads
+  the stored file. RUNBOOK.md matches.
+- Nothing in pipeline/, verify/ or config/ changed, so the G1 count stands. Tests not run again: no file they
+  read changed since 152 passed on 2026-12-27.
+
+Blocked on Makai
+- Nothing.
+
 ## 2026-12-28, Driver run 2: today's scheduled run is late, G1 waits
 
 Step taken: "Next step" 1, 2 and 4, read the runs, count for G1, record repo growth. No code, config, spec or

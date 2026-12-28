@@ -6,7 +6,12 @@ name: daily
 
 on:
   schedule:
-    - cron: "7 11 * * *" # 11:07 UTC, every day
+    # GitHub can start a scheduled run hours late, or drop it. Three start times a day give it three chances.
+    # Only a run that finds the last request to an address 20 hours old asks the agency. The others read the
+    # stored file and ask nothing (SPEC.md S3a).
+    - cron: "7 11 * * *" # 11:07 UTC
+    - cron: "37 15 * * *" # 15:37 UTC
+    - cron: "37 20 * * *" # 20:37 UTC
   workflow_dispatch:
 
 permissions:

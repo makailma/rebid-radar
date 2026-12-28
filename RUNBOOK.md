@@ -22,7 +22,10 @@ The probe fetches every source in config/sources.yaml that is not paused, from t
 
 The daily run fetches each launch source that has a parser, stages its rows, and runs the verifier.
 
-- It runs at 11:07 UTC every day. To start it by hand: on GitHub, Actions, daily, Run workflow. Or:
+- It has three start times every day: 11:07, 15:37 and 20:37 UTC. GitHub can start a run hours late or drop
+  it, so one day can show one, two or three runs. Only one of them asks the agency. The others read the
+  stored file and are marked "reused". A day with no run at all: check Actions, then STATE.md R-17.
+  To start it by hand: on GitHub, Actions, daily, Run workflow. Or:
   `gh api -X POST repos/makailma/rebid-radar/actions/workflows/daily.yml/dispatches -f ref=main`
 - It commits as "run <run_id>: daily, verifier success" or "verifier failure". A failure also fails the job.
 - runs/<run_id>/manifest.json: what was fetched, rows in, staged and dropped, each drop with its reason.

@@ -3,7 +3,8 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-28, 12:50 UTC, by the Driver (run 2). The scheduled run of 2026-12-28 had not started yet.
+Last updated: 2026-12-28, by the Builder in the kickoff chat, 18:40 UTC. Today's scheduled run had not started.
+The daily run now has three start times.
 
 ## Driver status
 
@@ -13,8 +14,12 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 - Phase: M1 Registers. The first G1 review returned FAIL on 2026-12-27. See reviews/2026-12-27.md. The fix is
   built, tested and pushed. G1 now waits for runs on the fixed code, then a second review.
-- 2026-12-28, 12:48 UTC: the run due at 11:07 UTC today has not started. The G1 count is unchanged at 2 of 3. Not a
-  gate failure. Yesterday's run started 6 hours 13 minutes late. The Builder's chat checks again at 18:30 UTC.
+- 2026-12-28, 18:31 UTC: the run due at 11:07 UTC today has not started, 7 hours 24 minutes after its time.
+  GitHub shows no run queued or in progress. The G1 count is unchanged at 2 of 3. Not a gate failure.
+  Yesterday's run started 6 hours 13 minutes late.
+- Fix, 2026-12-28: the daily run now has three start times, 11:07, 15:37 and 20:37 UTC. One line each in
+  .github/workflows/daily.yml. No change to pipeline/, verify/ or config/, so the count stands. The Builder's
+  chat checks again on 2026-12-29 at 00:30 UTC.
 - Checked on 2026-12-28, on private copies. Run 2026-12-27T1722Z: V1 to V5 pass again, the parser gives the staged
   file byte for byte, all 14 output hashes match. A rehearsal of the next run, with a stub in place of Arlington's
   site and the stored PDF as its answer: the run asks instead of reading the stored file, V1 to V5 pass, no record
@@ -53,7 +58,8 @@ One step per run, in this order:
 
 1. Read the daily runs since 2026-12-27T1722Z. Each is a commit named "run <run_id>: daily, verifier <outcome>".
    List scheduled runs with `gh api 'repos/makailma/rebid-radar/actions/runs?event=schedule'`.
-   - The schedule can be hours late (R-17). A late run counts like any other, if it passes.
+   - The schedule can be hours late (R-17). A late run counts like any other, if it passes. Since 2026-12-28
+     there are three start times a day. Any of them is a run started by the schedule.
    - Do not start runs by hand to fill the count. They do not count as scheduled.
    - No scheduled run for 2 days in a row: write the evidence here and tell Makai the schedule does not fire.
    - If a run failed, read runs/<run_id>/checks.json and fix the cause with a test before anything else. Never
@@ -61,9 +67,9 @@ One step per run, in this order:
 2. Count runs for G1. The rule, set after review note N2: 3 straight passing runs on the fixed code, at least 2
    of them started by the schedule, and at least 1 of those with a real request to the agency (the document is
    not marked "reused" in the manifest). Count now: 2 of 3 runs (0911Z by hand, 1722Z by the schedule), 1 of 2
-   from the schedule, 0 of 1 with a real request. The scheduled run of 2026-12-28 meets the count if it passes.
+   from the schedule, 0 of 1 with a real request. The next scheduled run meets the count if it passes.
    Its request is real: the last one to Arlington was at 2026-12-27 08:06 UTC, over 20 hours before.
-   The Builder's chat checks for that run on 2026-12-28 after 18:30 UTC, because the Driver starts at 12:43 UTC
+   The Builder's chat checks for that run on 2026-12-29 at 00:30 UTC, because the Driver starts at 12:43 UTC
    and can miss a late run. Whoever asks for the review writes "Second review asked" with the date in the G1
    row first. If that line is there, do not ask again.
 3. When the count is met, ask the project's coordinator for a new Reviewer session for gate G1, on Fable 5.2 at
@@ -86,7 +92,8 @@ One step per run, in this order:
 
 How the daily run works: pipeline/daily.py fetches, reads and writes data/staging/. verify/verify.py checks
 every staged record and writes runs/<run_id>/checks.json. It alone writes data/records/, and only for a source
-where every check passed. A source that fails keeps its last good records. The run is at 11:07 UTC every day.
+where every check passed. A source that fails keeps its last good records. The run has three start times a
+day, 11:07, 15:37 and 20:37 UTC. Only a run that finds the last request 20 hours old asks the agency.
 
 An entry counts as active only if its end date is on or after the as-of date. A past end date is shown as past.
 It does not prove the contract ended, because a renewal may not be in the file yet.
@@ -189,6 +196,7 @@ Makai's own accounts. Subscriber data never enters the repo. Everything fetched 
 | 2026-12-27 | Launch agencies | Arlington, Dallas, Fort Worth. | Pack default: most rows with vendor, amount and end date. |
 | 2026-12-27 | Extra probe rounds | 5 rounds, not the 2 planned. | After round 2 only Arlington had complete rows. |
 | 2026-12-26 | Driver time | 12:43 UTC daily, which is 6:43 AM Central. | Makai is on Central time. The daily run is at 11:07 UTC, before it. |
+| 2026-12-28 | Daily start times | Three a day: 11:07, 15:37 and 20:37 UTC. | The run of 2026-12-27 started 6 hours late and the run of 2026-12-28 had not started after 7. Makai, 2026-12-27: fix what fails, simply. The 20-hour rule keeps it to one request a day. Cost: up to 2 more small run folders a day. |
 | 2026-12-27 | A failed record | Holds its whole source at the last good records. | Pack rule: all checks pass or nothing publishes. The unit is the source, per the pack's line on a failed source. |
 | 2026-12-27 | A row the tools cannot agree on | Dropped by the pipeline with a reason, before the verifier. | A second PDF reader (pypdf) must show the row's cells in order. Costs 1 of 339 Arlington rows. |
 | 2026-12-27 | Second reading in V2 | Replaced after the review. The verifier reads the raw file with PDFium, cell by cell along the drawn grid. | The first version used pypdf and a word-order search. The Reviewer got ten kinds of damage past it. |
@@ -276,6 +284,9 @@ Read from GitHub's docs on 2026-12-26.
   What it touches: the Driver starts at 12:43 UTC and will miss a late run until the next day. A dropped day
   could break the 14 straight runs at G3 and the 30 days at the finish line. Before M3 starts, decide how a dropped
   day counts and whether the Driver may start a missed run. A threshold cannot change once its phase begins (G-1).
+  2026-12-28: second day late, so the daily run got three start times a day. If a whole day still passes with
+  no scheduled run, the next step is a start from outside GitHub's schedule. That needs a rule for how such a
+  run counts at G1 and G3, written before it is used.
 
 - R-18. A late scheduled run and an on-time run the next day can be under 20 hours apart. The second one then
   reads the stored file and asks Arlington nothing, so a new file is seen a day later. SPEC.md S3a says the
