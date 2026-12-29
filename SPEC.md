@@ -218,6 +218,21 @@ and `/alerts/` once M5 starts.
 - W12. A FAIL review sets reviews/status.json to "under review", and the next build shows an "under review"
   banner on every page until a later review clears it.
 - W13. The site that is on makaiacquisitions.com today stays untouched on its present host until go-live.
+- W14. A contract table with more than 10 rows has filters above it: a search box, the end-date status, the
+  trade label, the agency once two are read, and the row order. One script file served from the site does it.
+  It hides rows and moves rows. It never changes a value. A line says how many rows show out of how many.
+  With scripts off the controls do not show and every row does, so W10 and A7 hold. Makai asked for filters
+  on 2026-12-29.
+- W15. A row with a begin date and an end date read has a term bar drawn from those two dates. Every bar in
+  a table is on one time scale, from January 1 of the year before the as-of date to December 31 three years
+  after it, with a line at the as-of date. A row with a date missing has no bar. The bar is a drawing from
+  verified data under hard rule 9, and it carries its two dates so a check can redraw it.
+- W16. Type is Source Serif 4 for text and IBM Plex Mono for amounts, dates and contract numbers, served from
+  the site with their SIL Open Font License 1.1 texts beside them. No page asks another site for a font, a
+  script, a style or an image.
+- W17. Yellow marks a quote. In a table it marks the two figures a bidder reads first, the amount and the end
+  date, and the table says so. The stamp color is used for the as-of date, the as-of line on a term bar and
+  the under-review banner, and for nothing else.
 
 ## 8. Writing for AI search (A)
 
@@ -227,7 +242,9 @@ and `/alerts/` once M5 starts.
   {end date}."
 - A3. Buyer words sit beside the agency's own bid name and contract number.
 - A4. The price and who it is for are stated: free to read, alerts about $19 a month, next to what the
-  alternatives cost.
+  alternatives cost. Until alerts are built and their gate has closed (M5), no page states an alert price or
+  says an alert exists. Pages say free to read and nothing more. Makai, 2026-12-29: "it shouldnt be promising
+  something that isnt able to be truly implemented".
 - A5. Every row links to its record and page. Every page shows its as-of date and run ID.
 - A6. One spelling for each agency, vendor and trade on every page.
 - A7. All rows are shown. No teaser.
