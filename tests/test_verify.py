@@ -341,7 +341,70 @@ def row_pointer_with_an_extra_claim(case):
     edit_records(case, change)
 
 
+def trade_label_left_out(case):
+    """Found by the Builder's sweep on 2026-12-29: the label could be removed and V4 passed."""
+    def change(records):
+        del records[pick(records, lambda r: r["trade"]["value"])]["trade"]
+    edit_records(case, change)
+
+
+def trade_label_with_other_inputs(case):
+    def change(records):
+        records[0]["trade"]["inputs"] = ["vendor"]
+    edit_records(case, change)
+
+
+def held_back_contract_in_a_record(case):
+    """Hard rule 4. The list says hold this contract back, and a record carries it anyway."""
+    import yaml
+
+    number = next(r["contract_number"]["quote"] for r in case.records() if "contract_number" in r)
+    path = case.root / "config" / "registers.yaml"
+    config = yaml.safe_load(path.read_text(encoding="utf-8"))
+    config["registers"][0]["withhold"].append({"contract_number": number, "reason": "a test reason"})
+    path.write_text(yaml.safe_dump(config), encoding="utf-8")
+
+
 # -- V5 Rows reconcile ---------------------------------------------------------------------
+
+HELD = "held back: the supplier is printed as a person's name with no business name"
+
+
+def row_logged_as_held_back_that_the_list_does_not_name(case):
+    def change(source):
+        rows = source["rows"]
+        drop = next(d for d in rows["drops"] if not d["reason"].startswith("held back"))
+        rows["dropped_by_reason"].pop(drop["reason"])
+        rows["dropped_by_reason"][HELD] += 1
+        drop["reason"], drop["hint"] = HELD, "25-0267"
+    edit_source(case, change)
+
+
+def held_back_row_logged_with_more_than_its_number(case):
+    def change(source):
+        drop = next(d for d in source["rows"]["drops"] if d["reason"] == HELD)
+        drop["hint"] += " and the words of its supplier cell"
+    edit_source(case, change)
+
+
+def more_unread_rows_than_the_list_allows(case):
+    """Each row is logged, counted and given a reason. Only the cap can stop a run that reads too little."""
+    lost = []
+
+    def change(records):
+        for _ in range(5):
+            lost.append(records.pop())
+    edit_records(case, change)
+
+    def recount(source):
+        rows = source["rows"]
+        rows["emitted"] -= 5
+        rows["dropped"] += 5
+        rows["dropped_by_reason"]["not read"] = 5
+        rows["drops"] += [{"page": r["row"]["page"], "row": r["row"]["row"], "reason": "not read", "hint": "",
+                           "source_sha256": r["source_sha256"]} for r in lost]
+    edit_source(case, recount)
+
 
 def manifest_counts_off_by_one(case):
     def change(source):
@@ -425,11 +488,14 @@ FIXTURES = {
     "V4": [field_with_a_value_and_no_quote, field_that_is_only_a_value, computed_field_with_no_inputs,
            trade_label_the_match_words_do_not_give, staff_column_in_a_record, staged_record_already_marked_verified,
            amount_that_does_not_say_what_it_covers, record_id_that_names_another_contract,
-           field_with_a_key_no_check_covers, empty_cell_mark_published_as_a_value, row_pointer_with_an_extra_claim],
+           field_with_a_key_no_check_covers, empty_cell_mark_published_as_a_value, row_pointer_with_an_extra_claim,
+           trade_label_left_out, trade_label_with_other_inputs, held_back_contract_in_a_record],
     "V5": [manifest_counts_off_by_one, drop_with_no_reason, record_removed_from_the_staged_file,
            row_left_out_of_every_count, staged_file_changed_after_the_run_logged_it, two_records_from_one_row,
            one_row_published_twice_and_another_lost, dropped_row_that_is_also_a_record,
-           dropped_row_the_file_does_not_have, section_row_count_off_by_one],
+           dropped_row_the_file_does_not_have, section_row_count_off_by_one,
+           row_logged_as_held_back_that_the_list_does_not_name, held_back_row_logged_with_more_than_its_number,
+           more_unread_rows_than_the_list_allows],
 }
 # Fixtures that must fail their own check and no other.
 ONLY_THAT_CHECK = {
@@ -447,6 +513,9 @@ ONLY_THAT_CHECK = {
     manifest_counts_off_by_one, drop_with_no_reason, record_removed_from_the_staged_file, row_left_out_of_every_count,
     staged_file_changed_after_the_run_logged_it, dropped_row_that_is_also_a_record,
     dropped_row_the_file_does_not_have, section_row_count_off_by_one,
+    trade_label_left_out, trade_label_with_other_inputs, held_back_contract_in_a_record,
+    row_logged_as_held_back_that_the_list_does_not_name, held_back_row_logged_with_more_than_its_number,
+    more_unread_rows_than_the_list_allows,
 }
 # The fixtures SPEC.md section 5 names for each check.
 SPEC_FIXTURES = {
@@ -457,9 +526,11 @@ SPEC_FIXTURES = {
     "V3": {value_off_by_one_cent, date_off_by_one_day, readable_amount_with_no_value, amount_relabeled_as_text,
            wrapped_name_joined_with_spaces},
     "V4": {field_with_a_value_and_no_quote, computed_field_with_no_inputs, staff_column_in_a_record,
-           record_id_that_names_another_contract},
+           record_id_that_names_another_contract, trade_label_left_out, trade_label_with_other_inputs,
+           held_back_contract_in_a_record},
     "V5": {manifest_counts_off_by_one, drop_with_no_reason, row_left_out_of_every_count,
-           one_row_published_twice_and_another_lost},
+           one_row_published_twice_and_another_lost, row_logged_as_held_back_that_the_list_does_not_name,
+           held_back_row_logged_with_more_than_its_number, more_unread_rows_than_the_list_allows},
 }
 
 

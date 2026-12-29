@@ -30,9 +30,12 @@ registers:
       - {name: Renewals Remaining, field: renewals_left}
     # The most words the unread columns hold in one row. Used by the pipeline's second reading.
     unread_max_words: 6
+    # The most rows the pipeline may drop for any reason other than the hold-back list. One more and the
+    # verifier holds the whole source at its last good records.
+    dropped_rows_max: 5
     # Contract numbers held back from publishing. Each needs a reason. A held-back row is a dropped row.
     # These five print a person's name as the supplier, with no business name. Hard rule 4 says businesses
-    # and agencies only. Review 2026-12-27, note N4, left the call to Makai. They stay out until he decides.
+    # and agencies only. Review 2026-12-27, note N4, left the call to Makai. He said on 2026-12-27: hold them back.
     withhold:
       - {contract_number: "26-0110", reason: "the supplier is printed as a person's name with no business name"}
       - {contract_number: "26-0043", reason: "the supplier is printed as a person's name with no business name"}

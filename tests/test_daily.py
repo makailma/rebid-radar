@@ -85,7 +85,11 @@ def test_a_run_soon_after_reads_the_stored_file_and_asks_the_site_nothing(case, 
     """Review 2026-12-27, note N9: the list was fetched 12 times in 93 minutes and never changed."""
     from verify import verify
 
-    write_config(case.root, site.url, gap_hours=20)
+    from pipeline.fetch import BotConfig
+
+    gap = BotConfig(user_agent="x").min_hours_between_asks
+    assert gap == 12  # SPEC.md S3a
+    write_config(case.root, site.url, gap_hours=gap)
     before, hits = case.staged.read_bytes(), len(site.hits)
     daily.run(case.root, run_id="2026-01-02T0000Z")
     assert len(site.hits) == hits  # no request at all, not even for robots.txt

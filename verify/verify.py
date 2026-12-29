@@ -225,6 +225,8 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict]) -
     names = [column["name"] for column in columns]
     spans = [int(column.get("grid_columns", 1)) for column in columns]
     field_rules = {c["field"]: c.get("rule", "TEXT") for c in columns if c.get("field")}
+    held = {str(item["contract_number"]): str(item["reason"]) for item in register.get("withhold") or []}
+    number_at = next((i for i, c in enumerate(columns) if c.get("field") == "contract_number"), None)
 
     # The staged file is the one the run logged.
     staged = root / source["records_file"]
@@ -340,11 +342,14 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict]) -
             quoted[key] = field
         if is_quoted(record.get("amount")) and record["amount"].get("basis") != register.get("amount_basis"):
             report.fail("V4", "the amount does not say what it covers", rid, "amount")
-        if "trade" in record and isinstance(record["trade"], dict) and is_quoted(record.get("bid_name")) \
-                and isinstance(record["bid_name"]["quote"], str):
+        if is_quoted(record.get("bid_name")) and isinstance(record["bid_name"]["quote"], str):
             found, matched = trade_slugs(squeeze(record["bid_name"]["quote"]), trades)
-            if record["trade"].get("value") != found or record["trade"].get("matched") != matched:
+            label = {"value": found, "computed": True, "inputs": ["bid_name"], "rule": "MATCH WORDS", "matched": matched}
+            if record.get("trade") != label:
                 report.fail("V4", "the trade label is not what the match words give for the quoted bid name", rid, "trade")
+        number = record.get("contract_number")
+        if is_quoted(number) and isinstance(number["quote"], str) and squeeze(number["quote"]) in held:
+            report.fail("V4", "the record carries a contract number on the hold-back list", rid, "contract_number")
         if rid != expected_id(str(register.get("record_prefix")), record):
             report.fail("V4", "the record ID is not the one its contract number, vendor and bid name give", rid,
                         "record_id")
@@ -438,15 +443,31 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict]) -
             if rows.get("section_rows") != sections:
                 report.fail("V5", f"the verifier finds {sections} section rows and the manifest says "
                                   f"{rows.get('section_rows')}")
-            dropped_rows = set()
+            dropped_rows, unread = set(), 0
             for drop in drops:
                 place = (drop.get("source_sha256"), drop.get("page"), drop.get("row")) if isinstance(drop, dict) else None
                 if place is None or place not in found:
                     report.fail("V5", "a dropped row does not name a contract row of the source")
-                elif place in dropped_rows or place in used_rows:
+                    continue
+                if place in dropped_rows or place in used_rows:
                     report.fail("V5", "a dropped row is also a record or is dropped twice")
-                else:
-                    dropped_rows.add(place)
+                    continue
+                dropped_rows.add(place)
+                reason = drop.get("reason") if isinstance(drop.get("reason"), str) else ""
+                if not reason.startswith("held back"):
+                    unread += 1
+                    continue
+                # A held-back row: its contract number, as this file reads the cell, is on the list with this reason.
+                cells = grids[place[0]]["rows"][place[1:]]
+                number = squeeze(" ".join(cells[number_at])) if number_at is not None else None
+                if number not in held or reason != f"held back: {held[number]}":
+                    report.fail("V5", "a row is logged as held back and the hold-back list does not name it")
+                elif drop.get("hint") != number:
+                    report.fail("V5", "a held-back row is logged with more than its contract number")
+            unread_max = int(register.get("dropped_rows_max", 0))
+            if unread > unread_max:
+                report.fail("V5", f"{unread} rows were dropped for a reason other than the hold-back list. "
+                                  f"The list allows {unread_max}")
             missing = found - used_rows - dropped_rows
             if missing:
                 page, number = sorted((page, number) for _, page, number in missing)[0]

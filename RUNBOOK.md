@@ -23,8 +23,8 @@ The probe fetches every source in config/sources.yaml that is not paused, from t
 The daily run fetches each launch source that has a parser, stages its rows, and runs the verifier.
 
 - It has three start times every day: 11:07, 15:37 and 20:37 UTC. GitHub can start a run hours late or drop
-  it, so one day can show one, two or three runs. Only one of them asks the agency. The others read the
-  stored file and are marked "reused". A day with no run at all: check Actions, then STATE.md R-17.
+  it, so one day can show one, two or three runs. Only a run that finds the last request 12 hours old asks the
+  agency. The others read the stored file and are marked "reused". A day with no run at all: check Actions, then STATE.md R-17.
   To start it by hand: on GitHub, Actions, daily, Run workflow. Or:
   `gh api -X POST repos/makailma/rebid-radar/actions/workflows/daily.yml/dispatches -f ref=main`
 - It commits as "run <run_id>: daily, verifier success" or "verifier failure". A failure also fails the job.
@@ -33,7 +33,7 @@ The daily run fetches each launch source that has a parser, stages its rows, and
 - data/staging/<source_id>.jsonl: what the pipeline read. data/records/<source_id>.jsonl: what passed. Only the
   verifier writes data/records/.
 - A source that fails any check is held. Its file in data/records/ stays as it was.
-- A run started less than 20 hours after the last request to an address does not ask again. It reads the stored
+- A run started less than 12 hours after the last request to an address does not ask again. It reads the stored
   file and marks the document "reused" in the manifest. Use this to test a code change without asking the agency
   again. An address that answered 401, 403 or 429 is never asked again. There is no switch to reopen one. That
   takes a code change and a yes from Makai.
@@ -99,5 +99,5 @@ M0 to M4 use no keys. The first secret arrives at M5 for the email service.
 ## Change the bot's contact URL or pace
 
 Edit `bot` in config/sources.yaml. Keep one request at a time and a pause of at least 1 second per host.
-`min_hours_between_asks` is 20 when the file does not set it. Do not set it below 20 for a real run.
+`min_hours_between_asks` is 12 when the file does not set it. Do not set it below 12 for a real run.
 A push that changes config/sources.yaml starts a probe run.

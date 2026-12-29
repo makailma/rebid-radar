@@ -60,9 +60,9 @@ class BotConfig:
     timeout_seconds: float = 60.0
     max_bytes: int = 50 * 1024 * 1024
     robots_agent: str = "RebidRadarBot"
-    # One address is asked at most once in this many hours, whoever starts the run. The daily schedule is
-    # 24 hours apart, so it always asks. A run started by hand soon after reads the stored file instead.
-    min_hours_between_asks: float = 20.0
+    # One address is asked at most once in this many hours, whoever starts the run. A run inside that time
+    # reads the stored file instead. The daily run has three start times a day (SPEC.md S3a).
+    min_hours_between_asks: float = 12.0
 
 
 @dataclass
