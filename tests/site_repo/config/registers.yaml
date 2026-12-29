@@ -1,0 +1,47 @@
+# Contract lists the pipeline reads with a parser. One entry per source id in config/sources.yaml.
+#
+# The columns block states facts about the file's layout. The pipeline's second reading and the
+# verifier both read it, and each checks it against the file with its own code.
+#
+# field: the record field a column fills. A column with no field is never read into a record.
+# rule: how the printed text becomes a value. No rule means TEXT: the text is kept as printed, line for line.
+# grid_columns: how many drawn columns the column covers. 1 when not given.
+
+registers:
+  - source_id: arlington-contract-list
+    parser: arlington_v2
+    record_prefix: arlington
+    # A row in this list does not say the contract is current, so the action does not say it either.
+    action: listed contract
+    amount_basis: as listed
+    columns:
+      - {name: Department, field: department}
+      - {name: Contract Number, field: contract_number}
+      - {name: BID Method, field: bid_method}
+      - {name: Agent}                    # staff initials. Never read.
+      - {name: Contract Administrator}   # staff name. Never read.
+      - {name: Bid Name, field: bid_name}
+      - {name: Supplier Name, field: vendor}
+      - {name: State, field: vendor_state}
+      - {name: Contract Amt., field: amount, rule: USD}
+      - {name: Contract Origin Date, field: origin_date, rule: M/D/YYYY}
+      - {name: BEGIN, field: term_start, rule: M D YY, grid_columns: 3}
+      - {name: END, field: term_end, rule: M D YY, grid_columns: 3}
+      - {name: Renewals Remaining, field: renewals_left}
+    # The most words the unread columns hold in one row. Used by the pipeline's second reading.
+    unread_max_words: 6
+    # The most rows the pipeline may drop for any reason other than the hold-back list. One more and the
+    # verifier holds the whole source at its last good records.
+    dropped_rows_max: 5
+    # A page flags the file once it is older than this many days (SPEC S9, W19). This is the site's own limit.
+    # The list does not say how often the city replaces it, and every fetch so far returned the same file.
+    update_cycle_days: 90
+    # Contract numbers held back from publishing. Each needs a reason. A held-back row is a dropped row.
+    # These five print a person's name as the supplier, with no business name. Hard rule 4 says businesses
+    # and agencies only. Review 2026-12-27, note N4, left the call to Makai. He said on 2026-12-27: hold them back.
+    withhold:
+      - {contract_number: "26-0110", reason: "the supplier is printed as a person's name with no business name"}
+      - {contract_number: "26-0043", reason: "the supplier is printed as a person's name with no business name"}
+      - {contract_number: "26-0023", reason: "the supplier is printed as a person's name with no business name"}
+      - {contract_number: "22-0003AR4", reason: "the supplier is printed as a person's name with no business name"}
+      - {contract_number: "26-0101", reason: "the supplier is printed as a person's name with no business name"}

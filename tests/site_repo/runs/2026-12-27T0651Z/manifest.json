@@ -1,0 +1,845 @@
+{
+  "checks": null,
+  "code_commit": "37e7c572019d0361397626479d678e07dd6bd83564b6eb34b5e0f3888459ba90",
+  "config_path": "config/sources.yaml",
+  "config_sha256": "ed2b4bf265fdb5bcc6ec00d1b680814c1b8f15b036cd794e57fb09c40bbdb29d",
+  "ended_at": "2026-12-27T06:52:03Z",
+  "kind": "probe",
+  "outputs": [
+    {
+      "bytes": 376285,
+      "path": "raw/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503.pdf",
+      "sha256": "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503"
+    },
+    {
+      "bytes": 8278,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0001.txt",
+      "sha256": "50e5b221a72cfa5f0bc228692a56da55de10da7a457ecfb1a22fbf608eaa1fff"
+    },
+    {
+      "bytes": 8957,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0002.txt",
+      "sha256": "9be484c140a2635ed410139d0992e1ebbb35203b2211672931fee485000b0905"
+    },
+    {
+      "bytes": 8576,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0003.txt",
+      "sha256": "ae146779b758064431bdfe5f7981562913da11cf663ad1520e9902544fe594ed"
+    },
+    {
+      "bytes": 9300,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0004.txt",
+      "sha256": "c6bbf05f672c98f0d67ddd27f97c29b820158f99252b012ff663e7c9f396e12b"
+    },
+    {
+      "bytes": 8959,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0005.txt",
+      "sha256": "69ae997a87ee11c8119b0fd7be02a13014124b53ab552d6c2433ebee9501725b"
+    },
+    {
+      "bytes": 9605,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0006.txt",
+      "sha256": "83627f631c56ae7cc3f203810475ab2b50d0400c8939573dafae7f95a974f9b5"
+    },
+    {
+      "bytes": 10145,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0007.txt",
+      "sha256": "517d40154c81979c76e703de50b9699d0d24faa76043a84607f89ec5f69cc2fd"
+    },
+    {
+      "bytes": 9545,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0008.txt",
+      "sha256": "ce12f8aace8347980b56d49cdefec328258dbc0efacbedd947012366b7cce876"
+    },
+    {
+      "bytes": 9105,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0009.txt",
+      "sha256": "2a7041ad577447a9e1220bea0acdb03856c7dd7480e7b189c884870a7fa21120"
+    },
+    {
+      "bytes": 8991,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0010.txt",
+      "sha256": "57f2f08d876c8559cee6af92c85023e06c5885a822d7a518a5f63670faef5589"
+    },
+    {
+      "bytes": 8970,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0011.txt",
+      "sha256": "aaac2c515542b5c76cd655bc9891867720b030772b87c0b93d179aa826d61ccb"
+    },
+    {
+      "bytes": 5965,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0012.txt",
+      "sha256": "547ef922d37f56d7480f1a1fda88b2a036243d0fe3bf1bbe5cc5ce4a332f853d"
+    },
+    {
+      "bytes": 10875,
+      "path": "raw/collin-county-eagenda/691d385914f3d1e2061f7977f91c72c8ed24ba0b436cd3300d54fa85092477d6.pdf",
+      "sha256": "691d385914f3d1e2061f7977f91c72c8ed24ba0b436cd3300d54fa85092477d6"
+    },
+    {
+      "bytes": 5559,
+      "path": "text/collin-county-eagenda/691d385914f3d1e2061f7977f91c72c8ed24ba0b436cd3300d54fa85092477d6/page-0001.txt",
+      "sha256": "57d73d98d7a3c7db753a27aa30fa09b53eb3ef289058adb2c3d44c8611506605"
+    },
+    {
+      "bytes": 151898,
+      "path": "raw/collin-county-awards/ac633d04bce17debad2e2c45584646d3fa7dc30fbcae3471b3639ac25e1a6bf9.pdf",
+      "sha256": "ac633d04bce17debad2e2c45584646d3fa7dc30fbcae3471b3639ac25e1a6bf9"
+    },
+    {
+      "bytes": 5205,
+      "path": "text/collin-county-awards/ac633d04bce17debad2e2c45584646d3fa7dc30fbcae3471b3639ac25e1a6bf9/page-0001.txt",
+      "sha256": "c13716c4becccd9bc46d55e560c2caf4182bb4b01531bed65eea851c1c4dfb0d"
+    },
+    {
+      "bytes": 10835,
+      "path": "raw/collin-county-awards/153c60840fd54574f1a31969843daa2fd78879cd7ef00a0a7952f07866324d7e.pdf",
+      "sha256": "153c60840fd54574f1a31969843daa2fd78879cd7ef00a0a7952f07866324d7e"
+    },
+    {
+      "bytes": 5186,
+      "path": "text/collin-county-awards/153c60840fd54574f1a31969843daa2fd78879cd7ef00a0a7952f07866324d7e/page-0001.txt",
+      "sha256": "ccadb59f7dd3db32d8f39f7832cf5bc96fafd4ccb7b226bb8683c463d82e2311"
+    },
+    {
+      "bytes": 2291727,
+      "path": "raw/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd.pdf",
+      "sha256": "2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd"
+    },
+    {
+      "bytes": 5259,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0001.txt",
+      "sha256": "3aaa4f2ecfac490a33388e89b2ceec0be57b77f70234b85a55d3bb2b8318fb8b"
+    },
+    {
+      "bytes": 5108,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0002.txt",
+      "sha256": "c7791725a2d285dd45c99ddfc973dfdedeb3ae8370d5bef64b874fb321905eec"
+    },
+    {
+      "bytes": 5328,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0003.txt",
+      "sha256": "4238b70f062e7230f3d95f97ed561b28642ca9d3a0fddd32949228dbc1769c26"
+    },
+    {
+      "bytes": 5310,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0004.txt",
+      "sha256": "ed6779634e3ae66769c778f1bb573be7c16539e23c56da64ca0882311dc03dad"
+    },
+    {
+      "bytes": 5155,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0005.txt",
+      "sha256": "38f68dfd9d7d9dfd17a60d26b25022733cbe38809a88885cd22299db431a0630"
+    },
+    {
+      "bytes": 5214,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0006.txt",
+      "sha256": "b4b3480caf7be02bd8c9919d9bb2fa0e876c16e3c9c03a0bc5aab90ac9bcaa5f"
+    },
+    {
+      "bytes": 5195,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0007.txt",
+      "sha256": "6e598e1832021297a4bb0f722bb5655ccee1e656555a798dac51d9473a91ebea"
+    },
+    {
+      "bytes": 5154,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0008.txt",
+      "sha256": "7c8b5087e5b974b54b83fc67c43e3d3d2f0e4c1f82526889e9382862dac1005a"
+    },
+    {
+      "bytes": 5220,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0009.txt",
+      "sha256": "775700f702f09b3df566c3e4dc2b05131ecf582541ff02d521529e9c44140b25"
+    },
+    {
+      "bytes": 5223,
+      "path": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd/page-0010.txt",
+      "sha256": "2d726ed99ff5bfec11ad95ae0bc8a3cc1c0044f2f2f7d1546e2eec386d69e9d9"
+    },
+    {
+      "bytes": 2603995,
+      "path": "raw/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e.pdf",
+      "sha256": "d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e"
+    },
+    {
+      "bytes": 5186,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0001.txt",
+      "sha256": "b050eb10e56923fca4879b7db6de2724f2fab33027e62724dfdbd8f4ef084062"
+    },
+    {
+      "bytes": 5108,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0002.txt",
+      "sha256": "24cb18df3ffbbf3ab5e077d663d4de4858d7ea25d13d87344e6f2746806b54f2"
+    },
+    {
+      "bytes": 5367,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0003.txt",
+      "sha256": "5c0d3f00524d9e1d04f89598909b9b5e170d702ee8c8f9b1b5d141c7b2d8d9cd"
+    },
+    {
+      "bytes": 5338,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0004.txt",
+      "sha256": "47bc1184d540993751e3998a602e362fdc54716d06c17d2305aa3be2b8178695"
+    },
+    {
+      "bytes": 5262,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0005.txt",
+      "sha256": "cb99cf6ad62e054d1fcebca4ba5f8ee3f97ec56f3f4ccf32e24e7f40c0b32da3"
+    },
+    {
+      "bytes": 5329,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0006.txt",
+      "sha256": "804a69daf3666f808ec907bad06c2bdc95762762819e20215895aece3ff9339d"
+    },
+    {
+      "bytes": 5262,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0007.txt",
+      "sha256": "f49df1c524d929d6febaf7680096b7dc3f8746c449a761c7bb855957185dbdca"
+    },
+    {
+      "bytes": 5307,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0008.txt",
+      "sha256": "a265a03641078901a8f00a31de03ba6827f38ae750dd1ed4fa41b333e349538b"
+    },
+    {
+      "bytes": 5296,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0009.txt",
+      "sha256": "01679bb956ed13a6f198db3927823e56d5f8ff5929a3d8636aa9b0014545ebf5"
+    },
+    {
+      "bytes": 5383,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0010.txt",
+      "sha256": "b4227e786d915cd81a621df5e59d9bbcea13fbd4d93cef79454d30efb9d77f6c"
+    },
+    {
+      "bytes": 5562,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0011.txt",
+      "sha256": "e5b5b0205133f60b1bc42c566cc4074fa60436c2098c17b8d740a5e0db883842"
+    },
+    {
+      "bytes": 6679,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0012.txt",
+      "sha256": "263bb9d0a077c17e30a0b1aaa8b9a7774aa57924f27f7d1a4029da7484a8a495"
+    },
+    {
+      "bytes": 6602,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0013.txt",
+      "sha256": "d3d9f45f880ed96aff0da1926c22664b6bd305089bfb7ca825d23abc2ca028ee"
+    },
+    {
+      "bytes": 5781,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0014.txt",
+      "sha256": "88b8cd65c7d43661ff4e2a61538a3deddc0d983cd39269025c2ccc9f9206066a"
+    },
+    {
+      "bytes": 6318,
+      "path": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e/page-0015.txt",
+      "sha256": "02410fc2e684000fbba9f174e72959f4b3c3f9da75ce1cec07cefac8d6c2487d"
+    },
+    {
+      "bytes": 5605965,
+      "path": "raw/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68.pdf",
+      "sha256": "2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68"
+    },
+    {
+      "bytes": 5185,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0001.txt",
+      "sha256": "3c082f5df9bd5c2eddac43c607f936c4a7688fafa24fa6d5366c16b947dc1c4c"
+    },
+    {
+      "bytes": 0,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0002.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 5108,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0003.txt",
+      "sha256": "28a6e15995c2903431d5f9f903b8c0dc214f20377cc7bbd1017362df54d6d429"
+    },
+    {
+      "bytes": 5381,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0004.txt",
+      "sha256": "d4659487be2750f959c7e3d043cbf6f6b1aede37d1e91fd10fa7e82573c41f38"
+    },
+    {
+      "bytes": 5799,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0005.txt",
+      "sha256": "1570797183a41312f9b1aacbe682b84bbf6274887d917aac75f4525f9ddd6b8c"
+    },
+    {
+      "bytes": 6560,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0006.txt",
+      "sha256": "c7bead026f78ef4e62bc0ec5c853cbcc5beadaf5e54fe596d2cfa9866a78ab98"
+    },
+    {
+      "bytes": 5316,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0007.txt",
+      "sha256": "16a2267d502b182e053cc882e969b920ba8c17ccf97c4ed8b47a2a82a541e961"
+    },
+    {
+      "bytes": 6013,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0008.txt",
+      "sha256": "18ce501285c36c668bd0092085c3a492d4d0df8e152f279fc87fe00054876f85"
+    },
+    {
+      "bytes": 6161,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0009.txt",
+      "sha256": "b5fa0d557730ddaeb5d6477d020a29f52fa737990a3fc52be2b00c1f31e8bda5"
+    },
+    {
+      "bytes": 5778,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0010.txt",
+      "sha256": "be0b6fe65285c0db3839eb7ffae9bfdff41d6c5bcfdcdc79edf1b8088b600720"
+    },
+    {
+      "bytes": 5511,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0011.txt",
+      "sha256": "7b6be83bae7defcea1a47bdbe0556d3d0ab148e17b0652f0efeed3310895aa94"
+    },
+    {
+      "bytes": 6206,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0012.txt",
+      "sha256": "3d62fc03376dfc3593065d56b099f4998348f5dea1108a0d873efad696ab3022"
+    },
+    {
+      "bytes": 5268,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0013.txt",
+      "sha256": "93545e8a5b4e4d079312ba5f7696cc939e12e0a1d35feef94530763c88ed8b87"
+    },
+    {
+      "bytes": 5099,
+      "path": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68/page-0014.txt",
+      "sha256": "b2750cb4fbc1aded08e0ec7861fc6a7af086aa4a1edb4483f9167fd17a78f823"
+    },
+    {
+      "bytes": 5526883,
+      "path": "raw/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7.pdf",
+      "sha256": "641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7"
+    },
+    {
+      "bytes": 5254,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0001.txt",
+      "sha256": "f88f153c2bedbf3842188fa8a97dc5475f8f3df05ed1cddb1fa8331637efbe30"
+    },
+    {
+      "bytes": 5108,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0002.txt",
+      "sha256": "1431c5836a90e0bbfe115b63fa9212d6d31ccaa7a9b675b030af5b14cac76136"
+    },
+    {
+      "bytes": 5498,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0003.txt",
+      "sha256": "547a4b2b28bbb0fc4d909d6ac4f1d34ccd61ce11508cfd72547250b633f9f12a"
+    },
+    {
+      "bytes": 5160,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0004.txt",
+      "sha256": "bc4d632fa1f345d188851e8003819bce86ea803439abc3e9357c142b5a108149"
+    },
+    {
+      "bytes": 6446,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0005.txt",
+      "sha256": "ea2d22932bb0c2ce5e093a4b1ac8de00dfb62da7d4d7ef1ac013a059deade217"
+    },
+    {
+      "bytes": 6896,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0006.txt",
+      "sha256": "7e5c79ca5c05f8d7c8d2137b8cd912dbaf51ea76e3051939c004d55a106ba7ae"
+    },
+    {
+      "bytes": 5165,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0007.txt",
+      "sha256": "b70933cc64634b0fa40b7efde609ede58691c523c9d66d740ad95ec588748ecd"
+    },
+    {
+      "bytes": 5099,
+      "path": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7/page-0008.txt",
+      "sha256": "f519c40459f56beae8fb8c018d2ab45a66f98732069bca51ca46bf69e401a13f"
+    },
+    {
+      "bytes": 996420,
+      "path": "raw/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f.pdf",
+      "sha256": "ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f"
+    },
+    {
+      "bytes": 5121,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0001.txt",
+      "sha256": "eea00cb3f827318eb8c16623a42667ea50edf8b848050149e6f79d29f6d391b9"
+    },
+    {
+      "bytes": 5193,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0002.txt",
+      "sha256": "ffeff18b7228d622cf340c84e246da6433f340f0b072e2c8234aa80228060ee6"
+    },
+    {
+      "bytes": 5160,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0003.txt",
+      "sha256": "dcc95bb4104a3020c489fc50abe18a9886ef3d79995d92f50ad5f85b853ff88b"
+    },
+    {
+      "bytes": 5185,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0004.txt",
+      "sha256": "97b73aa113020fcb699af9f0aa28de374d0232d367fad79124affcf50e722ecf"
+    },
+    {
+      "bytes": 5150,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0005.txt",
+      "sha256": "35f18bb0aad4bd115f1e45628f7e6a09879fa79f5caca2bfe192caba6cd740bd"
+    },
+    {
+      "bytes": 5167,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0006.txt",
+      "sha256": "b9d2b96715620e91748ea2cd91ef7f225876c2c248bf7a8424692e25c7901a0c"
+    },
+    {
+      "bytes": 5164,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0007.txt",
+      "sha256": "305f06f1893a1d4b68d8dbbe02188638f98f1ad96a1300dddfdd6f521d09e547"
+    },
+    {
+      "bytes": 5173,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0008.txt",
+      "sha256": "516ad1443f08be750458ad329a43e22db6e002d09abbbfd1c799dda051a1181f"
+    },
+    {
+      "bytes": 5161,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0009.txt",
+      "sha256": "0eef0b25c811b95ffbf86814e2d0b84a63ecf3f2629c9877727f04cf1294c9c0"
+    },
+    {
+      "bytes": 5149,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0010.txt",
+      "sha256": "362909474f413a649bf6642f1523b54fbd2405835b59adb2ee5a4cedb1a8d831"
+    },
+    {
+      "bytes": 5175,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0011.txt",
+      "sha256": "248617dc132dcbc87e7d392897ddc7763472f6d44dcd877bf0dc003ba52f9e6d"
+    },
+    {
+      "bytes": 5177,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0012.txt",
+      "sha256": "58ef1a2e3e0e0a4582b5205fbfda75a6ded7c2f7d6f5fc94a6e7b51d9ab6ef3e"
+    },
+    {
+      "bytes": 5178,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0013.txt",
+      "sha256": "877c1e2633f8729eb32bf4e71284e8573c964ea214752e5a94fb0a460ab4a26b"
+    },
+    {
+      "bytes": 5183,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0014.txt",
+      "sha256": "05c6afe25dfc2bcc937dde9ad4174898b41008c4135d4e233412ebd4784b3869"
+    },
+    {
+      "bytes": 5187,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0015.txt",
+      "sha256": "ca0c96e20f49ad5002e5e6e69bedc9d8752544a4c7f09de9ed6ce461db115e73"
+    },
+    {
+      "bytes": 5195,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0016.txt",
+      "sha256": "a31b3f6f1fbf98cdff980526b02d0e35cdf8976c771045a3d1b5be85578d86d2"
+    },
+    {
+      "bytes": 5178,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0017.txt",
+      "sha256": "d971ddf95fde4f102db5890767c1069e82b45fd96c945281cddc7d059d4a6b64"
+    },
+    {
+      "bytes": 5178,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0018.txt",
+      "sha256": "eefaf873af3c8c27587d973ae27ce7db624b080aba9af5365c81eae480da9560"
+    },
+    {
+      "bytes": 5257,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0019.txt",
+      "sha256": "40dc0b38a962cb7bd06bad54bddf00cf3533f4dc014a403504c09906ef642164"
+    },
+    {
+      "bytes": 5110,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0020.txt",
+      "sha256": "1138f056bebd75890446d03ec98e040195cfbdee83345543d308356eb60b245b"
+    },
+    {
+      "bytes": 5201,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0021.txt",
+      "sha256": "809fc61d5a22ca22c5e9e735d54ff21e412c3eb9eee3cad4ea3929336dcec7b4"
+    },
+    {
+      "bytes": 5174,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0022.txt",
+      "sha256": "9314c541dbaf2b2b87f1f1a3f5590f3113d6cf15fdf2fb91fe37d18ba0bcaba6"
+    },
+    {
+      "bytes": 5161,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0023.txt",
+      "sha256": "91e7e9d6e078da66e1762d7af2790b76ca5eb43e88871d546bdf2046d1a51532"
+    },
+    {
+      "bytes": 5162,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0024.txt",
+      "sha256": "67ea31969e29208a7f9cbaa855ea51cf2343050ef4124b8fa045a35962e51013"
+    },
+    {
+      "bytes": 5196,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0025.txt",
+      "sha256": "f932faff59f76e96a7c4e21205907b1468ccea9dfd99832fb33b32286ddf7bd3"
+    },
+    {
+      "bytes": 5192,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0026.txt",
+      "sha256": "77ca7ab0a4e10daa5a4ad3a2bf50681bd9bd6bbd298942612029384c4c42dfe1"
+    },
+    {
+      "bytes": 5199,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0027.txt",
+      "sha256": "495cd762898ef56732fcd8f9026914eac6bca01538194f68f65abc8153f74dd5"
+    },
+    {
+      "bytes": 5194,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0028.txt",
+      "sha256": "dac491e6c71c3bfc5e56b23163d600d79eeef63290dc7d90885b4da7864ac216"
+    },
+    {
+      "bytes": 5158,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0029.txt",
+      "sha256": "f161af2c3d1a79377f684dc56f37414e907173f3061af1380a8c2ab5ce4484e6"
+    },
+    {
+      "bytes": 5153,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0030.txt",
+      "sha256": "0a323b1d25147dcd8509f7c2e41399d5ead496040dc6075ca535aae695656dda"
+    },
+    {
+      "bytes": 5185,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0031.txt",
+      "sha256": "df0e48b5c4f5fd36b1acaa489fb282eb01c665310376221fbd198d913ac7c82e"
+    },
+    {
+      "bytes": 5269,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0032.txt",
+      "sha256": "1ea148616c09e44d38ed519cdd90fe931be56c81ed90bd294302a92b279ee871"
+    },
+    {
+      "bytes": 5184,
+      "path": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f/page-0033.txt",
+      "sha256": "04ac7eac7529a939889d09f55e3833f1e01432313181b6c7cd634378a3931cd3"
+    }
+  ],
+  "robots": {
+    "https://dallascityhall.com": {
+      "detail": "http_200",
+      "state": "rules"
+    },
+    "https://eagenda.collincountytx.gov": {
+      "detail": "http_200",
+      "state": "rules"
+    },
+    "https://www.arlingtontx.gov": {
+      "detail": "http_200",
+      "state": "rules"
+    },
+    "https://www.fortworthtexas.gov": {
+      "detail": "http_200",
+      "state": "rules"
+    }
+  },
+  "rows": null,
+  "run_id": "2026-12-27T0651Z",
+  "sources": [
+    {
+      "agency": "City of Arlington",
+      "failed": 0,
+      "id": "arlington-contract-list",
+      "kind": "register",
+      "requests": [
+        {
+          "already_stored": true,
+          "bytes": 376285,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"502e6345-a0ab-4e9e-8a55-cbe0cf786b60\"",
+          "fetched_at": "2026-12-27T06:51:33Z",
+          "final_url": "https://www.arlingtontx.gov/files/assets/city/v/2/finance/documents/purchasing/goods-services-contracts.pdf",
+          "http_status": 200,
+          "last_modified": "Fri, 10 Jul 2026 23:05:02 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503",
+          "stored_path": "raw/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503.pdf",
+          "text": {
+            "pages": 12,
+            "pages_without_text": 0,
+            "text_chars": 98248,
+            "text_dir": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503"
+          },
+          "url": "https://www.arlingtontx.gov/files/assets/city/v/1/finance/documents/purchasing/goods-services-contracts.pdf"
+        }
+      ],
+      "stored": 1
+    },
+    {
+      "agency": "Collin County",
+      "failed": 0,
+      "id": "collin-county-eagenda",
+      "kind": "agenda",
+      "requests": [
+        {
+          "already_stored": true,
+          "bytes": 10875,
+          "contact_patterns": {
+            "emails": 2,
+            "phones": 2
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"7662eff04f1adb1:0\"",
+          "fetched_at": "2026-12-27T06:51:38Z",
+          "final_url": "https://eagenda.collincountytx.gov/docs/2024/CC/20241021_3016/56888_Award%20letter%20CTC.pdf",
+          "http_status": 200,
+          "last_modified": "Wed, 09 Oct 2024 13:34:18 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "691d385914f3d1e2061f7977f91c72c8ed24ba0b436cd3300d54fa85092477d6",
+          "stored_path": "raw/collin-county-eagenda/691d385914f3d1e2061f7977f91c72c8ed24ba0b436cd3300d54fa85092477d6.pdf",
+          "text": {
+            "pages": 1,
+            "pages_without_text": 0,
+            "text_chars": 4742,
+            "text_dir": "text/collin-county-eagenda/691d385914f3d1e2061f7977f91c72c8ed24ba0b436cd3300d54fa85092477d6"
+          },
+          "url": "https://eagenda.collincountytx.gov/docs/2024/CC/20241021_3016/56888%5FAward%20letter%20CTC%2Epdf"
+        }
+      ],
+      "stored": 1
+    },
+    {
+      "agency": "Collin County",
+      "failed": 0,
+      "id": "collin-county-awards",
+      "kind": "page",
+      "requests": [
+        {
+          "already_stored": true,
+          "bytes": 151898,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"b01b4291f32dc1:0\"",
+          "fetched_at": "2026-12-27T06:51:41Z",
+          "final_url": "https://eagenda.collincountytx.gov/docs/2025/CC/20251013_3145/58875_Contract%20Award%20Data%20Sheet%20-%202025-081.pdf",
+          "http_status": 200,
+          "last_modified": "Tue, 30 Sep 2025 15:30:33 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "ac633d04bce17debad2e2c45584646d3fa7dc30fbcae3471b3639ac25e1a6bf9",
+          "stored_path": "raw/collin-county-awards/ac633d04bce17debad2e2c45584646d3fa7dc30fbcae3471b3639ac25e1a6bf9.pdf",
+          "text": {
+            "pages": 1,
+            "pages_without_text": 0,
+            "text_chars": 3987,
+            "text_dir": "text/collin-county-awards/ac633d04bce17debad2e2c45584646d3fa7dc30fbcae3471b3639ac25e1a6bf9"
+          },
+          "url": "https://eagenda.collincountytx.gov/docs/2025/CC/20251013_3145/58875%5FContract%20Award%20Data%20Sheet%20%2D%202025%2D081%2Epdf"
+        },
+        {
+          "already_stored": true,
+          "bytes": 10835,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"1a90a25b39eddc1:0\"",
+          "fetched_at": "2026-12-27T06:51:44Z",
+          "final_url": "https://eagenda.collincountytx.gov/docs/2026/CC/20260608_3210/60227_Contract%20Data.pdf",
+          "http_status": 200,
+          "last_modified": "Tue, 26 May 2026 17:59:12 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "153c60840fd54574f1a31969843daa2fd78879cd7ef00a0a7952f07866324d7e",
+          "stored_path": "raw/collin-county-awards/153c60840fd54574f1a31969843daa2fd78879cd7ef00a0a7952f07866324d7e.pdf",
+          "text": {
+            "pages": 1,
+            "pages_without_text": 0,
+            "text_chars": 3290,
+            "text_dir": "text/collin-county-awards/153c60840fd54574f1a31969843daa2fd78879cd7ef00a0a7952f07866324d7e"
+          },
+          "url": "https://eagenda.collincountytx.gov/docs/2026/CC/20260608_3210/60227%5FContract%20Data%2Epdf"
+        }
+      ],
+      "stored": 2
+    },
+    {
+      "agency": "City of Dallas",
+      "failed": 0,
+      "id": "dallas-par",
+      "kind": "register",
+      "requests": [
+        {
+          "already_stored": true,
+          "bytes": 2291727,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"{BB367829-AA44-4C81-A0C4-3A73789AAFDF},4\"",
+          "fetched_at": "2026-12-27T06:51:47Z",
+          "final_url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Monthly%20Procurement%20Accountability%20Report%20-%20Information%20as%20of%20October%2031,%202026.pdf",
+          "http_status": 200,
+          "last_modified": "Sat, 14 Nov 2026 17:39:07 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd",
+          "stored_path": "raw/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd.pdf",
+          "text": {
+            "pages": 10,
+            "pages_without_text": 0,
+            "text_chars": 45117,
+            "text_dir": "text/dallas-par/2e1726e98cc905a9a1549870589168bdc3b198cb6a83cd3b8c0279bb0afe2dcd"
+          },
+          "url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Monthly%20Procurement%20Accountability%20Report%20-%20Information%20as%20of%20October%2031,%202026.pdf"
+        },
+        {
+          "already_stored": true,
+          "bytes": 2603995,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"{A1CAC84D-6FF0-43EC-A71D-D9389D9D0C1C},3\"",
+          "fetched_at": "2026-12-27T06:51:51Z",
+          "final_url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Monthly%20Procurement%20Accountability%20Report%20-%20Information%20as%20of%20August%2031,%202026.pdf",
+          "http_status": 200,
+          "last_modified": "Fri, 18 Sep 2026 20:48:04 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e",
+          "stored_path": "raw/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e.pdf",
+          "text": {
+            "pages": 15,
+            "pages_without_text": 0,
+            "text_chars": 74103,
+            "text_dir": "text/dallas-par/d03b809816cd86b75bb0ddeacdd9ebb89f8acf72bf188f0bc1a89f36b8400a9e"
+          },
+          "url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Monthly%20Procurement%20Accountability%20Report%20-%20Information%20as%20of%20August%2031,%202026.pdf"
+        },
+        {
+          "already_stored": true,
+          "bytes": 5605965,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"{CA723C06-0DBA-444C-8CB5-F69B856ED6BC},3\"",
+          "fetched_at": "2026-12-27T06:51:54Z",
+          "final_url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Procurement%20Accountability%20Report%20April%202026.pdf",
+          "http_status": 200,
+          "last_modified": "Fri, 22 May 2026 20:55:04 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68",
+          "stored_path": "raw/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68.pdf",
+          "text": {
+            "pages": 14,
+            "pages_without_text": 1,
+            "text_chars": 60236,
+            "text_dir": "text/dallas-par/2d30880ae17c6e58d0709de99d070402a59c6b4ab426b30c7b4b38af751bcd68"
+          },
+          "url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/Procurement%20Accountability%20Report%20April%202026.pdf"
+        },
+        {
+          "already_stored": true,
+          "bytes": 5526883,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"{D20B939D-0E0F-4BD8-81DC-B34EFF9B0607},4\"",
+          "fetched_at": "2026-12-27T06:51:57Z",
+          "final_url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/J.%20PAR%20032426.pdf",
+          "http_status": 200,
+          "last_modified": "Fri, 20 Mar 2026 20:33:47 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7",
+          "stored_path": "raw/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7.pdf",
+          "text": {
+            "pages": 8,
+            "pages_without_text": 0,
+            "text_chars": 34219,
+            "text_dir": "text/dallas-par/641a3fb6886f26be66c044d2fc252aab7b031585771803ff9c7c9adc9af0f4a7"
+          },
+          "url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/J.%20PAR%20032426.pdf"
+        }
+      ],
+      "stored": 4
+    },
+    {
+      "agency": "City of Fort Worth",
+      "failed": 0,
+      "id": "fort-worth-council-agenda",
+      "kind": "agenda",
+      "requests": [
+        {
+          "already_stored": true,
+          "bytes": 996420,
+          "contact_patterns": {
+            "emails": 1,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": "\"c7ac027b-79d6-4553-8b05-6b6488eac7d0\"",
+          "fetched_at": "2026-12-27T06:52:02Z",
+          "final_url": "https://www.fortworthtexas.gov/files/assets/public/v/3/city-secretary/documents/calendar/2025-agendas/city-council/evening-meetings/09-16-2025-city-council-agenda.pdf",
+          "http_status": 200,
+          "last_modified": "Wed, 10 Sep 2025 22:50:01 GMT",
+          "robots": "allowed",
+          "role": "source",
+          "sha256": "ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f",
+          "stored_path": "raw/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f.pdf",
+          "text": {
+            "pages": 33,
+            "pages_without_text": 0,
+            "text_chars": 153564,
+            "text_dir": "text/fort-worth-council-agenda/ec702177b9eebfe1f5a226423a1a8d4ea8f49a590db5dc6587ae7a4e2e706a3f"
+          },
+          "url": "https://www.fortworthtexas.gov/files/assets/public/v/3/city-secretary/documents/calendar/2025-agendas/city-council/evening-meetings/09-16-2025-city-council-agenda.pdf"
+        }
+      ],
+      "stored": 1
+    }
+  ],
+  "started_at": "2026-12-27T06:51:29Z",
+  "summary": {
+    "sources_failed_ids": [],
+    "sources_stored": 5,
+    "sources_stored_ids": [
+      "arlington-contract-list",
+      "collin-county-eagenda",
+      "collin-county-awards",
+      "dallas-par",
+      "fort-worth-council-agenda"
+    ],
+    "sources_total": 5
+  },
+  "user_agent": "RebidRadarBot/0.1 (+https://makaiacquisitions.com/)"
+}

@@ -15,6 +15,11 @@ import pytest
 import yaml
 
 REPO = Path(__file__).resolve().parents[1]
+# The site tests read this frozen copy of config/, data/records/, data/corrections.jsonl, raw/index.jsonl,
+# reviews/status.json and each run's manifest and checks file, as they stood after run 2026-12-29T0312Z. The live
+# folders change with every daily run, and a test that names a date or a count must not. The stored PDF and the
+# two reviews are append-only, so they are links to the real files.
+SITE_REPO = REPO / "tests" / "site_repo"
 ARLINGTON_ID = "arlington-contract-list"
 ARLINGTON_SHA = "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503"
 ARLINGTON_PDF = REPO / "raw" / ARLINGTON_ID / f"{ARLINGTON_SHA}.pdf"

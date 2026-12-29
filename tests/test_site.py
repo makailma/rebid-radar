@@ -11,7 +11,7 @@ import pdfplumber
 import pytest
 import yaml
 
-from tests.conftest import REPO
+from tests.conftest import REPO as CODE, SITE_REPO as REPO
 from web import build as site
 from web import clip
 
@@ -76,7 +76,7 @@ def test_every_page_carries_the_notice_and_asks_no_other_site_for_anything(built
     fonts = re.findall(r"url\(([^)]+)\)", css)
     assert len(fonts) == 4 and "@import" not in css and "http" not in css
     for url in fonts:
-        assert url.startswith("/fonts/") and (out / url.strip("/")).read_bytes() == (REPO / "web" / url.strip("/")).read_bytes()
+        assert url.startswith("/fonts/") and (out / url.strip("/")).read_bytes() == (CODE / "web" / url.strip("/")).read_bytes()
     assert {p.name for p in (out / "fonts").glob("LICENSE*")} == {"LICENSE-source-serif-4.txt", "LICENSE-ibm-plex-mono.txt"}
 
 

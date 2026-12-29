@@ -1,0 +1,120 @@
+{
+  "checked_at": "2026-12-27T08:05:05Z",
+  "checks": {
+    "V1": {
+      "failed_count": 0,
+      "name": "Source stored",
+      "sources_failed": [],
+      "status": "pass"
+    },
+    "V10": {
+      "name": "Style lint",
+      "status": "not built"
+    },
+    "V11": {
+      "name": "Image provenance",
+      "status": "not built"
+    },
+    "V2": {
+      "failed_count": 0,
+      "name": "Quote exists",
+      "sources_failed": [],
+      "status": "pass"
+    },
+    "V3": {
+      "failed_count": 0,
+      "name": "Number matches quote",
+      "sources_failed": [],
+      "status": "pass"
+    },
+    "V4": {
+      "failed_count": 0,
+      "name": "No bare values",
+      "sources_failed": [],
+      "status": "pass"
+    },
+    "V5": {
+      "failed_count": 0,
+      "name": "Rows reconcile",
+      "sources_failed": [],
+      "status": "pass"
+    },
+    "V6": {
+      "name": "Page fidelity",
+      "status": "not built"
+    },
+    "V7": {
+      "name": "Freshness",
+      "status": "not built"
+    },
+    "V8": {
+      "name": "Site rules",
+      "status": "not built"
+    },
+    "V9": {
+      "name": "Log complete",
+      "status": "not built"
+    }
+  },
+  "code_commit": "2245bbc0ef271cf4d751721fadfbb8ee14c380e02a5cfa0f52861c636112f9de",
+  "result": "pass",
+  "run_id": "2026-12-27T0804Z",
+  "sources": [
+    {
+      "agency": "City of Arlington",
+      "checks": {
+        "V1": {
+          "failed": [],
+          "failed_count": 0,
+          "name": "Source stored",
+          "status": "pass"
+        },
+        "V2": {
+          "failed": [],
+          "failed_count": 0,
+          "name": "Quote exists",
+          "status": "pass"
+        },
+        "V3": {
+          "failed": [],
+          "failed_count": 0,
+          "name": "Number matches quote",
+          "status": "pass"
+        },
+        "V4": {
+          "failed": [],
+          "failed_count": 0,
+          "name": "No bare values",
+          "status": "pass"
+        },
+        "V5": {
+          "failed": [],
+          "failed_count": 0,
+          "name": "Rows reconcile",
+          "status": "pass"
+        }
+      },
+      "id": "arlington-contract-list",
+      "published": {
+        "changed": false,
+        "path": "data/records/arlington-contract-list.jsonl",
+        "records": 338,
+        "sha256": "faf71564c4c36751e8a7aaac8345d86d0d1e4e7d834f2b9fec3a06c111c51211"
+      },
+      "records_checked": 338,
+      "verdict": "pass"
+    },
+    {
+      "agency": "City of Dallas",
+      "id": "dallas-par",
+      "reason": "no parser yet",
+      "verdict": "not checked"
+    },
+    {
+      "agency": "City of Fort Worth",
+      "id": "fort-worth-council-agenda",
+      "reason": "no parser yet",
+      "verdict": "not checked"
+    }
+  ]
+}

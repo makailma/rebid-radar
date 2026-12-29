@@ -12,7 +12,7 @@ import pytest
 import yaml
 from PIL import Image
 
-from tests.conftest import REPO
+from tests.conftest import REPO as CODE, SITE_REPO as REPO
 from verify import htmlread, style
 from verify import site as checks
 from verify.verify import trade_slugs
@@ -1258,7 +1258,7 @@ def test_every_page_check_has_a_fixture_that_fails_it():
 
 
 def test_the_page_checks_share_no_code_with_the_builder():
-    for path in (REPO / "verify").glob("*.py"):
+    for path in (CODE / "verify").glob("*.py"):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""] if isinstance(node, ast.ImportFrom) else []
             assert not any(name.split(".")[0] in ("web", "pipeline", "tests") for name in names), path

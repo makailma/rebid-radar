@@ -5,11 +5,11 @@ import json
 import shutil
 import subprocess
 
-from tests.conftest import REPO
+from tests.conftest import REPO as CODE, SITE_REPO as REPO
 from tests.test_site_filters import needs_browser
 from web import build as site
 
-CSS = (REPO / "web" / "style.css").read_text(encoding="utf-8")
+CSS = (CODE / "web" / "style.css").read_text(encoding="utf-8")
 
 
 def replaced(old: str, new: str) -> str:
@@ -45,8 +45,8 @@ DAMAGED = {
 
 
 def look(out, *sheets) -> dict[str, str]:
-    done = subprocess.run(["node", str(REPO / "tests" / "browser" / "look.js"), str(out), *map(str, sheets)], capture_output=True, text=True,
-                          timeout=580, cwd=REPO)
+    done = subprocess.run(["node", str(CODE / "tests" / "browser" / "look.js"), str(out), *map(str, sheets)], capture_output=True, text=True,
+                          timeout=580, cwd=CODE)
     assert done.stdout, done.stderr
     return dict(line.split(": ", 1) for line in done.stdout.strip().split("\n"))
 
