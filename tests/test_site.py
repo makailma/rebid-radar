@@ -59,6 +59,7 @@ def test_every_page_carries_the_notice_and_asks_no_other_site_for_anything(built
     out, manifest, pages = built
     assert {"/", "/agencies/", "/agencies/arlington/", "/trades/", "/rebids/", "/method/", "/proof/", "/about/",
             "/corrections/"} <= set(pages)
+    under_review = json.loads((REPO / "reviews" / "status.json").read_text("utf-8")).get("status") == "under review"
     for path, html in pages.items():
         assert html.count(site.NOTICE) >= 2, path  # top of the page and footer
         # W14 and W16. The one script is the site's own filter file, and it is there only with a filter form.
@@ -73,7 +74,7 @@ def test_every_page_carries_the_notice_and_asks_no_other_site_for_anything(built
             ("canonical", site.SITE_URL + path), ("stylesheet", "/style.css")], path
         assert len(re.findall(r"<h1>", html)) == 1, path
         assert 'href="/method/"' in html and 'href="/proof/"' in html and 'href="/corrections/"' in html, path
-        assert "Under review." in html, path  # reviews/status.json says under review
+        assert ("Under review." in html) == under_review, path  # W12, from the flag as it stands
         assert not re.search(r"alert|subscri|\$19|per month|a month", copy_text(html), flags=re.I), path  # SPEC A4
     css = (out / "style.css").read_text(encoding="utf-8")
     fonts = re.findall(r"url\(([^)]+)\)", css)
@@ -297,6 +298,21 @@ def test_robots_sitemap_and_llms_files(built):
     for page in manifest["pages"]:
         assert f"<loc>{site.SITE_URL}{page['path']}</loc><lastmod>20" in sitemap
     assert (out / "llms.txt").read_text(encoding="utf-8").startswith("# Makai Acquisitions")
+
+
+def test_the_banner_follows_the_review_flag(tmp_path):
+    """SPEC W12 and review 2026-12-29, note N12. The banner is up for a FAIL and down once a review clears it."""
+    for name in ("config", "data", "raw", "reviews", "runs"):
+        shutil.copytree(REPO / name, tmp_path / name)
+    flag = tmp_path / "reviews" / "status.json"
+    for status, shown in (("under review", True), ("clear", False)):
+        flag.write_text(json.dumps({"status": status, "since": "2026-12-27", "gate": "G1", "verdict": "FAIL" if shown else
+                                    "PASS", "review": "reviews/2026-12-27.md"}), encoding="utf-8")
+        manifest = site.build(tmp_path, tmp_path / "public")
+        for page in manifest["pages"]:
+            html = (tmp_path / "public" / page["path"].strip("/") / "index.html").read_text(encoding="utf-8")
+            assert ("Under review." in html) == shown, (status, page["path"])
+            assert ('class="banner"' in html) == shown, (status, page["path"])
 
 
 def test_the_build_refuses_a_record_that_is_not_verified(tmp_path):

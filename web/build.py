@@ -459,7 +459,9 @@ def home_page(data: dict, trade_pages: list[dict], rebids: list[tuple[dict, dict
               f'{long_date(checks["checked_at"])}</time>. Run {esc(checks["run_id"])}. Result: {esc(checks["result"])}.</p>\n'
               f'<p><a href="/proof/">What was checked</a>. <a href="/method/">How the records are read</a>.</p></div>\n'
               f'</section>\n</div>\n' + "".join(figure(image) for image in images)
-            + '<h2>Next 10 contracts by end date</h2>\n' + table(rebids[:10], True, "")
+            + '<h2>Next 10 contracts by end date</h2>\n'
+            + "".join(stamp(a) for a in {a["source_id"]: a for _, a in rebids[:10]}.values()) + "\n"
+            + table(rebids[:10], True, "")
             + '\n<p><a href="/rebids/">The full rebid calendar</a></p>\n'
               '<h2>Awards and renewals found this week</h2>\n<p>None. This site does not read council agendas yet.</p>')
     return page(data, "/", "Makai Acquisitions: who holds Dallas-Fort Worth city contracts and when they end", body,

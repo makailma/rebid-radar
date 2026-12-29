@@ -81,7 +81,7 @@ main > ul.lookup { max-width: 34rem; }
 table.ledger { width: 100%; border-collapse: separate; border-spacing: 0; margin: 0 0 2rem; font-size: 0.875rem; line-height: 1.42; }
 table.ledger caption { text-align: left; padding: 0.55rem 0 0.7rem; border-top: 2px solid var(--ink); font-size: 1rem; font-weight: 600; }
 form.filters + table.ledger caption, h2 + table.ledger caption { border-top: 0; }
-h2 + table.ledger caption { padding-top: 0; }
+h2 + table.ledger caption, .stamp + table.ledger caption { border-top: 0; padding-top: 0; }
 .legend { display: block; max-width: 58rem; margin-top: 0.2rem; color: var(--soft); font-size: 0.82rem; font-weight: 400; }
 table.ledger th { position: sticky; top: 0; z-index: 1; background: var(--paper); text-align: left; vertical-align: bottom;
   padding: 0.4rem 0.9rem 0.4rem 0; border-top: 1px solid var(--ink); border-bottom: 1.5px solid var(--ink);

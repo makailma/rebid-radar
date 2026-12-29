@@ -33,6 +33,14 @@ Build: `python -m web.build --out public`. Output is plain files. `public/` is n
   Pillow is pinned in requirements.txt for it.
 - No page states an alert price or says an alert exists (SPEC A4, Makai 2026-12-29).
 
+## From review 2026-12-29 (PASS WITH NOTES)
+
+- N12, fixed here: the banner test reads reviews/status.json as it stands, and a second test builds with the
+  flag up and with it down. With the review's cleared flag, every test in tests/test_site.py passes.
+- The home page now shows each agency's as-of date and the file's own date above its table.
+- For the site review: a row whose begin date is printed after its end date ("3 1 36") gets no term bar and no
+  countdown from the begin date. Contract 25-0371 is two rows and is never added up.
+
 ## Next, in this order
 
 1. Checks V6, V7, V8, V10 and V11 in verify/, with the fixtures SPEC.md section 5 names. They read the built
