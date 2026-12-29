@@ -1,7 +1,7 @@
 {
-  "status": "under review",
-  "since": "2026-12-27",
+  "status": "clear",
+  "since": "2026-12-29",
   "gate": "G1",
-  "verdict": "FAIL",
-  "review": "reviews/2026-12-27.md"
+  "verdict": "PASS WITH NOTES",
+  "review": "reviews/2026-12-29.md"
 }
