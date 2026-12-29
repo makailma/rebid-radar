@@ -231,6 +231,12 @@ and `/alerts/` once M5 starts.
 - W16. Type is Source Serif 4 for text and IBM Plex Mono for amounts, dates and contract numbers, served from
   the site with their SIL Open Font License 1.1 texts beside them. No page asks another site for a font, a
   script, a style or an image.
+- W18. A clipping is one rectangle of one page of a stored file, drawn by the build, with one cell marked in
+  yellow. It is one row of the list. It never takes in a column the register marks as never read, so no staff
+  name reaches an image. It is made only when exactly one row on the page prints the record's quotes, field
+  for field. Each clipping is listed in site-manifest.json with its record, file hash, page, rectangle, marked
+  cell and its own hash, so check V11 can draw it again. The home page shows the clipping for the first row of
+  its table that can be clipped.
 - W17. Yellow marks a quote. In a table it marks the two figures a bidder reads first, the amount and the end
   date, and the table says so. The stamp color is used for the as-of date, the as-of line on a term bar and
   the under-review banner, and for nothing else.

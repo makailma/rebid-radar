@@ -26,6 +26,11 @@ Build: `python -m web.build --out public`. Output is plain files. `public/` is n
   package is missing. The GitHub runner does not have it yet, so the daily run skips those two tests.
 - Hooks for check V6: a quote sits in an element with `data-q`, a row carries `data-record`, a count carries
   `data-count` or `data-count-of`, a term bar carries `data-start` and `data-end`.
+- Clippings (W18): web/clip.py crops one row from the stored PDF and marks the amount. The home page shows one,
+  for the first row of its table. The crop starts right of the two staff columns, so no staff name is in the
+  image. No clipping is made unless exactly one row on the page prints the record's quotes. Each is listed
+  under "images" in site-manifest.json with its box, page, file hash and own hash, for check V11.
+  Pillow is pinned in requirements.txt for it.
 - No page states an alert price or says an alert exists (SPEC A4, Makai 2026-12-29).
 
 ## Next, in this order
@@ -33,8 +38,8 @@ Build: `python -m web.build --out public`. Output is plain files. `public/` is n
 1. Checks V6, V7, V8, V10 and V11 in verify/, with the fixtures SPEC.md section 5 names. They read the built
    pages with their own code and share nothing with web/. The style test in tests/test_site.py is a stand-in
    for V10 until then.
-2. Clippings: the row cropped from the stored PDF with the amount marked, and its provenance entry for V11.
-   One on the home page, one per row on question pages.
+2. Clippings for each row on question pages. The home page has its one. Check V11 must draw each clipping
+   again with PDFium from the manifest entry and compare.
 3. Install playwright in the daily workflow so the browser check runs there too.
 4. JSON-LD for Dataset, FAQPage, BreadcrumbList and Organization (SPEC A9).
 5. The agency guide box (W5) and the how-to-bid box (W2). Each fact needs a stored source first.

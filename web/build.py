@@ -16,10 +16,13 @@ import argparse
 import html
 import json
 import shutil
+import tempfile
 from datetime import date, timedelta
 from pathlib import Path
 
 import yaml
+
+from web import clip
 
 SITE_URL = "https://makaiacquisitions.com"
 REPO_URL = "https://github.com/makailma/rebid-radar"
@@ -92,6 +95,7 @@ def load(root: Path) -> dict:
             "source_id": source_id, "name": sources[source_id]["agency"], "slug": registers[source_id]["record_prefix"],
             "url": records[0]["source_url"], "records": records, "as_of": fetch["fetched_at"][:10],
             "fetch_run": fetch["run_id"], "file_date": fetch.get("last_modified"), "rows": run_source.get("rows") or {},
+            "columns": registers[source_id]["columns"],
         })
     if not agencies:
         raise BuildError("no verified records to build from")
@@ -411,7 +415,31 @@ def lookup(items: list[tuple[str, str, int]]) -> str:
         for href, text, n in items) + "</ul>"
 
 
-def home_page(data: dict, trade_pages: list[dict], rebids: list[tuple[dict, dict]]) -> dict:
+def clippings(root: Path, rebids: list[tuple[dict, dict]], scratch: Path) -> list[dict]:
+    """W18. One clipping for the home page: the first of its ten rows that can be pinned to one row of the file."""
+    for record, agency in rebids[:10]:
+        stored = root / record["source_path"]
+        if not stored.is_file():
+            raise BuildError(f"the stored file behind {record['record_id']} is missing")
+        made = clip.clip(stored, record, agency["columns"], "amount", scratch / f"{record['record_id']}.png")
+        if made:
+            return [dict(made, path=f"/clips/{record['record_id']}.png", agency=agency["name"],
+                         source_url=record["source_url"], fetched_at=record["fetched_at"])]
+    return []
+
+
+def figure(image: dict) -> str:
+    page = image["page"]
+    return (f'<h2>A row as the file prints it</h2>\n<figure class="clip">'
+            f'<img src="{esc(image["path"])}" width="{image["width"]}" height="{image["height"]}" '
+            f'alt="One row of the {esc(image["agency"])} contract list, cropped from page {page} of the stored file.">'
+            f'<figcaption>Cropped from page {page} of the <a href="{esc(image["source_url"])}#page={page}">'
+            f'{esc(image["agency"])} contract list</a>, fetched {long_date(image["fetched_at"])}. It is '
+            f'<a href="#{esc(image["record_id"])}">this row of the table below</a>. Yellow marks the amount. The crop '
+            f'leaves out the columns this site never reads.</figcaption></figure>\n')
+
+
+def home_page(data: dict, trade_pages: list[dict], rebids: list[tuple[dict, dict]], images: list[dict]) -> dict:
     total = sum(len(a["records"]) for a in data["agencies"])
     checks = data["checks"]
     waiting = f'<p class="note">Not read yet: {esc(", ".join(data["waiting"]))}.</p>\n' if data["waiting"] else ""
@@ -430,12 +458,12 @@ def home_page(data: dict, trade_pages: list[dict], rebids: list[tuple[dict, dict
               f'<div class="stamp"><p class="date mono">Last checked <time datetime="{esc(checks["checked_at"])}">'
               f'{long_date(checks["checked_at"])}</time>. Run {esc(checks["run_id"])}. Result: {esc(checks["result"])}.</p>\n'
               f'<p><a href="/proof/">What was checked</a>. <a href="/method/">How the records are read</a>.</p></div>\n'
-              f'</section>\n</div>\n'
+              f'</section>\n</div>\n' + "".join(figure(image) for image in images)
             + '<h2>Next 10 contracts by end date</h2>\n' + table(rebids[:10], True, "")
             + '\n<p><a href="/rebids/">The full rebid calendar</a></p>\n'
               '<h2>Awards and renewals found this week</h2>\n<p>None. This site does not read council agendas yet.</p>')
     return page(data, "/", "Makai Acquisitions: who holds Dallas-Fort Worth city contracts and when they end", body,
-                {"kind": "home", "records": [r["record_id"] for r, _ in rebids[:10]],
+                {"kind": "home", "records": [r["record_id"] for r, _ in rebids[:10]], "images": [i["path"] for i in images],
                  "counts": {"agencies": len(data["agencies"]), "contracts": total, "rebids": len(rebids)},
                  "as_of": max(a["as_of"] for a in data["agencies"]), "run_id": checks["run_id"]})
 
@@ -507,15 +535,19 @@ def build(root: Path, out: Path) -> dict:
     trades_index = page(data, "/trades/", "Trades", "<h1>Trades</h1>\n" + lookup([(p["path"], p["name"], p["counts"]["contracts"]) for p in trade_pages])
                         + f"<p>A trade has a page once {TRADE_MIN_ROWS} rows match it.</p>",
                         {"kind": "text", "records": [], "counts": {}, "as_of": None, "run_id": None})
-    pages = ([home_page(data, trade_pages, rebids)] + [agency_page(data, a) for a in data["agencies"]] + trade_pages
-             + [trades_index, rebid_page(data, rebids)] + text_pages(data))
-
-    if out.exists():
-        shutil.rmtree(out)
-    for item in pages:
-        target = out / item["path"].strip("/") / "index.html"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(item["html"], encoding="utf-8")
+    with tempfile.TemporaryDirectory() as scratch:
+        images = clippings(root, rebids, Path(scratch))
+        pages = ([home_page(data, trade_pages, rebids, images)] + [agency_page(data, a) for a in data["agencies"]]
+                 + trade_pages + [trades_index, rebid_page(data, rebids)] + text_pages(data))
+        if out.exists():
+            shutil.rmtree(out)
+        for item in pages:
+            target = out / item["path"].strip("/") / "index.html"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(item["html"], encoding="utf-8")
+        for image in images:
+            (out / "clips").mkdir(exist_ok=True)
+            shutil.copy(Path(scratch) / Path(image["path"]).name, out / image["path"].strip("/"))
     for name in ("style.css", "filter.js"):
         shutil.copy(Path(__file__).parent / name, out / name)
     shutil.copytree(Path(__file__).parent / "fonts", out / "fonts")
@@ -530,7 +562,7 @@ def build(root: Path, out: Path) -> dict:
         f"# Makai Acquisitions: Rebid Radar\n\n> {WORKING_LINE} Read from the agencies' own public records. {NOTICE}\n\n"
         + "".join(f"- [{p['html'].split('<title>')[1].split('</title>')[0]}]({SITE_URL}{p['path']})\n" for p in pages),
         encoding="utf-8")
-    manifest = {"run_id": data["checks"]["run_id"], "pages": [{k: v for k, v in p.items() if k not in ("html", "match")} for p in pages]}
+    manifest = {"run_id": data["checks"]["run_id"], "images": images, "pages": [{k: v for k, v in p.items() if k not in ("html", "match")} for p in pages]}
     (out / "site-manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return manifest
 
