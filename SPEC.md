@@ -32,10 +32,12 @@ Working line, used once on the home page: Who holds the contract, what it pays, 
   is skipped for that run. Test: tests/test_probe.py.
 - S3. One request at a time, with a pause between requests to the same host. The bot names itself and gives a
   contact URL in the User-Agent. Values live in config/sources.yaml.
-- S3a. One address is asked at most once in 20 hours, whoever starts the run. Inside that time a run reads the
+- S3a. One address is asked at most once in 12 hours, whoever starts the run. Inside that time a run reads the
   file the last request stored, makes no request, and marks the document "reused" in its manifest. The time
-  counts from the last real request. The daily schedule is 24 hours apart, so it always asks. This rule came
-  from review 2026-12-27, note N9. Test: tests/test_daily.py.
+  counts from the last real request. The daily run has three start times a day and GitHub can start one hours
+  late, so a day has one request, or two when runs fall 12 hours apart. This rule came from review 2026-12-27,
+  note N9. It was 20 hours until 2026-12-29. At 20, a late run one day made the next morning's run skip its
+  request. Test: tests/test_daily.py.
 - S4. Every fetched file is stored under raw/<source_id>/<sha256>.<ext>, and each fetch appends a line to
   raw/index.jsonl with URL, time, status, bytes and SHA-256. A stored file is never changed or deleted.
 - S5. PDF text is stored page by page under text/<source_id>/<sha256>/page-NNNN.txt. OCR runs only on a page
@@ -120,7 +122,9 @@ writes data/records/.
   contract number, vendor and bid name, each with all white space removed, joined by "|". A different wrap of
   the same text gives the same ID.
 - R16. config/registers.yaml may name contract numbers to hold back, each with a reason. A held-back row is a
-  dropped row. It is counted and never published.
+  dropped row. It is counted and never published. The verifier checks both ways: no record carries a held-back
+  contract number, and a row logged as held back is on the list by the verifier's own reading of its cell. The
+  log names a held-back row by its contract number alone.
 
 ## 5. Verifier (V)
 
@@ -132,8 +136,8 @@ one failed record holds its whole source at the last good records. The fixtures 
 | V1 Source stored | Each record's source file exists and its hash matches the manifest. | A raw file with one byte changed. |
 | V2 Quote exists | Each line of each quote is on the stated page of the stored text. The verifier's own reading of the file, cell by cell, shows every read cell of the record's row equal to its quote, line for line, and every cell the record leaves out empty. | A quote with one character changed, and a right quote on the wrong page. Also two rows with their suppliers swapped, a wrapped quote joined into one line, and a first, middle or last cell cut short or left out. |
 | V3 Number matches quote | The stored value equals the quote's digits under the rule set for the column. A text value equals its quote, line breaks kept. | A value off by one cent, and a date off by one day. Also a readable amount with no value, an amount relabeled as text, and a wrapped name joined with spaces. |
-| V4 No bare values | Every published field has a quote, or is labeled computed with its inputs. No field outside the columns the list is read for. The record ID is the one its cells give. | A field with a value and no quote. Also a computed field with no inputs, a staff column in a record, and an ID that names another contract. |
-| V5 Rows reconcile | Rows in equal rows staged plus rows dropped, each drop with a reason. Every contract row the verifier finds in the file is one record or one dropped row, and none is used twice. | A manifest whose counts are off by one, and a drop with no reason. Also a row left out of every count, and one row published twice while another is lost. |
+| V4 No bare values | Every published field has a quote, or is labeled computed with its inputs. No field outside the columns the list is read for. The record ID is the one its cells give. Every record carries the trade label, and it is exactly what the match words give for the quoted bid name. No record carries a contract number on the hold-back list. | A field with a value and no quote. Also a computed field with no inputs, a staff column in a record, and an ID that names another contract. Also a trade label left out, a trade label with other inputs, and a held-back contract in a record. |
+| V5 Rows reconcile | Rows in equal rows staged plus rows dropped, each drop with a reason. Every contract row the verifier finds in the file is one record or one dropped row, and none is used twice. A row logged as held back is on the hold-back list, with the list's reason, and is named by its contract number alone. Rows dropped for any other reason number at most dropped_rows_max in config/registers.yaml. | A manifest whose counts are off by one, and a drop with no reason. Also a row left out of every count, and one row published twice while another is lost. Also a row logged as held back that the list does not name, a held-back row logged with more than its number, and more unread rows than the list allows. |
 | V6 Page fidelity | Each page shows exactly its records. Headline counts equal row counts. Every row has a source link. | A page with one row removed, and a row with no link. |
 | V7 Freshness | The as-of date equals the fetch date. A source past its usual update cycle is flagged on the page. | A page dated a day after its fetch. |
 | V8 Site rules | Non-government notice present. No emails or phone numbers. robots.txt and sitemap valid. Pages read with scripts off. | A page with the notice removed, and a page holding a phone number. |
@@ -169,7 +173,9 @@ Verifier design:
   for cells, and the stored text for the page check the pack asks for.
 - V-D10. Known limits. The stored text that V2 searches was written by the pipeline. The columns that are never
   read are not checked. The verifier cannot check that a drop's reason is true, only that every dropped row is
-  counted. A trade label is checked against the match words, not against what the contract is.
+  counted. Two limits on that: a held-back row is checked against the list, and the count of other drops has a
+  cap. Inside the cap, a good row logged as dropped passes. The manifest shows each one. A trade label is
+  checked against the match words, not against what the contract is.
 
 ## 6. Run log (L)
 
