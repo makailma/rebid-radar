@@ -3,8 +3,8 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-28, by the Builder in the kickoff chat, 18:40 UTC. Today's scheduled run had not started.
-The daily run now has three start times.
+Last updated: 2026-12-29, by the Builder in the kickoff chat, 01:00 UTC. The first G1 run count was met. The
+Builder's own sweep then found two gaps in the verifier, fixed them, and set the count back to 0.
 
 ## Driver status
 
@@ -14,12 +14,23 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 - Phase: M1 Registers. The first G1 review returned FAIL on 2026-12-27. See reviews/2026-12-27.md. The fix is
   built, tested and pushed. G1 now waits for runs on the fixed code, then a second review.
-- 2026-12-28, 18:31 UTC: the run due at 11:07 UTC today has not started, 7 hours 24 minutes after its time.
-  GitHub shows no run queued or in progress. The G1 count is unchanged at 2 of 3. Not a gate failure.
-  Yesterday's run started 6 hours 13 minutes late.
-- Fix, 2026-12-28: the daily run now has three start times, 11:07, 15:37 and 20:37 UTC. One line each in
-  .github/workflows/daily.yml. No change to pipeline/, verify/ or config/, so the count stands. The Builder's
-  chat checks again on 2026-12-29 at 00:30 UTC.
+- 2026-12-28: the scheduled run came at 21:27 UTC. Run 2026-12-28T2129Z passed with a real request to
+  Arlington: HTTP 200, the same file, 339 rows in, 333 verified, 6 dropped, V1 to V5 pass, no record changed.
+  That met the first run count: 0911Z by hand, 1722Z and 2129Z by the schedule.
+- 2026-12-29: before asking for the second review, the Builder damaged good staged records in 64 new ways on a
+  private copy. The verifier passed 2 of them: a record with its trade label left out, and a label naming other
+  inputs. REVIEWER.md fails a gate when any check cannot fail. Also found: nothing checked the hold-back list.
+- Fix, commits 872b617 (spec first) and fb792bb:
+  - V4: every record carries the trade label, exactly as the match words give it. No record may carry a
+    contract number on the hold-back list.
+  - V5: a row logged as held back must be on the list, with the list's reason, and named by its number alone.
+    Rows dropped for any other reason are capped at 5 (dropped_rows_max in config/registers.yaml). Today: 1.
+  - Six new fixtures, 59 in all. 158 tests pass. A second sweep of 16 cases on the new checks: all 16 fail.
+  - The wait between requests to one address went from 20 hours to 12 (R-18, closed).
+- This changed verify/, pipeline/ and config/, so the G1 count started over. Run 2026-12-29T0042Z, by hand, on
+  fb792bb: passed, 333 verified, read the stored file. Count now: 1 of 3.
+- The daily run has three start times since 2026-12-28: 11:07, 15:37 and 20:37 UTC. GitHub starts them late:
+  6 hours 13 minutes on 2026-12-27, and one run at 21:27 UTC on 2026-12-28.
 - Checked on 2026-12-28, on private copies. Run 2026-12-27T1722Z: V1 to V5 pass again, the parser gives the staged
   file byte for byte, all 14 output hashes match. A rehearsal of the next run, with a stub in place of Arlington's
   site and the stored PDF as its answer: the run asks instead of reading the stored file, V1 to V5 pass, no record
@@ -27,7 +38,7 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 - The schedule fires, late. The run due on 2026-12-27 at 11:07 UTC started at 17:20 UTC, 6 hours 13 minutes
   late. It is run 2026-12-27T1722Z and it passed: 339 rows in, 333 verified, 6 dropped, V1 to V5 pass, no
   record changed. It read the stored file, because the last request to Arlington was under 20 hours before.
-  See R-17 and R-18.
+  See R-17.
 - What failed. F1: two published values were wrong. A wrapped cell was joined with a space, which split a word:
   "Resoluti on" and "E SRI ... U nisys". The verifier used the same rule, so it passed them. F2: the Reviewer
   damaged staged records in ten ways and the verifier passed each one.
@@ -37,7 +48,7 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
   - The verifier reads the stored PDF itself with PDFium, by the drawn grid (verify/gridread.py). It checks
     each field against the cell of its own row, the record ID, that no row is used twice, and that every
     contract row is one record or one dropped row. Its reading agreed with the pipeline's on all 3,729 cells.
-  - 53 fixtures, one for each of the ten F2 cases and four for F1. Each fails its check. 152 tests pass.
+  - 53 fixtures, one for each of the ten F2 cases and four for F1. Each fails its check. 152 tests passed at that commit.
   - The two wrong values are logged in data/corrections.jsonl. Record IDs changed for every record.
 - Working: run 2026-12-27T0911Z on the GitHub runner, fixed code. 339 rows in, 333 verified, 6 dropped with
   reasons, V1 to V5 pass. It made no request to Arlington. It read the stored file (see Choices, "Asking a site").
@@ -56,22 +67,21 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 One step per run, in this order:
 
-1. Read the daily runs since 2026-12-27T1722Z. Each is a commit named "run <run_id>: daily, verifier <outcome>".
+1. Read the daily runs since 2026-12-29T0042Z. Each is a commit named "run <run_id>: daily, verifier <outcome>".
    List scheduled runs with `gh api 'repos/makailma/rebid-radar/actions/runs?event=schedule'`.
-   - The schedule can be hours late (R-17). A late run counts like any other, if it passes. Since 2026-12-28
-     there are three start times a day. Any of them is a run started by the schedule.
+   - The schedule can be hours late (R-17). A late run counts like any other, if it passes. There are three
+     start times a day. Any of them is a run started by the schedule.
    - Do not start runs by hand to fill the count. They do not count as scheduled.
    - No scheduled run for 2 days in a row: write the evidence here and tell Makai the schedule does not fire.
    - If a run failed, read runs/<run_id>/checks.json and fix the cause with a test before anything else. Never
      change a fixture to make a check pass. A change to pipeline/, verify/ or config/ sets the G1 count back to 0.
-2. Count runs for G1. The rule, set after review note N2: 3 straight passing runs on the fixed code, at least 2
+2. Count runs for G1. The rule, set after review note N2: 3 straight passing runs on the same code, at least 2
    of them started by the schedule, and at least 1 of those with a real request to the agency (the document is
-   not marked "reused" in the manifest). Count now: 2 of 3 runs (0911Z by hand, 1722Z by the schedule), 1 of 2
-   from the schedule, 0 of 1 with a real request. The next scheduled run meets the count if it passes.
-   Its request is real: the last one to Arlington was at 2026-12-27 08:06 UTC, over 20 hours before.
-   The Builder's chat checks for that run on 2026-12-29 at 00:30 UTC, because the Driver starts at 12:43 UTC
-   and can miss a late run. Whoever asks for the review writes "Second review asked" with the date in the G1
-   row first. If that line is there, do not ask again.
+   not marked "reused" in the manifest). The code is commit fb792bb. Count now: 1 of 3 runs (0042Z by hand),
+   0 of 2 from the schedule, 0 of 1 with a real request. A scheduled run asks for real once the last request,
+   2026-12-28 21:29 UTC, is 12 hours old: from 2026-12-29 09:29 UTC. Two passing scheduled runs meet the count.
+   The Builder's chat checks on 2026-12-29 at 22:30 UTC. Whoever asks for the review writes "Second review
+   asked" with the date in the G1 row first. If that line is there, do not ask again.
 3. When the count is met, ask the project's coordinator for a new Reviewer session for gate G1, on Fable 5.2 at
    Max, with REVIEWER.md as its only brief. Say it is the second review and that reviews/2026-12-27.md names
    what the first one found. The Builder and the Driver never write the review.
@@ -93,7 +103,7 @@ One step per run, in this order:
 How the daily run works: pipeline/daily.py fetches, reads and writes data/staging/. verify/verify.py checks
 every staged record and writes runs/<run_id>/checks.json. It alone writes data/records/, and only for a source
 where every check passed. A source that fails keeps its last good records. The run has three start times a
-day, 11:07, 15:37 and 20:37 UTC. Only a run that finds the last request 20 hours old asks the agency.
+day, 11:07, 15:37 and 20:37 UTC. Only a run that finds the last request 12 hours old asks the agency.
 
 An entry counts as active only if its end date is on or after the as-of date. A past end date is shown as past.
 It does not prove the contract ended, because a renewal may not be in the file yet.
@@ -103,7 +113,7 @@ It does not prove the contract ended, because a renewal may not be in the file y
 | Gate | Status | Failures | Evidence |
 |---|---|---|---|
 | G0 | closed, passed, 2026-12-27 | 0 | 9 sources stored in runs/2026-12-27T0648Z/manifest.json and 9 in runs/2026-12-27T0637Z/manifest.json. Counts below. |
-| G1 | open | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Two wrong published values (F1) and ten kinds of damage the verifier passed (F2). Fix: commits 1cf593a, 27dbd79, 29001fa. Runs 2026-12-27T0911Z (by hand) and 2026-12-27T1722Z (by the schedule) passed on the fixed code. Count: 2 of 3 runs, 1 of 2 from the schedule, 0 of 1 with a real request. Open: the run count in "Next step", then a second review. |
+| G1 | open | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Two wrong published values (F1) and ten kinds of damage the verifier passed (F2). Fix: commits 1cf593a, 27dbd79, 29001fa. First count met on 2026-12-28: runs 0911Z, 1722Z, 2129Z. Then the Builder's sweep found two more gaps in V4. Fix: 872b617, fb792bb. The count started over. Run 2026-12-29T0042Z (by hand) passed. Count: 1 of 3 runs, 0 of 2 from the schedule, 0 of 1 with a real request. Open: the run count in "Next step", then a second review. |
 | G2 | not started | 0 | |
 | G3 | not started | 0 | |
 | G4 | not started | 0 | |
@@ -196,6 +206,8 @@ Makai's own accounts. Subscriber data never enters the repo. Everything fetched 
 | 2026-12-27 | Launch agencies | Arlington, Dallas, Fort Worth. | Pack default: most rows with vendor, amount and end date. |
 | 2026-12-27 | Extra probe rounds | 5 rounds, not the 2 planned. | After round 2 only Arlington had complete rows. |
 | 2026-12-26 | Driver time | 12:43 UTC daily, which is 6:43 AM Central. | Makai is on Central time. The daily run is at 11:07 UTC, before it. |
+| 2026-12-29 | A verifier gap found while the run count was met | Fixed first. The count started over. The review waits a day. | REVIEWER.md fails a gate when any check cannot fail. A second FAIL at G1 stops the gate. Makai, 2026-12-27: fix what fails without harm to the build. |
+| 2026-12-29 | Cap on unread rows | 5 per run for this list, beside the hold-back list. | The verifier cannot judge a drop's reason. Without a cap a run that read half the list would pass. Today 1 row is unread. |
 | 2026-12-28 | Daily start times | Three a day: 11:07, 15:37 and 20:37 UTC. | The run of 2026-12-27 started 6 hours late and the run of 2026-12-28 had not started after 7. Makai, 2026-12-27: fix what fails, simply. The 20-hour rule keeps it to one request a day. Cost: up to 2 more small run folders a day. |
 | 2026-12-27 | A failed record | Holds its whole source at the last good records. | Pack rule: all checks pass or nothing publishes. The unit is the source, per the pack's line on a failed source. |
 | 2026-12-27 | A row the tools cannot agree on | Dropped by the pipeline with a reason, before the verifier. | A second PDF reader (pypdf) must show the row's cells in order. Costs 1 of 339 Arlington rows. |
@@ -204,7 +216,7 @@ Makai's own accounts. Subscriber data never enters the repo. Everything fetched 
 | 2026-12-27 | Wrapped text | A text value keeps its line breaks and equals its quote. | Review F1. Joining lines needs a guess: "Resoluti" and "on" is one word, "Facility" and "Services" is two. |
 | 2026-12-27 | Record ID | Prefix, contract number, and 8 hex of a hash of number, supplier and bid name with all white space removed. | The ID does not change when the list wraps a cell differently. Every ID changed once, on this day. |
 | 2026-12-27 | Supplier printed as a person's name alone | Held back by contract number in config/registers.yaml. The drop log shows the number, not the name. | Hard rule 4. Review note N4 left it to Makai. Holding back is the safer side. |
-| 2026-12-27 | Asking a site | One address at most once in 20 hours. Inside that time a run reads the stored file and marks it "reused". An address that refused is not asked again. | Review note N9: the Arlington file was fetched 12 times in 93 minutes, and a 403 was asked again by the next run. |
+| 2026-12-27 | Asking a site | One address at most once in 12 hours (20 until 2026-12-29). Inside that time a run reads the stored file and marks it "reused". An address that refused is not asked again. | Review note N9: the Arlington file was fetched 12 times in 93 minutes, and a 403 was asked again by the next run. |
 | 2026-12-27 | Record dates | fetched_at and run_id name the first fetch of the stored file. | An unchanged file then changes no record, so a diff of data/records shows real changes only. |
 | 2026-12-27 | Action word for list rows | "listed contract", not "current contract". | A list row does not say the contract is current, and 127 listed end dates have passed. |
 | 2026-12-27 | Empty and odd cells | A lone dash is an empty cell. "Revenue", "$30K Annually" and "9 31 28" keep their quote and get no value. | Read as written. Nothing is guessed. |
@@ -288,10 +300,10 @@ Read from GitHub's docs on 2026-12-26.
   no scheduled run, the next step is a start from outside GitHub's schedule. That needs a rule for how such a
   run counts at G1 and G3, written before it is used.
 
-- R-18. A late scheduled run and an on-time run the next day can be under 20 hours apart. The second one then
-  reads the stored file and asks Arlington nothing, so a new file is seen a day later. SPEC.md S3a says the
-  daily schedule always asks. That is true only when runs are 20 hours apart or more. Fix after G1 closes, not
-  before, because it changes pipeline/: lower the wait to 12 hours and correct S3a first.
+- R-18. Closed on 2026-12-29. At 20 hours between requests, a late run one day made the next morning's run
+  skip its request. The wait is 12 hours now and SPEC.md S3a says so.
+- R-19. The verifier is only as good as the damage tried against it. Two sweeps so far: the Reviewer's ten cases
+  and the Builder's 80. Before each review, run a new sweep on a private copy and turn every gap into a fixture.
 
 ## Model plan
 

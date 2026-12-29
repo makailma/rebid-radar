@@ -2,6 +2,38 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-29, kickoff chat continued: two verifier gaps found and closed before the second review (Builder, Fable 5.2)
+
+A failed gate is a design step in the model plan: Fable 5.2 at High, Max for the verifier. This chat ran on
+Fable 5.2.
+
+Failed
+- The verifier passed 2 of 64 new kinds of damage in the Builder's own sweep: a record with its trade label left
+  out, and a trade label naming other inputs. Both were gaps in V4. No published value was wrong.
+- Nothing checked the hold-back list. A held-back contract in a record would have passed.
+- The G1 run count was met on 2026-12-28 and is back to 1 of 3, because the fix changed verify/, pipeline/ and
+  config/. The second review waits about a day.
+- The scheduled run of 2026-12-28 started at 21:27 UTC. Its 11:07 UTC time passed with no run.
+
+Passed
+- Run 2026-12-28T2129Z, started by the schedule, with a real request to Arlington: HTTP 200, the same file,
+  339 rows in, 333 verified, 6 dropped, V1 to V5 pass, no record changed.
+- The spec changed before the code: commit 872b617. Code: fb792bb.
+- V4: every record carries the trade label exactly as the match words give it. No record carries a contract
+  number on the hold-back list. V5: a row logged as held back is on the list, with its reason, named by its
+  number alone. Rows dropped for another reason are capped at 5 a run.
+- Six fixtures: trade_label_left_out, trade_label_with_other_inputs, held_back_contract_in_a_record,
+  row_logged_as_held_back_that_the_list_does_not_name, held_back_row_logged_with_more_than_its_number,
+  more_unread_rows_than_the_list_allows. Each fails its own check and no other. The first two passed the
+  verifier at commit 29001fa. 59 fixtures in all, 158 tests pass.
+- A second sweep of 16 cases against the new checks: the verifier fails all 16.
+- The wait between requests to one address is 12 hours, was 20. R-18 closed.
+- Run 2026-12-29T0042Z on the runner, commit fb792bb, by hand: 333 verified, V1 to V5 pass, no record changed.
+  It read the stored file.
+
+Blocked on Makai
+- Nothing.
+
 ## 2026-12-28, kickoff chat continued: three start times for the daily run (Builder, Fable 5.2)
 
 Failed
