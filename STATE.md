@@ -3,9 +3,9 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-29, by the Builder in the kickoff chat, written at 22:32 UTC. G1 is closed: the run count
-was met by run 2026-12-29T1847Z and the second review is PASS WITH NOTES. Phase M2 is open. Its first step is
-the second review's finding F3, on main, before branch m2-site is merged.
+Last updated: 2026-12-29, by the Builder in the kickoff chat, written at 23:21 UTC. The second review's finding F3
+and notes N13 to N18 are closed on main. Branch m2-site is merged into main: 555 tests pass on the merged code.
+Nothing is published. Gate G2 is open. The next daily run is the first on the merged code.
 (Review note N16: this line names the time it was written, never a later one.)
 
 ## Driver status
@@ -14,6 +14,37 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 ## Now
 
+- 2026-12-29, Builder, on main: the second review's finding and notes are closed, spec first (commits 98c2386 and
+  55307b6, then 28efcfb).
+  - V1: a record's link is one config/sources.yaml lists for its source. V4: the agency is the one
+    config/sources.yaml gives, in the record and in the run log, and only the amount carries a basis.
+  - V5: a drop entry holds five keys and no other. A dropped row on the hold-back list is logged under the
+    list's reason. Every dropped row is named by its contract number alone (N17), so a supplier's words no
+    longer enter the run log through a drop. The pipeline writes the number alone from the next run on.
+  - Named as known limits in SPEC V-D10: the first fetch comes from raw/index.jsonl, which the pipeline writes.
+    The hold-back list is kept by hand, and no check can judge a name.
+  - N13: SPEC R1 says a run of spaces inside a line is kept as one space. N18: SPEC R10 names "$-" and "(-)".
+    N15: the daily manifest counts contact patterns in the page text. N14: a test serves the stored file with
+    its last page removed. A changed cell is not tested: the review's own edits could not show one published.
+  - Six new fixtures, 65 in all. Each passed the checker before the change and fails it now. 166 tests passed
+    on main at 28efcfb. Runs 2157Z and 1847Z passed the new V1 and V4 on real data before the drop rule changed.
+  - An old run checked again fails V5: its log names dropped row 25-0267 with its supplier's words, a
+    business. Old logs are never edited. Only a new run is checked.
+- 2026-12-29, Builder: branch m2-site is merged into main (commit f890e61). Both sides of the two SPEC.md
+  conflicts are kept. 555 tests pass on the merged code, in 9 minutes.
+  - Found before the merge was pushed: the page-check tests read the live folders and named dates, counts and
+    run IDs as they stood on the morning of 2026-12-29. Run 1847Z moved the as-of date and 9 of them failed. The
+    daily workflow runs the tests before it fetches, so after the merge each new fetch would have stopped the
+    next daily run. Fix, commit e7933ba: the site tests read tests/site_repo/, a frozen copy as of run
+    2026-12-29T0312Z. The stored PDF and the two reviews are links to the real files. A test that names a date
+    reads the frozen copy, never the live folders.
+  - Page wording from the review, commit 387f282, in web/ and verify/pages.py together: a missing value reads
+    "none read", never "not stated". The method page says a run of spaces is shown as one space and that a dash
+    mark gives no value.
+  - The live site, built by hand from run 2026-12-29T2157Z on the merged code: 14 pages, V6, V7, V8, V10 and
+    V11 pass. It is not deployed and not published.
+  - The daily workflow's time limit went from 20 to 30 minutes. The test step is about 6 minutes longer.
+  - Count of daily runs on the merged code: 0 of 3.
 - Phase: M2 Site and pages. Gate G1 closed on 2026-12-29. Evidence, all on main:
   - Code: pipeline/, verify/ and config/ as of commit fb792bb. `git log fb792bb..a9ee0e9 -- pipeline verify
     config .github requirements.txt tests` lists no commit.
@@ -54,9 +85,9 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 - 2026-12-29, 02:34 UTC. Makai wrote "continue" in the project chat. The Builder read it as: keep building
   while G1 waits. M2 work is on branch m2-site. That reading is the Builder's. Nothing on the branch is
   merged, deployed or published before G1 closes.
-- On the branch since 2026-12-29, now at commit 5444692: web/build.py builds 14 pages from the 333 verified
-  records. Home, agencies, the Arlington list, 5 trade pages, the rebid calendar, method, proof, about,
-  corrections, with robots.txt, sitemap.xml and llms.txt. 547 tests pass there.
+- Built on branch m2-site on 2026-12-29 and merged the same day: web/build.py builds 14 pages from the 333
+  verified records. Home, agencies, the Arlington list, 5 trade pages, the rebid calendar, method, proof, about,
+  corrections, with robots.txt, sitemap.xml and llms.txt.
 - Makai, 2026-12-29 02:59 UTC, project chat: "add filters to the site for better UI, and make it look more
   visually appealing, and make it look less AI looking, make it seem more legit and well put together". Done on
   the branch the same day, spec first (W14 to W18): filters on tables with more than 10 rows, self-hosted
@@ -68,10 +99,9 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 - Second review, 2026-12-29: PASS WITH NOTES. 0 wrong of 30 sampled, 0 wrong of all 333 by a third reader. It
   is on main since 03:37 UTC the same day (pull request 1, reviews/2026-12-29.md, and reviews/status.json reset to
   "clear"). G1 then waited on the run count alone, which run 1847Z met.
-- Finding F3 of that review: the verifier passes 5 kinds of damaged input, 8 of the Reviewer's 143 cases. None
-  is in the data. The Reviewer: "F3 does not have to be fixed for G1. Each kind should be caught or named in
-  SPEC V-D10 before pages are built." Not fixed now, on purpose: a fix changes verify/, which starts the run
-  count over and puts the review out of date. G1 is closed now, so it is next step 2.
+- Finding F3 of that review: the verifier passed 5 kinds of damaged input, 8 of the Reviewer's 143 cases. None
+  was in the data. It waited for G1 to close, because a fix changes verify/. Closed on 2026-12-29 after G1: see
+  the top of this list.
 - Note N12 of that review is fixed on branch m2-site, commit c4bf58a: the banner test reads the flag as it
   stands, and 174 tests pass there with the flag up or down.
 - 2026-12-29, the Driver, on the branch only: page checks V6, V7, V8, V10 and V11 are built, spec first
@@ -84,8 +114,8 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
   - Faults in the site builder that today's data does not show and later data could, all fixed: a short term that had
     ended drew time left, the banner blamed a review that had not failed, a trade page left out an agency that was read.
     The browser check also caught one the Driver had made that day: "Arlington" broken in the middle of the word.
-- Not built yet on the branch: V9, a clipping for each row, JSON-LD, the browser checks in the daily workflow, the build
-  step in the daily workflow. web/README.md on the branch lists them in order. The branch pins Pillow in requirements.txt.
+- Not built yet: V9, a clipping for each row, JSON-LD, the browser checks in the daily workflow, the build step in
+  the daily workflow. web/README.md lists them in order. requirements.txt pins Pillow since the merge.
 - Checked at 12:45, 13:05, 13:37, 15:10 and 15:16 UTC on 2026-12-29: no scheduled run since 03:10 UTC. The 11:07 UTC
   start had not come 4 hours later. That is the usual delay (R-17), and the day is not over.
 - The daily run has three start times since 2026-12-28: 11:07, 15:37 and 20:37 UTC. GitHub starts them late:
@@ -128,33 +158,26 @@ One step per run, in this order:
 
 1. Read the daily runs since 2026-12-29T2157Z. Each is a commit named "run <run_id>: daily, verifier <outcome>".
    List scheduled runs with `gh api 'repos/makailma/rebid-radar/actions/runs?event=schedule'`.
+   - The first run on the merged code: check that its test step passed and how long it took, and that the
+     manifest names dropped row 25-0267 by "25-0267" alone.
+   - Count 3 straight passing daily runs on the merged code, at least 1 from the schedule. A commit that changes
+     pipeline/, verify/verify.py, verify/gridread.py, config/ or the daily workflow starts the count over. A
+     commit under web/ or to the page checks does not, while the daily run does not build the site.
    - The schedule can be hours late (R-17). There are three start times a day.
    - No scheduled run for 2 days in a row: write the evidence here and tell Makai the schedule does not fire.
    - If a run failed, read runs/<run_id>/checks.json and fix the cause with a test before anything else. Never
      change a fixture to make a check pass.
-2. M2, first step, on main, before branch m2-site is merged: close the second review's finding and notes, spec
-   first, each with a fixture or a test. The model plan names Fable 5.2 for verifier work.
-   - F3: a basis on a field that is not the amount. The link, the agency and the first fetch taken from the
-     pipeline's own log and never from config/sources.yaml or an earlier log. A held-back row logged with an
-     extra key or under another reason. Catch each, or name it in SPEC V-D10 as a known limit.
-   - N13: 23 quotes hold one space where the file prints two. SPEC R1 says "exact characters" and V-D5 squeezes
-     spaces. Make the two lines agree, and say on the method page what a quote keeps.
-   - N14: add a test for a changed file in the same layout: a page removed and a cell changed.
-   - N15: the daily manifest counts contact patterns in the file's raw bytes. Count them in the page text, as
-     the probe does (pipeline/daily.py line 84).
-   - N17: the hold-back list is kept by hand. No check can judge a name. Keep it in the Reviewer's hunt.
-   - N18: "$-" and "(-)" are read as empty cells. Name both marks in SPEC R10 and say what a page shows.
-3. M2, second step: merge branch m2-site into main if its tests pass on the merged code, and test GitHub Pages
-   on this SHA-256 repo with one static page (R-9). Then what web/README.md lists as next. The merge changes
-   verify/ and config/. Nothing is published before 3 straight daily runs pass on the merged code and gate G2
-   closes: every page passes V6, V8, V10 and V11, and a site review returns PASS. Do not ask for the site review
-   before the pages are final. Carry these review notes into M2:
+2. M2: test GitHub Pages on this SHA-256 repo with one static page that is not a record page (R-9). Then what
+   web/README.md lists as next: a clipping for each row, the browser checks and the build step in the daily
+   workflow, V9, JSON-LD, the agency guide. New site tests read tests/site_repo/.
+3. Nothing is published before 3 straight daily runs pass on the merged code and gate G2 closes: every page
+   passes V6, V8, V10 and V11, and a site review returns PASS. Do not ask for the site review before the pages
+   are final. Carry these review notes into M2:
    - N5 and R-6: every page shows the file's own date, 2026-07-10, and never calls a past row active.
    - N3: contract 25-0371 is printed twice, on page 12 rows 16 and 18, with two supplier spellings. Both are
      published as printed. Pages must not add them up or merge them.
    - N6: dates are shown as printed, beside the value read from them.
-   - N11: reviews/status.json says "under review". The site build must read it and show the banner.
-   - After G1: row 25-0267 may be published if the pipeline's second reading is replaced by a tested rule.
+   - Row 25-0267 may be published if the pipeline's second reading is replaced by a tested rule.
 
 How the daily run works: pipeline/daily.py fetches, reads and writes data/staging/. verify/verify.py checks
 every staged record and writes runs/<run_id>/checks.json. It alone writes data/records/, and only for a source
@@ -170,7 +193,7 @@ It does not prove the contract ended, because a renewal may not be in the file y
 |---|---|---|---|
 | G0 | closed, passed, 2026-12-27 | 0 | 9 sources stored in runs/2026-12-27T0648Z/manifest.json and 9 in runs/2026-12-27T0637Z/manifest.json. Counts below. |
 | G1 | closed, passed, 2026-12-29 | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Fix: commits 1cf593a, 27dbd79, 29001fa, then 872b617 and fb792bb after the Builder's sweep. Second review, 2026-12-29: PASS WITH NOTES, reviews/2026-12-29.md, 0 wrong of 333. Runs on code fb792bb: 2026-12-29T0042Z (by hand), 0312Z (schedule), 1847Z (schedule, real request, HTTP 200). All pass V1 to V5 with 333 verified records. Open from the review, for M2: F3 and notes N13 to N18. |
-| G2 | open | 0 | M2 began 2026-12-29. Pages and five page checks are on branch m2-site, not merged. |
+| G2 | open | 0 | M2 began 2026-12-29. Pages and five page checks are on main since 2026-12-29, 555 tests pass. Not deployed. Waits on 3 daily runs on the merged code, final pages and a site review. |
 | G3 | not started | 0 | |
 | G4 | not started | 0 | |
 | G5 | not started | 0 | |

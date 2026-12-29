@@ -2,6 +2,27 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-29, written 23:21 UTC: review finding F3 closed, branch m2-site merged (Builder)
+
+Failed
+- 9 page-check tests failed on the merged code before it was pushed. They read the live folders and named the
+  dates of the morning they were written. Fixed: the site tests read a frozen copy, tests/site_repo/.
+- Not fixed, named as known limits in SPEC V-D10: the first fetch comes from the pipeline's own log, and the
+  hold-back list is kept by hand.
+- Nothing is published. No daily run has run on the merged code yet.
+
+Passed
+- Spec first, then code: V1 holds the link and V4 the agency to config/sources.yaml, only the amount carries a
+  basis, V5 holds a drop entry to five keys, a held-back row to the list's reason, and every dropped row to its
+  contract number alone. Six new fixtures, each passed the old checker. 166 tests on main at 28efcfb.
+- Notes N13, N14, N15, N17 and N18 of the second review: closed in the spec, the pipeline, two new tests and the
+  page wording.
+- Branch m2-site merged into main. 555 tests pass on the merged code.
+- The live site built by hand from run 2026-12-29T2157Z: 14 pages pass V6, V7, V8, V10 and V11.
+
+Blocked on Makai
+- Nothing new. Still open before go-live: D3 and D4.
+
 ## 2026-12-29, 22:30 UTC check: gate G1 closed (Builder)
 
 Failed

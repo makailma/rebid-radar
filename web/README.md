@@ -1,6 +1,12 @@
 # web/: the site builder (M2)
 
-Branch m2-site. Not merged, deployed or published before gate G1 closes. STATE.md on main says where G1 stands.
+On main since 2026-12-29 (branch m2-site was merged after gate G1 closed). Not deployed, not published. Nothing is
+published before gate G2 closes. STATE.md says where G2 stands.
+
+**The site tests read tests/site_repo/, never the live folders.** It is a frozen copy of config/, data/, raw/index.jsonl,
+reviews/status.json and the run logs as they stood after run 2026-12-29T0312Z. The live folders change with every daily
+run, and the daily workflow runs the tests before it fetches. A test that named a live date stopped passing the day after
+it was written. A new test that names a date, a count or a run ID reads the frozen copy (`SITE_REPO` in tests/conftest.py).
 
 Build: `python -m web.build --out public`. Output is plain files. `public/` is not committed.
 Check: `python -m verify.site --site public`. Exit code 0 means all five page checks passed.
