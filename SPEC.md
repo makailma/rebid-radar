@@ -80,7 +80,9 @@ writes data/records/.
 ```
 
 - R1. Every published field is an object with value, quote and page. The quote is the exact characters the
-  source shows, line for line as the cell prints them. A field with no quote is not published.
+  source shows, line for line as the cell prints them, with one exception: a run of spaces inside a line is kept
+  as one space (V-D5). 23 quotes in the Arlington list differ from the file that way and in no other (review
+  2026-12-29, N13). The method page says what a quote keeps. A field with no quote is not published.
 - R2. A number or date is read as written. It is never rounded, estimated, inferred or filled in. When the
   value differs in form from the quote, the field names the rule that turns one into the other.
 - R3. Rules are named and tested. Starting set: `USD` (strip `$` and commas, keep every digit),
@@ -108,7 +110,9 @@ writes data/records/.
 - R9. method is parser, extractor or extractor+ocr. An Extractor record follows the same schema and passes
   the same checks.
 - R10. The text does not state it, the field stays empty, and the page says so: "The agenda does not state an
-  end date." A cell that holds only a dash is an empty cell.
+  end date." A cell that holds only a dash is an empty cell. So is a cell that holds only "$-" or "(-)". The
+  record then carries no such field, and a page says no value was read for it. It does not say the list states
+  none: in a spreadsheet "$-" can stand for zero, and this site does not decide that (review 2026-12-29, N18).
 - R11. fetched_at and run_id name the first fetch that stored this exact source file, as raw/index.jsonl
   records it. A later fetch that returns the same file changes no record. The run log gives the latest fetch.
 - R12. A row is staged only when a second PDF reader shows its cells as one run, in column order. The parser
@@ -123,8 +127,10 @@ writes data/records/.
   the same text gives the same ID.
 - R16. config/registers.yaml may name contract numbers to hold back, each with a reason. A held-back row is a
   dropped row. It is counted and never published. The verifier checks both ways: no record carries a held-back
-  contract number, and a row logged as held back is on the list by the verifier's own reading of its cell. The
-  log names a held-back row by its contract number alone.
+  contract number, and a row logged as held back is on the list by the verifier's own reading of its cell. A
+  dropped row whose cell holds a held-back number is logged under the list's reason and no other. The log names
+  a held-back row by its contract number alone, and a drop entry holds its page, row, reason, hint and file
+  hash and no other key.
 
 ## 5. Verifier (V)
 
@@ -133,11 +139,11 @@ one failed record holds its whole source at the last good records. The fixtures 
 
 | Check | What it proves | A fixture that must fail it |
 |---|---|---|
-| V1 Source stored | Each record's source file exists and its hash matches the manifest. | A raw file with one byte changed. |
+| V1 Source stored | Each record's source file exists and its hash matches the manifest. The record's link is one that config/sources.yaml lists for its source. | A raw file with one byte changed. Also a link changed in every record and in the run log together. |
 | V2 Quote exists | Each line of each quote is on the stated page of the stored text. The verifier's own reading of the file, cell by cell, shows every read cell of the record's row equal to its quote, line for line, and every cell the record leaves out empty. | A quote with one character changed, and a right quote on the wrong page. Also two rows with their suppliers swapped, a wrapped quote joined into one line, and a first, middle or last cell cut short or left out. |
 | V3 Number matches quote | The stored value equals the quote's digits under the rule set for the column. A text value equals its quote, line breaks kept. | A value off by one cent, and a date off by one day. Also a readable amount with no value, an amount relabeled as text, and a wrapped name joined with spaces. |
-| V4 No bare values | Every published field has a quote, or is labeled computed with its inputs. No field outside the columns the list is read for. The record ID is the one its cells give. Every record carries the trade label, and it is exactly what the match words give for the quoted bid name. No record carries a contract number on the hold-back list. | A field with a value and no quote. Also a computed field with no inputs, a staff column in a record, and an ID that names another contract. Also a trade label left out, a trade label with other inputs, and a held-back contract in a record. |
-| V5 Rows reconcile | Rows in equal rows staged plus rows dropped, each drop with a reason. Every contract row the verifier finds in the file is one record or one dropped row, and none is used twice. A row logged as held back is on the hold-back list, with the list's reason, and is named by its contract number alone. Rows dropped for any other reason number at most dropped_rows_max in config/registers.yaml. | A manifest whose counts are off by one, and a drop with no reason. Also a row left out of every count, and one row published twice while another is lost. Also a row logged as held back that the list does not name, a held-back row logged with more than its number, and more unread rows than the list allows. |
+| V4 No bare values | Every published field has a quote, or is labeled computed with its inputs. No field outside the columns the list is read for. The record ID is the one its cells give. Every record carries the trade label, and it is exactly what the match words give for the quoted bid name. No record carries a contract number on the hold-back list. The agency is the one config/sources.yaml gives the source, in the record and in the run log. Only the amount carries a basis. | A field with a value and no quote. Also a computed field with no inputs, a staff column in a record, and an ID that names another contract. Also a trade label left out, a trade label with other inputs, and a held-back contract in a record. Also an agency changed in every record and in the run log together, and a basis on a field that is not the amount. |
+| V5 Rows reconcile | Rows in equal rows staged plus rows dropped, each drop with a reason. Every contract row the verifier finds in the file is one record or one dropped row, and none is used twice. A row logged as held back is on the hold-back list, with the list's reason, and is named by its contract number alone. A dropped row on the list is logged under the list's reason and no other. A drop entry holds its page, row, reason, hint and file hash and no other key. Rows dropped for any other reason number at most dropped_rows_max in config/registers.yaml. | A manifest whose counts are off by one, and a drop with no reason. Also a row left out of every count, and one row published twice while another is lost. Also a row logged as held back that the list does not name, a held-back row logged with more than its number, and more unread rows than the list allows. Also a held-back row logged with an extra key, and a held-back row logged under another reason. |
 | V6 Page fidelity | Each page shows exactly its records. Headline counts equal row counts. Every row has a source link. | A page with one row removed, and a row with no link. |
 | V7 Freshness | The as-of date equals the fetch date. A source past its usual update cycle is flagged on the page. | A page dated a day after its fetch. |
 | V8 Site rules | Non-government notice present. No emails or phone numbers. robots.txt and sitemap valid. Pages read with scripts off. | A page with the notice removed, and a page holding a phone number. |
@@ -175,13 +181,18 @@ Verifier design:
   read are not checked. The verifier cannot check that a drop's reason is true, only that every dropped row is
   counted. Two limits on that: a held-back row is checked against the list, and the count of other drops has a
   cap. Inside the cap, a good row logged as dropped passes. The manifest shows each one. A trade label is
-  checked against the match words, not against what the contract is.
+  checked against the match words, not against what the contract is. The first fetch of a file is taken from
+  raw/index.jsonl, which the pipeline writes: the verifier holds each record to it and cannot check the file
+  itself. Git history keeps it, and each review reads it. The link and the agency are held to
+  config/sources.yaml, so they are as right as that file (review 2026-12-29, F3).
 
 ## 6. Run log (L)
 
 - L1. Each run writes runs/<run_id>/manifest.json: run ID, kind, code commit, config hashes, every source with
   URL, HTTP status, bytes and hash, rows in, rows staged, rows dropped with each reason, every output file with
-  its hash, and the path of the checks file.
+  its hash, and the path of the checks file. For a PDF, the count of email and phone patterns is taken from the
+  page text, in the daily run as in the probe. A PDF's bytes are compressed and hold no readable text (review
+  2026-12-29, N15).
 - L2. Each run writes runs/<run_id>/events.jsonl: one line for each step start and end.
 - L3. Both are append-only. A run folder is created once and never reused. Test: tests/test_probe.py.
 - L4. Each run commits under its run ID. Git history is the audit trail.
