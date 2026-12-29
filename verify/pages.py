@@ -138,7 +138,7 @@ def row(truth, record: dict, agency: dict, with_agency: bool) -> str:
         return f'<td data-field="{name}"' + (f' class="{look}"' if look else "") + f">{inside}</td>"
 
     def plain(name: str, look: str = "") -> str:
-        return cell(name, quote(record, name, look)) if record.get(name) else cell(name, "not stated", "none")
+        return cell(name, quote(record, name, look)) if record.get(name) else cell(name, "none read", "none")
 
     def dated(name: str, look: str) -> str:
         if not record.get(name):
@@ -146,9 +146,9 @@ def row(truth, record: dict, agency: dict, with_agency: bool) -> str:
         read = record[name]["value"]
         return cell(name, f'{quote(record, name, look)} <span class="read{" mono" if read else ""}">{read or "not a calendar date"}</span>')
 
-    covers = quote(record, "bid_name") if record.get("bid_name") else '<span class="none">not stated</span>'
-    number = quote(record, "contract_number", "mono") if record.get("contract_number") else '<span class="none">no contract number stated</span>'
-    department = quote(record, "department") if record.get("department") else '<span class="none">no department stated</span>'
+    covers = quote(record, "bid_name") if record.get("bid_name") else '<span class="none">none read</span>'
+    number = quote(record, "contract_number", "mono") if record.get("contract_number") else '<span class="none">no contract number read</span>'
+    department = quote(record, "department") if record.get("department") else '<span class="none">no department read</span>'
     left = "no end date read" if days is None else "end date passed" if days < 0 else "1 day" if days == 1 else f"{days} days"
     return "".join((
         f'<tr id="{escape(rid)}" data-record="{escape(rid)}" data-days="{"" if days is None else days}" '
@@ -330,7 +330,9 @@ def method(truth, want: dict) -> tuple[str, str]:
         "Claude, an AI model, for Makai Acquisitions. A separate AI session reviews samples against the original files.</p>"
         "<ol><li>Once a day a program asks each agency's own site for its public contract list. It obeys robots.txt and stores the file under its "
         "SHA-256 hash.</li><li>A parser reads the list row by row and cell by cell. A cell's text is kept line for line as printed. Two lines are "
-        "never joined, so a word the list wraps stays wrapped here.</li><li>A second program, the verifier, reads the same file with a different "
+        "never joined, so a word the list wraps stays wrapped here. One thing changes: a run of spaces inside a line is shown as one space. "
+        "A cell that is empty, or holds only a dash with or without a dollar sign or brackets, gives no value. The page then says none read. "
+        "It does not say the list states zero.</li><li>A second program, the verifier, reads the same file with a different "
         "PDF reader. It checks each field against the cell of its own row, each number against its quote, and each row against the count. If one "
         "check fails, the agency's pages stay at their last good records.</li><li>Staff names in the list are never read. A row whose supplier is "
         "printed as a person's name with no business name is held back. A row the readers do not agree on is dropped and counted.</li></ol>"

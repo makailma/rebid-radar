@@ -187,7 +187,7 @@ def quote_marked_up(case):
     in_first_row(case, r'\$95,000\.00', '$95,<a href="/">000</a>.00')
 
 def missing_field_not_said(case):
-    case.edit(ARLINGTON, '<span class="none">no contract number stated</span>', "")
+    case.edit(ARLINGTON, '<span class="none">no contract number read</span>', "")
 
 def filter_value_wrong(case):
     in_first_row(case, 'data-days="-89"', 'data-days="89"')
@@ -1047,7 +1047,7 @@ def source_address_changed_in_config(case):
 
 def row_with_no_name_and_no_number(case):
     case.records(lambda records: [records[0].pop(name) for name in ("bid_name", "contract_number", "trade")] and None)
-    return ARLINGTON, "not stated</span> <span class=\"meta\"><span class=\"none\">no contract number stated"
+    return ARLINGTON, "none read</span> <span class=\"meta\"><span class=\"none\">no contract number read"
 
 def quotes_that_look_like_contacts(case):
     def change(records):

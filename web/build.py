@@ -163,20 +163,20 @@ def quote(record: dict, name: str, extra: str = "") -> str:
 
 def cell(record: dict, name: str) -> str:
     if not record.get(name):
-        return f'<td data-field="{name}" class="none">not stated</td>'
+        return f'<td data-field="{name}" class="none">none read</td>'
     return f'<td data-field="{name}">{quote(record, name)}</td>'
 
 
 def amount_cell(record: dict) -> str:
     if not record.get("amount"):
-        return '<td data-field="amount" class="none">not stated</td>'
+        return '<td data-field="amount" class="none">none read</td>'
     return f'<td data-field="amount">{quote(record, "amount", " class=\"mono hl\"")}</td>'
 
 
 def date_cell(record: dict, name: str) -> str:
     field = record.get(name)
     if not field:
-        return f'<td data-field="{name}" class="none">not stated</td>'
+        return f'<td data-field="{name}" class="none">none read</td>'
     read = f'<span class="read mono">{esc(field["value"])}</span>' if field["value"] else '<span class="read">not a calendar date</span>'
     mark = " hl" if name == "term_end" else ""
     return (f'<td data-field="{name}">{quote(record, name, f" class=\"mono{mark}\"")} '
@@ -227,9 +227,9 @@ def row(record: dict, agency: dict, with_agency: bool, scale: tuple[date, date])
     left = days_left(record, agency["as_of"])
     amount = (record.get("amount") or {}).get("value")
     head = f'<td data-field="agency">{esc(agency["name"])}</td>' if with_agency else ""
-    meta = " ".join(quote(record, name, extra) if record.get(name) else f'<span class="none">no {what} stated</span>'
+    meta = " ".join(quote(record, name, extra) if record.get(name) else f'<span class="none">no {what} read</span>'
                     for name, extra, what in (("contract_number", ' class="mono"', "contract number"), ("department", "", "department")))
-    covers = quote(record, "bid_name") if record.get("bid_name") else '<span class="none">not stated</span>'
+    covers = quote(record, "bid_name") if record.get("bid_name") else '<span class="none">none read</span>'
     return (f'<tr id="{esc(record["record_id"])}" data-record="{esc(record["record_id"])}" '
             f'data-days="{"" if left is None else left}" data-amount="{"" if amount is None else amount}" '
             f'data-trades="{esc(" ".join(record["trade"]["value"]))}" data-agency="{esc(agency["slug"])}"'
@@ -549,7 +549,10 @@ def text_pages(data: dict) -> list[dict]:
               "<ol><li>Once a day a program asks each agency's own site for its public contract list. It obeys robots.txt "
               "and stores the file under its SHA-256 hash.</li>"
               "<li>A parser reads the list row by row and cell by cell. A cell's text is kept line for line as printed. "
-              "Two lines are never joined, so a word the list wraps stays wrapped here.</li>"
+              "Two lines are never joined, so a word the list wraps stays wrapped here. One thing changes: a run of "
+              "spaces inside a line is shown as one space. A cell that is empty, or holds only a dash with or without "
+              "a dollar sign or brackets, gives no value. The page then says none read. It does not say the list "
+              "states zero.</li>"
               "<li>A second program, the verifier, reads the same file with a different PDF reader. It checks each "
               "field against the cell of its own row, each number against its quote, and each row against the count. "
               "If one check fails, the agency's pages stay at their last good records.</li>"

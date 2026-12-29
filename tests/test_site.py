@@ -97,7 +97,7 @@ def test_the_agency_page_shows_every_verified_record_once_in_file_order(built):
             assert quoted(cells, name) == want, (rid, name)
         assert set(re.findall(r'data-q="(\w+)"', cells)) <= set(SHOWN_FIELDS), rid
         if "amount" not in record:
-            assert '<td data-field="amount" class="none">not stated</td>' in cells, rid
+            assert '<td data-field="amount" class="none">none read</td>' in cells, rid
         # what the filters read
         end = (record.get("term_end") or {}).get("value")
         days = "" if end is None else str((date.fromisoformat(end) - as_of).days)
