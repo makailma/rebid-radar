@@ -48,8 +48,9 @@ def clip(pdf_path: Path, record: dict, columns: list[dict], marked: str, out_pat
             first -= 1
         while last < len(fields) - 1 and fields[last + 1]:
             last += 1
-        box = (cells[first][0], rows[0].bbox[1] - EDGE, cells[last][2], rows[0].bbox[3] + EDGE)
-        mark = (cells[at[0]][0], cells[at[0]][1], cells[at[-1]][2], cells[at[0]][3])
+        # Rounded before the crop, so the numbers written down are the numbers used and check V11 can crop again.
+        box = tuple(round(v, 3) for v in (cells[first][0], rows[0].bbox[1] - EDGE, cells[last][2], rows[0].bbox[3] + EDGE))
+        mark = tuple(round(v, 3) for v in (cells[at[0]][0], cells[at[0]][1], cells[at[-1]][2], cells[at[0]][3]))
         image = page.crop(box).to_image(resolution=RESOLUTION, antialias=True).original.convert("RGB")
     scale = RESOLUTION / 72
     ink = Image.new("RGB", image.size, "white")  # multiplied in, so the printed text stays as dark as it is
@@ -59,7 +60,7 @@ def clip(pdf_path: Path, record: dict, columns: list[dict], marked: str, out_pat
     out_path.parent.mkdir(parents=True, exist_ok=True)
     image.save(out_path, format="PNG", optimize=True)
     return {"kind": "clipping", "record_id": record["record_id"], "source_sha256": record["source_sha256"],
-            "source_path": record["source_path"], "page": record["row"]["page"], "box": [round(v, 3) for v in box],
-            "marked": {"field": marked, "box": [round(v, 3) for v in mark]}, "resolution": RESOLUTION,
+            "source_path": record["source_path"], "page": record["row"]["page"], "box": list(box),
+            "marked": {"field": marked, "box": list(mark)}, "resolution": RESOLUTION,
             "columns": [name for name in dict.fromkeys(fields[first:last + 1])],
             "width": image.size[0], "height": image.size[1], "sha256": hashlib.sha256(out_path.read_bytes()).hexdigest()}

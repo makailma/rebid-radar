@@ -1,4 +1,4 @@
-"""The site builder, run on the repo's own verified records. Checks V6 to V11 are separate and come next."""
+"""The site builder, run on the repo's own verified records. The page checks are in tests/test_verify_site.py."""
 from __future__ import annotations
 
 import hashlib
@@ -15,11 +15,7 @@ from tests.conftest import REPO
 from web import build as site
 from web import clip
 
-BANNED = ("additionally", "align with", "boasts", "bolstered", "crucial", "deep dive", "delve", "emphasizing", "enduring",
-          "enhance", "fostering", "garner", "highlight", "interplay", "intricate", "key", "landscape", "meticulous",
-          "pivotal", "robust", "showcase", "tapestry", "testament", "underscore", "valuable", "vibrant")
 SHOWN_FIELDS = ("vendor", "bid_name", "contract_number", "department", "amount", "term_start", "term_end", "renewals_left")
-PROPER = {"Makai", "Acquisitions", "Rebid", "Radar", "City", "Arlington", "Dallas-Fort", "Worth", "HVAC", "Dallas", "Fort"}
 
 
 @pytest.fixture(scope="module")
@@ -275,20 +271,6 @@ def test_no_clipping_is_made_when_the_row_does_not_print_the_records_quotes(tmp_
     assert clip.clip(stored, other_page, columns, "amount", tmp_path / "page.png") is None
 
 
-def test_page_copy_keeps_the_style_rules(built):
-    for path, html in built[2].items():
-        text = copy_text(html)
-        assert "\u2014" not in text and "\u2013" not in text, path  # a record quote may hold one, page copy may not
-        assert not re.search("[\U0001F300-\U0001FAFF\u2600-\u27BF]", html), path
-        assert "<em>" not in html and "<i>" not in html, path
-        assert html.count("<b ") + html.count("<b>") + html.count("<strong") <= 1, path
-        for word in BANNED:
-            assert not re.search(rf"\b{re.escape(word)}\b", text, flags=re.I), (path, word)
-        for heading in re.findall(r"<h[12]>(.*?)</h[12]>", html, flags=re.S):
-            for word in re.sub(r"<[^>]+>", "", heading).split()[1:]:
-                assert not word[0].isupper() or word.strip("?,.:") in PROPER or word.isupper(), (path, heading)
-
-
 def test_robots_sitemap_and_llms_files(built):
     out, manifest, _ = built
     robots = (out / "robots.txt").read_text(encoding="utf-8")
@@ -318,6 +300,7 @@ def test_the_banner_follows_the_review_flag(tmp_path):
 def test_the_build_refuses_a_record_that_is_not_verified(tmp_path):
     for name in ("config", "data", "reviews", "runs"):
         shutil.copytree(REPO / name, tmp_path / name)
+    (tmp_path / "raw").symlink_to(REPO / "raw")  # the build reads the fetch dates from raw/index.jsonl
     path = tmp_path / "data" / "records" / "arlington-contract-list.jsonl"
     lines = path.read_text(encoding="utf-8").split("\n")
     lines[0] = json.dumps({**json.loads(lines[0]), "verified": False})

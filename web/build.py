@@ -18,6 +18,7 @@ import json
 import shutil
 import tempfile
 from datetime import date, timedelta
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import yaml
@@ -73,6 +74,7 @@ def load(root: Path) -> dict:
     last_run = daily[-1]
     checks = json.loads((root / "runs" / last_run["run_id"] / "checks.json").read_text("utf-8"))
 
+    fetches = read_jsonl(root / "raw" / "index.jsonl")
     agencies = []
     for path in sorted((root / "data" / "records").glob("*.jsonl")):
         records = read_jsonl(path)
@@ -82,20 +84,25 @@ def load(root: Path) -> dict:
             raise BuildError(f"{path.name} holds a record that is not verified")
         source_id = records[0]["source_id"]
         sha = records[0]["source_sha256"]
-        fetch = None  # the last time the agency's site answered with this same file
-        for manifest in daily:
-            for entry in manifest["sources"]:
-                for document in entry.get("documents") or []:
-                    if entry["id"] == source_id and document.get("http_status") == 200 and document.get("sha256") == sha:
-                        fetch = dict(document, run_id=manifest["run_id"])
+        fetch, first, file_date, rows = None, None, None, {}
+        for line in fetches:  # the last time the agency's site answered with this same file, in any run
+            if line["source_id"] == source_id and line["sha256"] == sha and line["http_status"] == 200:
+                first, fetch = first or line, line
         if fetch is None:
-            raise BuildError(f"no daily run fetched the file behind {path.name}")
-        run_source = next((s for s in last_run["sources"] if s["id"] == source_id), {})
+            raise BuildError(f"no run fetched the file behind {path.name}")
+        for manifest in manifests:  # a probe logs its requests under another name than a daily run
+            entry = next((s for s in manifest["sources"] if s["id"] == source_id), {})
+            for document in entry.get("documents") or entry.get("requests") or []:
+                if document.get("sha256") == sha:
+                    file_date = document.get("last_modified") or file_date
+                    rows = entry.get("rows") or rows
+        dated = parsedate_to_datetime(file_date).date() if file_date else date.fromisoformat(first["fetched_at"][:10])
         agencies.append({
             "source_id": source_id, "name": sources[source_id]["agency"], "slug": registers[source_id]["record_prefix"],
             "url": records[0]["source_url"], "records": records, "as_of": fetch["fetched_at"][:10],
-            "fetch_run": fetch["run_id"], "file_date": fetch.get("last_modified"), "rows": run_source.get("rows") or {},
-            "columns": registers[source_id]["columns"],
+            "fetch_run": fetch["run_id"], "file_date": file_date, "rows": rows, "columns": registers[source_id]["columns"],
+            "file_age": (date.fromisoformat(last_run["run_id"][:10]) - dated).days,
+            "age_limit": registers[source_id]["update_cycle_days"],
         })
     if not agencies:
         raise BuildError("no verified records to build from")
@@ -192,8 +199,8 @@ def row(record: dict, agency: dict, with_agency: bool, scale: tuple[date, date])
     left = days_left(record, agency["as_of"])
     amount = (record.get("amount") or {}).get("value")
     head = f'<td data-field="agency">{esc(agency["name"])}</td>' if with_agency else ""
-    meta = " ".join(quote(record, name, extra) for name, extra in (("contract_number", ' class="mono"'), ("department", ""))
-                    if record.get(name))
+    meta = " ".join(quote(record, name, extra) if record.get(name) else f'<span class="none">no {what} stated</span>'
+                    for name, extra, what in (("contract_number", ' class="mono"', "contract number"), ("department", "", "department")))
     covers = quote(record, "bid_name") if record.get("bid_name") else '<span class="none">not stated</span>'
     return (f'<tr id="{esc(record["record_id"])}" data-record="{esc(record["record_id"])}" '
             f'data-days="{"" if left is None else left}" data-amount="{"" if amount is None else amount}" '
@@ -271,11 +278,16 @@ def filters(data: dict, pairs: list[tuple[dict, dict]], with_trade: bool, first_
 
 
 def count(name: str, number: int) -> str:
-    return f'<span data-count="{name}" class="mono">{number}</span>'
+    return f'<span data-count="{esc(name)}" class="mono">{number}</span>'
 
 
 def stamp(agency: dict) -> str:
-    file_date = f' The file itself is dated {esc(agency["file_date"])}.' if agency.get("file_date") else ""
+    file_date = (f' The file itself is dated {esc(agency["file_date"])}.' if agency["file_date"] else
+                 " The agency's site gives no date for the file.")
+    if agency["file_age"] > agency["age_limit"]:  # W19
+        since = "" if agency["file_date"] else "It was first read here "
+        file_date += (f' <span class="old">{since or "That is "}{agency["file_age"]} days before the last check. This site marks a '
+                      f'file once it is more than {agency["age_limit"]} days old.</span>')
     return (f'<div class="stamp"><p class="date mono">Records as of <time datetime="{agency["as_of"]}">'
             f'{long_date(agency["as_of"])}</time>. Run {esc(agency["fetch_run"])}.</p>\n'
             f'<p>Read from the <a href="{esc(agency["url"])}">{esc(agency["name"])} contract list</a>.{file_date} A past '
@@ -361,7 +373,7 @@ def agency_page(data: dict, agency: dict) -> dict:
     rows = agency["rows"]
     missing = ""
     if rows.get("dropped"):
-        missing = (f'<p>The list has {rows["in"]} contract rows. {rows["dropped"]} are not shown here. '
+        missing = (f'<p>The list has {count("rows_in", rows["in"])} contract rows. {count("dropped", rows["dropped"])} are not shown here. '
                    f'<a href="/method/">The method page says why</a>.</p>')
     body = (f'<h1>Who holds {esc(agency["name"])} contracts, and when do they end?</h1>\n<p class="answer">{answer}</p>\n'
             f'{missing}{stamp(agency)}\n' + filters(data, [(r, agency) for r in records], True, "As printed in the list")
@@ -488,9 +500,11 @@ def text_pages(data: dict) -> list[dict]:
              f'<table class="ledger plain"><caption>Checks in the last run</caption><thead><tr><th>Check</th><th>What it checks</th>'
              f'<th>Result</th></tr></thead><tbody>{rows}</tbody></table>\n<p>{review}</p>')
     shown = "".join(
-        f'<p>{esc(a["name"])}: the list has {a["rows"].get("in", "?")} contract rows, {len(a["records"])} are shown and '
-        f'{a["rows"].get("dropped", "?")} are not. ' + " ".join(f"{n}: {esc(reason)}." for reason, n in sorted((a["rows"].get("dropped_by_reason") or {}).items())) + "</p>"
-        for a in data["agencies"])
+        f'<p>{esc(a["name"])}: the list has {count("rows_in:" + a["slug"], a["rows"]["in"])} contract rows, '
+        f'{count("shown:" + a["slug"], len(a["records"]))} are shown and {count("dropped:" + a["slug"], a["rows"]["dropped"])} are not. '
+        + " ".join(f'{count("dropped:" + a["slug"] + ":" + reason, n)}: {esc(reason)}.'
+                   for reason, n in sorted(a["rows"]["dropped_by_reason"].items())) + "</p>"
+        for a in data["agencies"] if a["rows"])
     method = ("<h1>How the records are read and checked</h1>\n"
               "<p>Software and AI do the reading. No person retypes a figure. The software was written by Claude, an AI "
               "model, for Makai Acquisitions. A separate AI session reviews samples against the original files.</p>\n"
