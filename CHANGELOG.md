@@ -2,6 +2,34 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-29, Driver run of 12:43 UTC: page checks built on branch m2-site (Driver)
+
+Step taken: next step 4, M2 work on the branch while G1 waits. Nothing under pipeline/, verify/ or config/ changed on main.
+
+Failed
+- G1 did not close. No scheduled daily run started between 03:10 and 15:16 UTC. Count unchanged: 2 of 3 runs, 1 of 2
+  from the schedule, 0 of 1 with a real request.
+- The first version of the page checks was too weak. Six testers found 162 gaps and faults in about 1,550 cases. A right
+  count under a wrong label passed, and so did text outside the main part of a page.
+- The second version still let edits to the style sheet and the script through. Two more testers found 54 gaps and
+  faults in 490 cases.
+- The Driver broke the word "Arlington" in two in the home page table on a desk screen. The new browser check caught it.
+
+Passed
+- V6, V7, V8, V10 and V11 are built (verify/site.py, verify/pages.py, verify/style.py, verify/htmlread.py). The spec
+  changed before the code each time. The built site, 14 pages from run 2026-12-29T0312Z, passes all five.
+- The verifier writes each page again from the records and the approved wording and compares the two tag by tag. The
+  style sheet, the script and the fonts are each held to one approved file by hash.
+- New browser check, tests/browser/look.js: it reads the drawn pages at four widths. It passes the site and fails each of
+  22 damaged style sheets.
+- Site builder: a file older than 90 days and a site silent for 7 days are flagged, two files or an odd review flag no
+  longer give a wrong page, and an ended term never shows time left.
+- 547 tests pass on the branch at commit 5444692. main's own code and tests did not change.
+- The second review is on main, merged at 03:37 UTC. G1 now waits on the run count alone.
+
+Blocked on Makai
+- Nothing new.
+
 ## 2026-12-29, kickoff chat continued: second review asked side by side with the runs (Builder, Fable 5.2)
 
 Makai, 02:36 UTC, project chat: "can you figure out how to do g1 without having to wait for 3 runs?"

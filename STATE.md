@@ -3,8 +3,9 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-29, by the Builder in the kickoff chat, written at 03:36 UTC. The second G1 review is
-PASS WITH NOTES and waits in pull request 1. The run rule did not change. Count: 2 of 3, no real request yet.
+Last updated: 2026-12-29, by the Driver run of 12:43 UTC, written at 15:17 UTC. The second G1 review is on main,
+PASS WITH NOTES. G1 is still open on its run count: 2 of 3, no real request yet. Five page checks are built on
+branch m2-site.
 (Review note N16: this line names the time it was written, never a later one.)
 
 ## Driver status
@@ -14,7 +15,8 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 ## Now
 
 - Phase: M1 Registers. The first G1 review returned FAIL on 2026-12-27. See reviews/2026-12-27.md. The fix is
-  built, tested and pushed. G1 now waits for runs on the fixed code, then a second review.
+  built, tested and pushed, and the second review passed it. G1 waits only for one more scheduled run with a real
+  request.
 - 2026-12-28: the scheduled run came at 21:27 UTC. Run 2026-12-28T2129Z passed with a real request to
   Arlington: HTTP 200, the same file, 339 rows in, 333 verified, 6 dropped, V1 to V5 pass, no record changed.
   That met the first run count: 0911Z by hand, 1722Z and 2129Z by the schedule.
@@ -43,9 +45,9 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 - 2026-12-29, 02:34 UTC. Makai wrote "continue" in the project chat. The Builder read it as: keep building
   while G1 waits. M2 work is on branch m2-site. That reading is the Builder's. Nothing on the branch is
   merged, deployed or published before G1 closes.
-- On the branch since 2026-12-29, now at commit ac0d245: web/build.py builds 14 pages from the 333 verified
+- On the branch since 2026-12-29, now at commit 5444692: web/build.py builds 14 pages from the 333 verified
   records. Home, agencies, the Arlington list, 5 trade pages, the rebid calendar, method, proof, about,
-  corrections, with robots.txt, sitemap.xml and llms.txt. 173 tests pass there.
+  corrections, with robots.txt, sitemap.xml and llms.txt. 547 tests pass there.
 - Makai, 2026-12-29 02:59 UTC, project chat: "add filters to the site for better UI, and make it look more
   visually appealing, and make it look less AI looking, make it seem more legit and well put together". Done on
   the branch the same day, spec first (W14 to W18): filters on tables with more than 10 rows, self-hosted
@@ -55,16 +57,28 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
   implemented". SPEC A4 on the branch now says no page states an alert price or says an alert exists before
   alerts are built and their gate has closed. A test holds the pages to it.
 - Second review, 2026-12-29: PASS WITH NOTES. 0 wrong of 30 sampled, 0 wrong of all 333 by a third reader. It
-  is in pull request 1 (reviews/2026-12-29.md, and reviews/status.json reset to "clear"), not on main yet.
-  Makai decides that merge. The Builder and the Driver do not merge it. G1 stays open on the run count.
+  is on main since 03:37 UTC the same day (pull request 1, reviews/2026-12-29.md, and reviews/status.json reset to
+  "clear"). G1 stays open on the run count alone.
 - Finding F3 of that review: the verifier passes 5 kinds of damaged input, 8 of the Reviewer's 143 cases. None
   is in the data. The Reviewer: "F3 does not have to be fixed for G1. Each kind should be caught or named in
   SPEC V-D10 before pages are built." Not fixed now, on purpose: a fix changes verify/, which starts the run
   count over and puts the review out of date. It is the first step after G1 closes. See next step 5.
 - Note N12 of that review is fixed on branch m2-site, commit c4bf58a: the banner test reads the flag as it
   stands, and 174 tests pass there with the flag up or down.
-- Not built yet on the branch: V6 to V11, clippings on question pages, JSON-LD, the browser check in the daily
-  workflow. web/README.md on the branch lists them in order. The branch pins Pillow in requirements.txt.
+- 2026-12-29, the Driver, on the branch only: page checks V6, V7, V8, V10 and V11 are built, spec first
+  (`python -m verify.site`). The verifier writes each page again from the records and an approved wording, and compares
+  the two tag by tag. The built site passes all five.
+  - Eight fresh testers damaged the site and its data in about 2,000 ways, in two rounds. The first round found 162
+    gaps and faults, the second 54. Each is fixed, or named in SPEC V-D10 or web/README.md on the branch.
+  - The page text held in the second round. Edits to the style sheet and the script did not. Each is now held to one
+    approved file by its hash, after a browser check that reads the drawn pages at four widths.
+  - Faults in the site builder that today's data does not show and later data could, all fixed: a short term that had
+    ended drew time left, the banner blamed a review that had not failed, a trade page left out an agency that was read.
+    The browser check also caught one the Driver had made that day: "Arlington" broken in the middle of the word.
+- Not built yet on the branch: V9, a clipping for each row, JSON-LD, the browser checks in the daily workflow, the build
+  step in the daily workflow. web/README.md on the branch lists them in order. The branch pins Pillow in requirements.txt.
+- Checked at 12:45, 13:05, 13:37, 15:10 and 15:16 UTC on 2026-12-29: no scheduled run since 03:10 UTC. The 11:07 UTC
+  start had not come 4 hours later. That is the usual delay (R-17), and the day is not over.
 - The daily run has three start times since 2026-12-28: 11:07, 15:37 and 20:37 UTC. GitHub starts them late:
   6 hours 13 minutes on 2026-12-27, and one run at 21:27 UTC on 2026-12-28.
 - Checked on 2026-12-28, on private copies. Run 2026-12-27T1722Z: V1 to V5 pass again, the parser gives the staged
@@ -117,17 +131,16 @@ One step per run, in this order:
    0312Z by the schedule), 1 of 2 from the schedule, 0 of 1 with a real request. A scheduled run asks for real once the last request,
    2026-12-28 21:29 UTC, is 12 hours old: from 2026-12-29 09:29 UTC. One more passing scheduled run with a real request meets the count.
    The Builder's chat checks on 2026-12-29 at 22:30 UTC.
-3. The second review is done: PASS WITH NOTES, written 2026-12-29 by a new Reviewer session on Fable 5.2 at
-   Max. It is in pull request 1 and lands in reviews/2026-12-29.md when Makai merges it. Do not ask for another
-   review. Do not merge the pull request. The Builder and the Driver never write to reviews/.
-   - Close G1 only when both are true: reviews/2026-12-29.md is on main, and the run count in step 2 is met.
-     Then close G1 in the table below and name the review file and the three runs as evidence.
-   - If the count is met and the review is not on main yet: G1 stays open. Say so once in the Driver's report.
+3. The second review is done and on main: PASS WITH NOTES, reviews/2026-12-29.md. Do not ask for another review. The
+   Builder and the Driver never write to reviews/.
+   - Close G1 as soon as the run count in step 2 is met. Then close it in the table below and name the review file and
+     the three runs as evidence.
    - A run fails and its fix changes pipeline/, verify/ or config/ before G1 closes: tell the coordinator the
      review is out of date. The count starts over and a new review is needed.
 4. While G1 waits, do not change pipeline/, verify/ or config/ on main. M2 work goes on branch m2-site and
    nowhere else. Nothing from the branch is merged into main, deployed or published before G1 closes. Read
-   web/README.md on the branch for what is built and what is next. Also allowed on main: record repo growth
+   web/README.md on the branch for what is built and what is next. The next item there is a clipping for each row on
+   question pages. Also allowed on main: record repo growth
    per daily run in this file (R-3).
 5. M2 reaches main only after G1 closes. First step then, before any page is built into main, close the
    second review's finding and notes, spec first, each with a fixture or a test:
@@ -142,7 +155,8 @@ One step per run, in this order:
    - N17: the hold-back list is kept by hand. No check can judge a name. Keep it in the Reviewer's hunt.
    - N18: "$-" and "(-)" are read as empty cells. Name both marks in SPEC R10 and say what a page shows.
    Second step: merge branch m2-site if its tests pass, and test GitHub Pages on this SHA-256 repo with one static page
-   (R-9). Then the page templates in SPEC.md sections 7 to 9, and V6 to V11. Carry these review notes into M2:
+   (R-9). Then what web/README.md lists as next. The merge changes verify/, so run the G1 checks on the merged code
+   before any page is published. Carry these review notes into M2:
    - N5 and R-6: every page shows the file's own date, 2026-07-10, and never calls a past row active.
    - N3: contract 25-0371 is printed twice, on page 12 rows 16 and 18, with two supplier spellings. Both are
      published as printed. Pages must not add them up or merge them.
@@ -163,7 +177,7 @@ It does not prove the contract ended, because a renewal may not be in the file y
 | Gate | Status | Failures | Evidence |
 |---|---|---|---|
 | G0 | closed, passed, 2026-12-27 | 0 | 9 sources stored in runs/2026-12-27T0648Z/manifest.json and 9 in runs/2026-12-27T0637Z/manifest.json. Counts below. |
-| G1 | open | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Two wrong published values (F1) and ten kinds of damage the verifier passed (F2). Fix: commits 1cf593a, 27dbd79, 29001fa. First count met on 2026-12-28: runs 0911Z, 1722Z, 2129Z. Then the Builder's sweep found two more gaps in V4. Fix: 872b617, fb792bb. The count started over. Runs 2026-12-29T0042Z (by hand) and 0312Z (by the schedule) passed. Count: 2 of 3 runs, 1 of 2 from the schedule, 0 of 1 with a real request. Second review, 2026-12-29: PASS WITH NOTES, in pull request 1, not on main yet. Open: one more scheduled run with a real request, and the review on main. |
+| G1 | open | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Two wrong published values (F1) and ten kinds of damage the verifier passed (F2). Fix: commits 1cf593a, 27dbd79, 29001fa. First count met on 2026-12-28: runs 0911Z, 1722Z, 2129Z. Then the Builder's sweep found two more gaps in V4. Fix: 872b617, fb792bb. The count started over. Runs 2026-12-29T0042Z (by hand) and 0312Z (by the schedule) passed. Count: 2 of 3 runs, 1 of 2 from the schedule, 0 of 1 with a real request. Second review, 2026-12-29: PASS WITH NOTES, reviews/2026-12-29.md, on main. Open: one more scheduled run with a real request. |
 | G2 | not started | 0 | |
 | G3 | not started | 0 | |
 | G4 | not started | 0 | |
@@ -250,6 +264,13 @@ Makai's own accounts. Subscriber data never enters the repo. Everything fetched 
 
 | Date | Choice | Taken | Why |
 |---|---|---|---|
+| 2026-12-29 | How the page checks work (branch m2-site) | The verifier holds its own copy of the approved wording and writes each page again. New copy goes in two places, web/ and verify/pages.py. | Rules about numbers alone let a right count stand under a wrong label. Cost: each change of wording is made twice. |
+| 2026-12-29 | Style sheet, script and fonts (branch m2-site) | Each is held to one approved SHA-256. A new one is approved after the browser checks pass. | Rules that read CSS as text missed nearly every damaging edit the testers tried. One comparison replaced about 60 lines. |
+| 2026-12-29 | One page check fails | The whole new site is held and the last good one stays up. | Shared pages count every agency's rows, so one wrong list makes them wrong too. |
+| 2026-12-29 | When a file is called old (branch m2-site) | A list older than 90 days is flagged on every page with its rows. So is an agency's site that has not answered for 7 days. | The pack sets no number. Arlington's list does not say how often it is replaced. Both are the site's own limits and the page says so. |
+| 2026-12-29 | The review banner (branch m2-site) | Up unless the flag says "clear" and the verdict is not FAIL. A lost or odd flag shows it. | The safer side. |
+| 2026-12-29 | Two agencies fetched on different days (branch m2-site) | V7 fails a page that shows both under one date, until SPEC sets a rule. | Only Arlington has rows today. A wrong date is worse than a late page. |
+| 2026-12-29 | Error rate on the proof page (branch m2-site) | Not shown yet. | reviews/status.json has no field for it, and only the Reviewer writes there. |
 | 2026-12-26 | Repo and staging host | Pack default: public GitHub repo with GitHub Pages. | Pack default. The repo is public. |
 | 2026-12-26 | Bot contact URL | https://makaiacquisitions.com/ in the User-Agent. | The pack asks for a contact URL. Change it in config/sources.yaml. |
 | 2026-12-26 | PDF text library | pdfplumber 0.11.11. | Keeps column layout, which the Arlington list needs. Cheap to swap. |
@@ -336,7 +357,8 @@ Read from GitHub's docs on 2026-12-26.
   daily run commits every day, which counts. If runs stop, check Actions first.
 - R-12. The Arlington parser stops on any header or table change. That is by design. When Arlington changes
   the file's layout the source holds at its last good records until the parser is updated.
-- R-13. The test step now takes about 90 seconds in every workflow run, because the fixtures run the real file.
+- R-13. The test step now takes about 90 seconds in every workflow run, because the fixtures run the real file. On
+  branch m2-site the page tests add about 5 minutes. Before the merge, keep them out of the daily run or split them.
 - R-14. One more FAIL at G1 stops the gate until the Reviewer writes a fix plan. The second review will read
   every wrapped field and try its own damage again.
 - R-15. Known limits of the verifier are in SPEC.md V-D10. It trusts the drawn grid of the PDF. A list without
@@ -359,6 +381,7 @@ Read from GitHub's docs on 2026-12-26.
   skip its request. The wait is 12 hours now and SPEC.md S3a says so.
 - R-19. The verifier is only as good as the damage tried against it. Three sweeps so far: the first Reviewer's
   ten cases, the Builder's 80, and the second Reviewer's 143, which found 8 more of 5 kinds (F3). Before each review, run a new sweep on a private copy and turn every gap into a fixture.
+  The page checks on branch m2-site had two sweeps on 2026-12-29, about 2,000 cases. A third is due before the G2 review.
 
 ## Model plan
 
