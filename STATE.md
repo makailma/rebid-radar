@@ -3,8 +3,9 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-29, by the Builder in the kickoff chat, 03:30 UTC. The second G1 review is asked for now,
-side by side with the runs. The run rule did not change. Count: 2 of 3.
+Last updated: 2026-12-29, by the Builder in the kickoff chat, written at 03:36 UTC. The second G1 review is
+PASS WITH NOTES and waits in pull request 1. The run rule did not change. Count: 2 of 3, no real request yet.
+(Review note N16: this line names the time it was written, never a later one.)
 
 ## Driver status
 
@@ -53,6 +54,15 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 - Makai, 2026-12-29 03:02 UTC, project chat: "it shouldnt be promising something that isnt able to be truly
   implemented". SPEC A4 on the branch now says no page states an alert price or says an alert exists before
   alerts are built and their gate has closed. A test holds the pages to it.
+- Second review, 2026-12-29: PASS WITH NOTES. 0 wrong of 30 sampled, 0 wrong of all 333 by a third reader. It
+  is in pull request 1 (reviews/2026-12-29.md, and reviews/status.json reset to "clear"), not on main yet.
+  Makai decides that merge. The Builder and the Driver do not merge it. G1 stays open on the run count.
+- Finding F3 of that review: the verifier passes 5 kinds of damaged input, 8 of the Reviewer's 143 cases. None
+  is in the data. The Reviewer: "F3 does not have to be fixed for G1. Each kind should be caught or named in
+  SPEC V-D10 before pages are built." Not fixed now, on purpose: a fix changes verify/, which starts the run
+  count over and puts the review out of date. It is the first step after G1 closes. See next step 5.
+- Note N12 of that review is fixed on branch m2-site, commit c4bf58a: the banner test reads the flag as it
+  stands, and 174 tests pass there with the flag up or down.
 - Not built yet on the branch: V6 to V11, clippings on question pages, JSON-LD, the browser check in the daily
   workflow. web/README.md on the branch lists them in order. The branch pins Pillow in requirements.txt.
 - The daily run has three start times since 2026-12-28: 11:07, 15:37 and 20:37 UTC. GitHub starts them late:
@@ -107,21 +117,31 @@ One step per run, in this order:
    0312Z by the schedule), 1 of 2 from the schedule, 0 of 1 with a real request. A scheduled run asks for real once the last request,
    2026-12-28 21:29 UTC, is 12 hours old: from 2026-12-29 09:29 UTC. One more passing scheduled run with a real request meets the count.
    The Builder's chat checks on 2026-12-29 at 22:30 UTC.
-3. The second review was asked of the project's coordinator on 2026-12-29, before the count was met, so the
-   review and the runs go side by side: a new Reviewer session for gate G1, on Fable 5.2 at Max, with
-   REVIEWER.md as its only brief. Do not ask again. The review lands in reviews/<date>.md. The Builder and the
-   Driver never write the review.
-   - PASS or PASS WITH NOTES, and the run count in step 2 met: close G1 in the table below and name the review
-     file and the runs as evidence. If the count is not met yet, G1 stays open until it is.
-   - FAIL: that is the second failure at G1. Write "Reviewer diagnosis requested: G1" under Driver status and
-     do not retry the gate until a fix plan appears in reviews/.
-   - A run fails and its fix changes pipeline/, verify/ or config/ while the review is under way: tell the
-     coordinator the review is out of date. The count starts over and a new review is needed.
+3. The second review is done: PASS WITH NOTES, written 2026-12-29 by a new Reviewer session on Fable 5.2 at
+   Max. It is in pull request 1 and lands in reviews/2026-12-29.md when Makai merges it. Do not ask for another
+   review. Do not merge the pull request. The Builder and the Driver never write to reviews/.
+   - Close G1 only when both are true: reviews/2026-12-29.md is on main, and the run count in step 2 is met.
+     Then close G1 in the table below and name the review file and the three runs as evidence.
+   - If the count is met and the review is not on main yet: G1 stays open. Say so once in the Driver's report.
+   - A run fails and its fix changes pipeline/, verify/ or config/ before G1 closes: tell the coordinator the
+     review is out of date. The count starts over and a new review is needed.
 4. While G1 waits, do not change pipeline/, verify/ or config/ on main. M2 work goes on branch m2-site and
    nowhere else. Nothing from the branch is merged into main, deployed or published before G1 closes. Read
    web/README.md on the branch for what is built and what is next. Also allowed on main: record repo growth
    per daily run in this file (R-3).
-5. M2 reaches main only after G1 closes. First step then: merge branch m2-site if its tests pass, and test GitHub Pages on this SHA-256 repo with one static page
+5. M2 reaches main only after G1 closes. First step then, before any page is built into main, close the
+   second review's finding and notes, spec first, each with a fixture or a test:
+   - F3: a basis on a field that is not the amount. The link, the agency and the first fetch taken from the
+     pipeline's own log and never from config/sources.yaml or an earlier log. A held-back row logged with an
+     extra key or under another reason. Catch each, or name it in SPEC V-D10 as a known limit.
+   - N13: 23 quotes hold one space where the file prints two. SPEC R1 says "exact characters" and V-D5 squeezes
+     spaces. Make the two lines agree, and say on the method page what a quote keeps.
+   - N14: add a test for a changed file in the same layout: a page removed and a cell changed.
+   - N15: the daily manifest counts contact patterns in the file's raw bytes. Count them in the page text, as
+     the probe does (pipeline/daily.py line 84).
+   - N17: the hold-back list is kept by hand. No check can judge a name. Keep it in the Reviewer's hunt.
+   - N18: "$-" and "(-)" are read as empty cells. Name both marks in SPEC R10 and say what a page shows.
+   Second step: merge branch m2-site if its tests pass, and test GitHub Pages on this SHA-256 repo with one static page
    (R-9). Then the page templates in SPEC.md sections 7 to 9, and V6 to V11. Carry these review notes into M2:
    - N5 and R-6: every page shows the file's own date, 2026-07-10, and never calls a past row active.
    - N3: contract 25-0371 is printed twice, on page 12 rows 16 and 18, with two supplier spellings. Both are
@@ -143,7 +163,7 @@ It does not prove the contract ended, because a renewal may not be in the file y
 | Gate | Status | Failures | Evidence |
 |---|---|---|---|
 | G0 | closed, passed, 2026-12-27 | 0 | 9 sources stored in runs/2026-12-27T0648Z/manifest.json and 9 in runs/2026-12-27T0637Z/manifest.json. Counts below. |
-| G1 | open | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Two wrong published values (F1) and ten kinds of damage the verifier passed (F2). Fix: commits 1cf593a, 27dbd79, 29001fa. First count met on 2026-12-28: runs 0911Z, 1722Z, 2129Z. Then the Builder's sweep found two more gaps in V4. Fix: 872b617, fb792bb. The count started over. Run 2026-12-29T0042Z (by hand) passed. Count: 1 of 3 runs, 0 of 2 from the schedule, 0 of 1 with a real request. Second review asked 2026-12-29, side by side with the runs. Open: the run count in "Next step" and the second review. |
+| G1 | open | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Two wrong published values (F1) and ten kinds of damage the verifier passed (F2). Fix: commits 1cf593a, 27dbd79, 29001fa. First count met on 2026-12-28: runs 0911Z, 1722Z, 2129Z. Then the Builder's sweep found two more gaps in V4. Fix: 872b617, fb792bb. The count started over. Runs 2026-12-29T0042Z (by hand) and 0312Z (by the schedule) passed. Count: 2 of 3 runs, 1 of 2 from the schedule, 0 of 1 with a real request. Second review, 2026-12-29: PASS WITH NOTES, in pull request 1, not on main yet. Open: one more scheduled run with a real request, and the review on main. |
 | G2 | not started | 0 | |
 | G3 | not started | 0 | |
 | G4 | not started | 0 | |
@@ -337,8 +357,8 @@ Read from GitHub's docs on 2026-12-26.
 
 - R-18. Closed on 2026-12-29. At 20 hours between requests, a late run one day made the next morning's run
   skip its request. The wait is 12 hours now and SPEC.md S3a says so.
-- R-19. The verifier is only as good as the damage tried against it. Two sweeps so far: the Reviewer's ten cases
-  and the Builder's 80. Before each review, run a new sweep on a private copy and turn every gap into a fixture.
+- R-19. The verifier is only as good as the damage tried against it. Three sweeps so far: the first Reviewer's
+  ten cases, the Builder's 80, and the second Reviewer's 143, which found 8 more of 5 kinds (F3). Before each review, run a new sweep on a private copy and turn every gap into a fixture.
 
 ## Model plan
 
