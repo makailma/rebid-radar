@@ -5,7 +5,7 @@ Branch m2-site. Not merged, deployed or published before gate G1 closes. STATE.m
 Build: `python -m web.build --out public`. Output is plain files. `public/` is not committed.
 Check: `python -m verify.site --site public`. Exit code 0 means all five page checks passed.
 
-## Built and tested (tests/test_site.py, tests/test_site_filters.py)
+## Built and tested (tests/test_site.py, tests/test_site_filters.py, tests/test_site_look.py, tests/test_verify_site.py)
 
 - Pages: `/`, `/agencies/`, `/agencies/arlington/`, `/trades/`, one page per trade with 5 rows or more,
   `/rebids/`, `/method/`, `/proof/`, `/about/`, `/corrections/`.
@@ -25,11 +25,17 @@ Check: `python -m verify.site --site public`. Exit code 0 means all five page ch
 - tests/browser/filters.js runs the filters in a headless browser and works each rule out again from the row's
   own attributes. tests/test_site_filters.py runs it, and skips with a reason where node with the playwright
   package is missing. The GitHub runner does not have it yet, so the daily run skips those two tests.
-- Page checks V6, V7, V8, V10 and V11 (verify/site.py, verify/style.py, verify/htmlread.py, SPEC section 5 and
-  V-D11). They share nothing with web/. A change to a heading, a label or a sentence with a number in it needs the
-  same change in verify/site.py. That is on purpose: the check states what the page must say.
+- Page checks V6, V7, V8, V10 and V11 (verify/site.py, verify/pages.py, verify/style.py, verify/htmlread.py, SPEC
+  section 5 and V-D11). They share nothing with web/. verify/pages.py holds the approved wording. It writes each page
+  again from the records, and V6 compares that page with the built one, tag by tag and word for word.
+- style.css, filter.js and web/fonts/ are held to one approved SHA-256 each, in verify/pages.py (SPEC V-D13). After an edit,
+  run `node tests/browser/look.js public` and tests/test_site_filters.py, then put the new hash there. look.js opens the
+  pages in a real browser at four widths and reads what shows: the notice, each cell under its heading, each term bar on its
+  years, no text cut, broken, tiny or struck out.
+- **New copy goes in two places: web/ and verify/pages.py.** That is on purpose. A change made in one of them alone
+  fails V6, so no page ships wording that was not approved.
 - An agency's file is flagged on every page with its rows once it is older than update_cycle_days (W19). The Arlington
-  file is.
+  file is. An agency's site that has not answered for 7 days is flagged too (S10).
 - Hooks the checks read: a quote sits in an element with `data-q`, a row carries `data-record`, a count carries
   `data-count` or `data-count-of`, a term bar carries `data-start` and `data-end`.
 - Clippings (W18): web/clip.py crops one row from the stored PDF and marks the amount. The home page shows one,
@@ -49,16 +55,20 @@ Check: `python -m verify.site --site public`. Exit code 0 means all five page ch
 
 ## Next, in this order
 
-1. Clippings for each row on question pages. The home page has its one. Check V11 must draw each clipping
-   again with PDFium from the manifest entry and compare.
-2. Install playwright in the daily workflow so the browser check runs there too.
+1. Clippings for each row on question pages. The home page has its one. V11 already draws every listed clipping
+   again with PDFium and compares.
+2. Install playwright in the daily workflow so the two browser checks, filters.js and look.js, run there too.
 3. JSON-LD for Dataset, FAQPage, BreadcrumbList and Organization (SPEC A9).
 4. The agency guide box (W5) and the how-to-bid box (W2). Each fact needs a stored source first.
 5. A build step in the daily workflow, after the verifier, and V9. The page checks run there, write
    runs/<run_id>/site-checks.json once, and a failure keeps the last good site up. Decide there how /proof/ shows
    the page checks, since a page cannot hold the result of its own check.
+   The page tests take about 5 minutes of processor time, so split them or leave them to a push, not to each daily run.
+   The error rate on /proof/ (W6) needs a field in reviews/status.json, which only the Reviewer writes. The
+   page shows no error rate until then.
 6. Before a second agency's list is read: one as-of date per agency on shared pages (SPEC V-D12). V7 fails a page
-   that mixes fetch days until then.
+   that mixes fetch days until then. Also: the questions on trade pages and the rebid calendar say "cities", which is wrong
+   once a county is read. Two lists of one agency would give two pages with one name. A count of one reads "1 contracts".
 
 ## Open, needs Makai
 

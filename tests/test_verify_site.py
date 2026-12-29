@@ -15,6 +15,7 @@ from PIL import Image
 from tests.conftest import REPO
 from verify import htmlread, style
 from verify import site as checks
+from verify.verify import trade_slugs
 from web import build, clip
 
 ARLINGTON = "/agencies/arlington/"
@@ -27,7 +28,7 @@ class Case:
         self.out, self.root = tmp / "public", tmp / "repo"
         shutil.copytree(built, self.out)
         self.root.mkdir()
-        for name in ("config", "data", "raw", "reviews", "runs", "web"):
+        for name in ("config", "data", "raw", "reviews", "runs"):
             (self.root / name).symlink_to(REPO / name)
 
     def file(self, path: str) -> Path:
@@ -79,13 +80,6 @@ class Case:
         next(s for s in run["sources"] if s["id"] == path.stem)["rows"].update({"emitted": len(checks.jsonl(path))})
         for name, one in (("checks.json", body), ("manifest.json", run)):
             (log / name).write_text(json.dumps(one), encoding="utf-8")
-
-    def sheet(self, change) -> None:
-        """Changes style.css in the repo and on the site, so only what it does can give it away."""
-        text = change(self.read("style.css"))
-        assert text != self.read("style.css")
-        for path in (self.folder("web") / "style.css", self.file("style.css")):
-            path.write_text(text, encoding="utf-8")
 
     def rebuild(self) -> None:
         build.build(self.root, self.out)
@@ -224,13 +218,13 @@ def quote_with_no_row(case):
 
 def largest_is_not_the_largest(case):
     text = case.read(ARLINGTON)
-    answer = re.search(r"The largest of those.*?</p>", text).group(0)
+    answer = re.search(r"Of those with an amount.*?</p>", text).group(0)
     second = next(r for r in rows(text) if 'data-amount="9' in r and 'class="past"' not in r and 'data-days=""' not in r)
     rid = re.search(r'id="([^"]+)"', second).group(1)
     quote = {n: re.search(rf'<span data-q="{n}"[^>]*>(.*?)</span>', second, flags=re.S).group(1) for n in ("vendor", "amount", "term_end")}
-    case.edit(ARLINGTON, answer, f'The largest of those by listed amount is <span data-q="vendor" class="q">{quote["vendor"]}</span> at '
-              f'<b><span data-q="amount" class="q mono">{quote["amount"]}</span></b>, with an end date of <span data-q="term_end" '
-              f'class="q mono">{quote["term_end"]}</span> (<a href="#{rid}">row</a>).</p>')
+    case.edit(ARLINGTON, answer, f'Of those with an amount that reads as a number, the largest is <b><span data-q="amount" class="q mono">{quote["amount"]}</span></b>, '
+              f'listed for <span data-q="vendor" class="q">{quote["vendor"]}</span>, with an end date of <span data-q="term_end" class="q mono">'
+              f'{quote["term_end"]}</span> (<a href="#{rid}">row</a>).</p>')
 
 def look_up_count_wrong(case):
     case.edit("/", 'data-count-of="/trades/hvac/">5 rows', 'data-count-of="/trades/hvac/">6 rows')
@@ -265,9 +259,6 @@ def correction_changed(case):
 
 def reason_left_out(case):
     case.edit("/method/", "held back: the supplier is printed as a person&#x27;s name with no business name", "other")
-
-def phone_label_wrong(case):
-    case.edit("style.css", 'td[data-field="term_start"]::before { content: "Begins"; }', 'td[data-field="term_start"]::before { content: "Ends"; }')
 
 def manifest_records_wrong(case):
     case.manifest(lambda m: m["pages"][1]["records"].pop())
@@ -471,7 +462,7 @@ def second_agency(case, pick, agency="City of Mesquite", day="2026-12-28", files
         path = f"raw/{source_id}/{sha}.pdf"
         (case.root / path).write_bytes(old + b"%d" % n)
         logs.append({"source_id": source_id, "sha256": sha, "http_status": 200, "fetched_at": f"{day}T21:31:00Z", "run_id": run, "url": "https://www.cityofmesquite.com/a.pdf"})
-        records += [{**r, "record_id": r["record_id"].replace("arlington", "second"), "source_id": source_id, "source_url": logs[-1]["url"], "source_sha256": sha,
+        records += [{**r, "record_id": r["record_id"].replace("arlington", "second"), "agency": agency, "source_id": source_id, "source_url": logs[-1]["url"], "source_sha256": sha,
                      "source_path": path, "fetched_at": logs[-1]["fetched_at"], "run_id": run} for r in rows[n::files]]
     with (case.root / "raw" / "index.jsonl").open("a", encoding="utf-8") as index:
         index.writelines(json.dumps(line) + "\n" for line in logs)
@@ -576,16 +567,18 @@ def sitemap_misses_a_page(case):
 def llms_misses_a_page(case):
     case.edit("llms.txt", "](https://makaiacquisitions.com/rebids/)", "](https://makaiacquisitions.com/rebid/)")
 
-def style_sheet_not_the_repos(case):
+def style_sheet_not_the_approved_one(case):
     case.edit("style.css", "--mark: #ffe85c", "--mark: #ffe85d")
 
-def style_sheet_hides_the_notice(case):
-    web = case.own("web")
-    for path in (web / "style.css", case.out / "style.css"):
-        path.write_text(path.read_text("utf-8") + "\n.notice { display: none; }\n", encoding="utf-8")
+def script_not_the_approved_one(case):
+    case.edit("filter.js", "form.hidden = false;", 'form.hidden = false; rows[0].cells[2].textContent += " (ended)";')
 
-def font_missing(case):
+def license_missing(case):
     (case.out / "fonts" / "LICENSE-ibm-plex-mono.txt").unlink()
+
+def font_cut_short(case):
+    path = case.out / "fonts" / "ibm-plex-mono-latin-400-normal.woff2"
+    path.write_bytes(path.read_bytes()[:100])
 
 def file_no_one_expects(case):
     (case.out / "CNAME").write_text("example.org")
@@ -638,45 +631,21 @@ def text_before_the_notice(case):
 def empty_body(case):
     case.edit("/about/", "<body>", "<body></body>")
 
-def style_sheet_shows_the_form(case):
-    case.sheet(lambda css: css.replace("[hidden] { display: none !important; }\n", ""))
-
-def style_sheet_hides_the_headings(case):
-    case.sheet(lambda css: css + "table.ledger thead { display: none; }\n")
-
-def style_sheet_cuts_a_quote(case):
-    case.sheet(lambda css: css + 'td[data-field="vendor"] { max-width: 9rem; overflow: hidden; }\n')
-
-def style_sheet_shrinks_the_notice(case):
-    case.sheet(lambda css: css + ".notice.top { height: 0; }\n")
-
-def style_sheet_makes_text_clear(case):
-    case.sheet(lambda css: css + ".old { color: transparent; }\n")
-
-def style_sheet_adds_words(case):
-    case.sheet(lambda css: css + 'td[data-field="amount"]::after { content: " a year, as awarded"; }\n')
-
-def style_sheet_names_a_column_twice(case):
-    case.sheet(lambda css: css + "td[data-field=amount]::before { content: 'Paid to date'; }\n")
-
-def style_sheet_redraws_the_bars(case):
-    case.sheet(lambda css: css + "svg.term { width: 140px; }\n")
-
-def style_sheet_shows_a_seal(case):
-    case.sheet(lambda css: css + '.name { background: URL("https://example.org/seal.png"); }\n')
-
-def style_sheet_asks_for_a_font_that_is_not_there(case):
-    case.sheet(lambda css: css.replace("ibm-plex-mono-latin-500-normal", "ibm-plex-mono-latin-500"))
-
-def script_calls_another_site(case):
-    for path in (case.own("web") / "filter.js", case.out / "filter.js"):
-        path.write_text(path.read_text("utf-8") + '\nfetch("/hit");\n', encoding="utf-8")
+CONTACTS = ("(817)-459-6300", "(817) - 459-6300", "817-459-6300x12", "817-4596300", "(817)4596300", "Ph.8174596300", "8174596300x12",
+            "817\u2212459\u22126300", "817-459-63\n00", "sales@artexover\nhead.com", "sales @ artex.com")
 
 def contact_in_a_quote(shape: str):
     def fixture(case):
         case.records(lambda records: records[0]["vendor"].update(quote=records[0]["vendor"]["quote"] + "\n" + shape))
         case.rebuild()
     fixture.__name__ = "contact_in_a_quote_" + re.sub(r"\W+", "_", shape)
+    return fixture
+
+def contact_as_a_contract_number(shape: str):
+    def fixture(case):
+        case.records(lambda records: records[0]["contract_number"].update(quote="23-0197R2\n" + shape))
+        case.rebuild()
+    fixture.__name__ = "contact_as_a_contract_number_" + re.sub(r"\W+", "_", shape)
     return fixture
 
 def phone_in_a_correction(case):
@@ -836,14 +805,11 @@ FIXTURES = {
            phone_number_in_a_label, email_address, mail_link, email_in_llms, row_hidden, row_hidden_by_style, script_in_the_page,
            script_from_elsewhere, script_on_an_element, frame, form_without_scripts, table_inside_the_hidden_form, dead_link, dead_anchor,
            link_to_a_site_that_is_no_source, link_to_a_file_the_repo_lacks, robots_closes_a_page, robots_forgets_a_crawler,
-           sitemap_misses_a_page, phone_label_wrong, style_sheet_not_the_repos, style_sheet_hides_the_notice, font_missing,
+           sitemap_misses_a_page, style_sheet_not_the_approved_one, script_not_the_approved_one, license_missing, font_cut_short,
            file_no_one_expects, no_banner_under_review, banner_when_clear, alert_price, comment, tag_never_closed, attribute_given_twice,
            closed_to_search, no_phone_width, two_ids, bar_tags_not_closed, list_inside_a_paragraph, stamp_inside_the_hidden_form,
-           button_with_no_form, text_before_the_notice, empty_body, style_sheet_shows_the_form, style_sheet_hides_the_headings,
-           style_sheet_cuts_a_quote, style_sheet_shrinks_the_notice, style_sheet_makes_text_clear, style_sheet_adds_words,
-           style_sheet_names_a_column_twice, style_sheet_redraws_the_bars, style_sheet_shows_a_seal, style_sheet_asks_for_a_font_that_is_not_there,
-           script_calls_another_site, contact_in_a_quote("(817)-459-6300"), contact_in_a_quote("817-459-6300x12"), contact_in_a_quote("817-459-63\n00"),
-           contact_in_a_quote("sales@artexover\nhead.com"), phone_in_a_correction, failed_review_with_a_clear_flag, link_to_nothing,
+           button_with_no_form, text_before_the_notice, empty_body, *map(contact_in_a_quote, CONTACTS), contact_as_a_contract_number("jane.doe@example.gov"),
+           contact_as_a_contract_number("Call 817-459-6300"), phone_in_a_correction, failed_review_with_a_clear_flag, link_to_nothing,
            link_to_a_page_the_file_lacks, alert_by_another_name],
     "V11": [picture_with_no_entry, picture_no_page_shows, entry_removed, digit_painted_over, clipping_of_another_row,
             crop_takes_in_a_staff_column, mark_on_another_cell, bar_too_long, bar_with_other_dates, bar_missing, scale_years_wrong,
@@ -851,6 +817,123 @@ FIXTURES = {
             home_page_without_a_clipping, entry_names_a_staff_column, entry_of_another_kind, entry_with_no_resolution,
             clipping_shows_what_the_record_lacks, stored_file_changed],
 }
+
+
+def swap_in(name: str, old: str, new: str):
+    """Changes a text in one file of config/ after the site was published, and builds it again."""
+    def change(case):
+        path = case.folder("config") / name
+        text = path.read_text("utf-8")
+        assert old in text
+        path.write_text(text.replace(old, new, 1), encoding="utf-8")
+        case.rebuild()
+    return change
+
+
+def last_run_with_no_checks_file(case):
+    later_run(case, "2027-01-20T1107Z")
+    (case.root / "runs" / "2027-01-20T1107Z" / "checks.json").unlink()
+
+def under_review(move):
+    """A site that is under review, with its banner damaged."""
+    def change(case):
+        no_banner_under_review(case)
+        case.rebuild()
+        text = case.read("/about/")
+        banner = re.search(r'<p class="banner">.*?</p>\n', text).group(0)
+        case.file("/about/").write_text(move(text, banner), encoding="utf-8")
+    return change
+
+def image_bytes(change):
+    def damage(case):
+        path = clip_path(case)
+        path.write_bytes(change(path.read_bytes()))
+        case.manifest(lambda m: m["images"][0].update(sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+    return damage
+
+def grey_image(case):
+    path = clip_path(case)
+    Image.open(path).convert("L").save(path)
+    relist(case)
+
+def first_row(old: str, new: str, path: str = ARLINGTON):
+    return lambda case: in_first_row(case, old, new, path)
+
+def entry(**changed):
+    return lambda case: case.manifest(lambda m: m["images"][0].update(changed))
+
+def edit(path: str, old: str, new: str):
+    return lambda case: case.edit(path, old, new)
+
+def in_file(name: str, change):
+    return lambda case: case.file(name).write_text(change(case.read(name)), encoding="utf-8")
+
+
+BANNER, NOT_FLAGGED = '<p class="banner">', "reviews/status.json is not clear and the page does not say"
+SITEMAP, CHUNK = "does not list every page once", b"\0\0\0\7tIME\7\xea\x0c\x1d\0\0\0\0\0\0\0"
+REASONS = [  # (check, words in the reason it must give, the damage). One line per condition no fixture above proves.
+    ("V6", "a contract on the hold-back list is published", swap_in("registers.yaml", "    withhold:\n", '    withhold:\n      - {contract_number: "23-0197R2", reason: "x"}\n')),
+    ("V6", "a column the list is not read for", swap_in("registers.yaml", "{name: Department, field: department}", "{name: Department}")),
+    ("V6", "names another agency", swap_in("sources.yaml", "agency: City of Arlington", "agency: Arlington")),
+    ("V6", "the trade labels are not the ones", swap_in("trades.yaml", "[hvac, air", "[hvac, maintenance, air")),
+    ("V6", "lists a page twice", lambda case: case.manifest(lambda m: m["pages"].append(m["pages"][0]))),
+    ("V6", "holds a key it should not", lambda case: case.manifest(lambda m: m.update(note="x"))),
+    ("V6", "does not say of this page", lambda case: case.manifest(lambda m: m["pages"][1].update(kind="text"))),
+    ("V6", "does not say of this page", lambda case: case.manifest(lambda m: m["pages"][1].update(as_of="2026-12-29"))),
+    ("V6", "does not say of this page", lambda case: case.manifest(lambda m: m["pages"][1]["counts"].update(open=1))),
+    ("V6", "the page cannot be written", lambda case: case.manifest(lambda m: m["images"][0].pop("width"))),
+    ("V6", "is not the notice, the working line", in_file("llms.txt", lambda text: "\n".join(reversed(text.split("\n"))))),
+    ("V6", "the run staged 334 rows and 333 are published", lambda case: [path.write_text(path.read_text("utf-8").replace('"emitted": 333', '"emitted": 334'), encoding="utf-8")
+                                                                          for path in case.folder("runs").glob("*/manifest.json")]),
+    ("V7", "the last daily run has no checks file", last_run_with_no_checks_file),
+    ("V7", "the records come from two files", records_of_two_files),
+    ("V7", "the run named has no log of the request", request_not_in_the_run_log),
+    ("V7", "The last daily run is", built_from_an_older_run),
+    ("V7", "the page says and no file backs: As of January 5", lambda case: case.add("/about/", "<p>As of January 5, 2027, five cities are read.</p>")),
+    ("V7", "the page says and no file backs: Cropped", edit("/", "fetched December 27, 2026", "fetched December 28, 2026")),
+    ("V8", "that must always show is inside the hidden form", edit(ARLINGTON, '<p class="shown"', '<p class="note">Free</p><p class="shown"')),
+    ("V8", "a script that is not", edit(ARLINGTON, "defer></script>", "defer>go()</script>")),
+    ("V8", "an input that is not the search box", edit(ARLINGTON, 'type="search" name="q"', 'type="text" name="q"')),
+    ("V8", "own address or style sheet", edit("/about/", 'canonical" href="https://makaiacquisitions.com/about/"', 'canonical" href="https://makaiacquisitions.com/"')),
+    ("V8", "own address or style sheet", edit("/about/", '<link rel="stylesheet" href="/style.css">\n', "")),
+    ("V8", "the page needs one title", edit("/about/", "<h1>About</h1>", "")),
+    ("V8", "the page needs one title", edit("/about/", "<title>About Makai Acquisitions and Rebid Radar</title>", "<title></title>")),
+    ("V8", "the page needs one title", edit("/about/", "</main>", "</main><main></main>")),
+    ("V8", NOT_FLAGGED, under_review(lambda text, banner: text.replace(banner, "").replace("<main>\n", "<main>\n" + banner))),
+    ("V8", NOT_FLAGGED, under_review(lambda text, banner: text.replace("Under review. A", "A"))),
+    ("V8", NOT_FLAGGED, under_review(lambda text, banner: text.replace(banner, banner * 2))),
+    ("V8", "the page says it is under review", edit("/about/", "</header>", "<p>Under review.</p></header>")),
+    ("V8", "a link to a file the repo does not hold", edit("/proof/", "/tree/main/raw", "/tree/main/raw/../../..")),
+    ("V8", "a link to a file the repo does not hold", edit("/corrections/", "rebid-radar/issues", "rebid-radar/pulls")),
+    ("V8", "a link with no text", edit("/about/", '<a href="/method/">Method</a>', '<a href="/method/"></a>')),
+    ("V8", "a phone number", edit(ARLINGTON, 'aria-label="Filter the rows below"', 'aria-label="Call 817-459-6300"')),
+    ("V8", "an email address", edit(ARLINGTON, 'placeholder="Supplier', 'placeholder="a@example.gov Supplier')),
+    ("V8", "a link to a mail or phone", lambda case: case.add("/about/", '<p><a href="tel:1">Call</a></p>')),
+    ("V8", SITEMAP, in_file("sitemap.xml", lambda text: text.replace("urlset", "sitemapindex"))),
+    ("V8", SITEMAP, in_file("sitemap.xml", lambda text: text.replace("<url>", "<page>").replace("</url>", "</page>"))),
+    ("V8", SITEMAP, edit("sitemap.xml", "<lastmod>", "<loc>https://makaiacquisitions.com/pricing/</loc><lastmod>")),
+    ("V8", SITEMAP, in_file("sitemap.xml", lambda text: text.replace("</urlset>", re.search("<url>.*</url>", text).group(0) + "</urlset>"))),
+    ("V8", "is not a sitemap", edit("sitemap.xml", "UTF-8", "UTF-9x")),
+    ("V11", "its cell does not hold one term bar and nothing else", first_row(r"<svg(.*?)</svg>", r"<ul><li><svg\1</svg></li></ul>")),
+    ("V11", "its cell does not hold one term bar and nothing else", first_row("<svg", "soon<svg")),
+    ("V11", "no term to draw", lambda case: case.edit(ARLINGTON, '<td class="bar"></td>', re.search('<td class="bar"><svg.*?</td>', case.read(ARLINGTON)).group(0))),
+    ("V11", "does not carry its record's two dates", first_row('class="term" viewBox="0 0 180 16" width="180"', 'class="term" viewBox="0 0 180 16" width="90"')),
+    ("V11", "as-of line are in the wrong place", first_row(r'class="now" d="M[\d.]+', 'class="now" d="M99.9')),
+    ("V11", "as-of line are in the wrong place", first_row(r'class="tick" d="M[\d.]+', 'class="tick" d="M99.9')),
+    ("V11", "is not drawn as the part gone", first_row('class="gone" (x="[^"]+") y="4"', r'class="gone" \1 y="2"')),
+    ("V11", "is not the one listed", entry(sha256="0" * 64)),
+    ("V11", "names no published record", entry(record_id="arlington-none")),
+    ("V11", "is not the size of its crop", entry(width=100)),
+    ("V11", "300 to 600 dots", entry(resolution=200)),
+    ("V11", "does not name the columns", lambda case: case.manifest(lambda m: m["images"][0]["marked"].update(quote="$9,999,999.00"))),
+    ("V11", "the crop is not the record's row", lambda case: case.manifest(lambda m: m["images"][0]["marked"].update(box=[0, 0, 9, 9]))),
+    ("V11", "2 are listed", lambda case: case.manifest(lambda m: m["images"].append(m["images"][0]))),
+    ("V11", "holds more than the picture", image_bytes(lambda data: data + b"Contract administrator: 817-459-6300")),
+    ("V11", "holds more than the picture", image_bytes(lambda data: data[:33] + CHUNK + data[33:])),
+    ("V11", "is not one plain PNG", grey_image),
+    ("V11", "an image with no caption", edit("/", '<figure class="clip">', '<div class="clip">')),
+    ("V11", "an image file no page shows", in_file("index.html", lambda text: re.sub("<img [^>]*>", "", text))),
+]
 
 
 def test_the_built_site_passes_every_page_check(case):
@@ -867,6 +950,28 @@ def test_fixture_fails_its_check(case, check, fixture):
     assert body["result"] == "fail" and body["checks"][check]["status"] == "fail", json.dumps(body["checks"], indent=1)[:3000]
 
 
+@pytest.mark.parametrize("check, words, damage", REASONS, ids=[f"{check}-{i}" for i, (check, _, _) in enumerate(REASONS)])
+def test_each_condition_gives_its_own_reason(case, check, words, damage):
+    damage(case)
+    failed = [one["why"] for one in case.result()["checks"][check]["failed"]]
+    assert any(words in why for why in failed), failed[:5]
+
+
+@pytest.mark.parametrize("start, end, parts", [
+    ("2026-12-20", "2026-12-27", ["gone"]), ("2026-12-27", "2026-12-28", ["gone", "left"]), ("2026-12-28", "2026-12-28", ["left"]),
+    ("2025-01-01", "2025-01-02", ["gone"]), ("2029-12-31", "2031-01-01", ["left"]), ("2020-01-01", "2040-01-01", ["gone", "left"]),
+    ("2010-01-01", "2012-01-01", []), ("2035-01-01", "2040-01-01", []), ("2027-01-02", "2027-01-01", [])])
+def test_a_term_bar_says_nothing_its_dates_do_not(start, end, parts):
+    """An ended term shows no time left, however short it is, and a term outside the scale has no bar."""
+    as_of, record = "2026-12-28", {"term_start": {"value": start}, "term_end": {"value": end}}
+    html = build.term_bar(record, as_of, build.scale_for(as_of))
+    assert re.findall(r'<rect class="(\w+)"', html) == parts
+    assert checks.check_bar(htmlread.parse("<!doctype html>" + html)[0].find("td")[0], record, as_of) is None
+    if parts == ["gone"]:
+        wrong = htmlread.parse("<!doctype html>" + html.replace('"gone"', '"left"'))[0].find("td")[0]
+        assert checks.check_bar(wrong, record, as_of)
+
+
 # -- changed data that is right. The site is built again, says the right thing, and passes ----------------
 
 def no_contract_ends_soon(case):
@@ -878,7 +983,7 @@ def seven_contracts_end_soon(case):
         soon = [r["record_id"] for r in records if ends_soon(r)][:7]
         return [r for r in records if not ends_soon(r) or r["record_id"] in soon]
     case.records(keep)
-    return "/", "<h2>Next 7 contracts by end date</h2>"
+    return "/", '<span data-count="rebids" class="mono">7</span>'
 
 def held_run_that_read_other_counts(case):
     later_run(case, "2026-12-30T1107Z", lambda entry: entry["rows"].update(emitted=330, dropped=9))
@@ -941,29 +1046,87 @@ def source_address_changed_in_config(case):
     return ARLINGTON, "city/v/1/finance"
 
 def row_with_no_name_and_no_number(case):
-    case.records(lambda records: [records[0].pop(name) for name in ("bid_name", "contract_number")] and None)
+    case.records(lambda records: [records[0].pop(name) for name in ("bid_name", "contract_number", "trade")] and None)
     return ARLINGTON, "not stated</span> <span class=\"meta\"><span class=\"none\">no contract number stated"
 
 def quotes_that_look_like_contacts(case):
     def change(records):
-        for record, name, quote in zip([r for r in records if "contract_number" in r], ("contract_number", "contract_number", "bid_name", "bid_name"),
-                                       ("4600012345", "225-003-2024", "Mowing @ Parks. Phase II", "Convention Hotel: Under Review")):
+        names = ["contract_number"] * 2 + ["bid_name"] * 5
+        for record, name, quote in zip([r for r in records if "contract_number" in r], names, (
+                "4600012345", "225-003-2024", "Mowing @ Parks. Phase II", "Convention Hotel: Under Review", "Drainage Improvements @ S.\nCollins St",
+                "Paper, RFP 225-003-2024", "Extension of 4600012345")):
             record[name].update(quote=quote)
+            if name == "bid_name":
+                record["trade"].update(zip(("value", "matched"), trade_slugs(quote, build.load(REPO)["trades"])))
     case.records(change)
     return ARLINGTON, "Mowing @ Parks. Phase II"
+
+def next_contracts_with_no_amount(case):
+    def change(records):
+        for record in sorted(filter(ends_soon, records), key=lambda r: (r["term_end"]["value"], r["record_id"]))[:10]:
+            record.pop("amount", None)
+    case.records(change)
+    return "/", "<h2>Next contracts by end date</h2>\n"
+
+def flag(body: str, says: str, name: str):
+    def change(case):
+        (case.own("reviews") / "status.json").write_text(body, encoding="utf-8")
+        return "/about/", says
+    change.__name__ = name
+    return change
+
+def flag_file_gone(case):
+    (case.own("reviews") / "status.json").unlink()
+    return "/about/", "Under review. The review of this site's records is not finished."
+
+def agency_with_no_row_in_the_trade(case):
+    second_agency(case, lambda r: ends_soon(r) and "hvac" not in r["trade"]["value"])
+    return "/trades/hvac/", "Agencies read so far: City of Arlington, City of Mesquite."
+
+def list_of_one_row(case):
+    first = next(r["record_id"] for r in checks.jsonl(REPO / "data/records/arlington-contract-list.jsonl") if ends_soon(r))
+    second_agency(case, lambda r: r["record_id"] == first)
+    return "/agencies/", 'data-count-of="/agencies/second/">1 row</span>'
+
+def correction_with_little_said(case):
+    path = case.own("data") / "corrections.jsonl"
+    one = json.loads(path.read_text("utf-8").split("\n")[0])
+    more = [{"record_id": one["record_id"], "field": "vendor", "value": "Artex"}, {**one, "field": "contract_number", "value_was": "225-003-2023", "value": "4600012345"}]
+    path.write_text(path.read_text("utf-8").rstrip("\n") + "\n" + "".join(json.dumps(line) + "\n" for line in more), encoding="utf-8")
+    return "/corrections/", '<td data-field="cause">not stated</td>'
+
+def file_the_server_never_dates(case):
+    later_run(case, "2027-04-20T1107Z", lambda entry: entry.update(documents=[], rows=None))
+    for path in (case.root / "runs").glob("*/manifest.json"):
+        path.write_text(path.read_text("utf-8").replace("Fri, 10 Jul 2026 23:05:02 GMT", ""), encoding="utf-8")
+    return ARLINGTON, "It was first read here 114 days before the last check."
+
+def amount_that_reads_as_no_number(case):
+    case.records(lambda records: next(r for r in records if r.get("amount", {}).get("value") == 55000000.0)["amount"].update(value=None, quote="$90M Annually"))
+    return ARLINGTON, "Of those with an amount that reads as a number, the largest is"
 
 
 @pytest.mark.parametrize("change", [no_contract_ends_soon, seven_contracts_end_soon, held_run_that_read_other_counts, site_that_has_not_answered,
                                     second_agency_with_rows_soon, second_agency_with_nothing_soon, second_list_of_one_agency, flag_of_another_spelling,
                                     failed_review_of_no_gate, trade_name_with_a_sign, reason_with_a_number, server_date_that_is_no_date,
                                     server_that_dates_a_file_anew, correction_of_a_number_and_of_nothing, source_address_changed_in_config,
-                                    row_with_no_name_and_no_number, quotes_that_look_like_contacts], ids=lambda f: f.__name__)
+                                    row_with_no_name_and_no_number, quotes_that_look_like_contacts, next_contracts_with_no_amount,
+                                    flag("{}", "The review of this site's records is not finished.", "empty_flag"), flag_file_gone,
+                                    flag('{"status": "Clear", "verdict": "PASS", "gate": "G2"}', "The review of this site's records is not finished.", "passing_flag_of_another_spelling"),
+                                    flag('{"status": "clear", "verdict": "FAIL", "since": "2026-13-29"}', "Under review. A review of this site's records did not pass.", "flag_with_a_date_that_is_none"),
+                                    agency_with_no_row_in_the_trade, list_of_one_row, correction_with_little_said, file_the_server_never_dates,
+                                    amount_that_reads_as_no_number], ids=lambda f: f.__name__)
 def test_a_right_site_on_changed_data_passes(case, change):
     path, says = change(case)
     case.rebuild()
     assert says in case.read(path)
     body = case.result()
     assert body["result"] == "pass", json.dumps(body["checks"], indent=1)[:3000]
+
+
+def test_a_caption_names_only_columns_the_crop_leaves_out():
+    image = {"page": 1, "path": "/a.png", "width": 1, "height": 1, "agency": "A", "source_url": "u", "fetched_at": "2026-12-28", "record_id": "a", "columns": ["vendor"]}
+    assert "never reads" not in build.figure(image, {"columns": [{"field": "vendor"}, {}]}) and "never reads" in build.figure(image, {"columns": [{}, {"field": "vendor"}]})
 
 
 def test_the_build_refuses_records_of_two_files(case):
@@ -1009,6 +1172,7 @@ We dive deep into each contract list.
 A cutting\u2011edge reader checks every row.
 A ro\u200bbust list.
 Every contract. Every city. Every date.
+As an AI, the reader keeps each line.
 Rated \u25fe\u25fe\u2192 here""".split("\n")
 PLAIN = """You must register as a vendor before you can bid.
 State law lets a city award to the bidder who gives the best value.

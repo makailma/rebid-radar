@@ -54,8 +54,16 @@ def lines(text) -> str:
 
 
 def long_date(iso: str) -> str:
-    year, month, day = (int(part) for part in iso[:10].split("-"))
-    return f"{MONTHS[month - 1]} {day}, {year}"
+    day = date.fromisoformat(iso[:10])
+    return f"{MONTHS[day.month - 1]} {day.day}, {day.year}"
+
+
+def review_day(status: dict) -> str:
+    """The review's day in words. Empty when the flag gives none that can be read, so a bad date never stops the banner."""
+    try:
+        return long_date(status["since"])
+    except (KeyError, TypeError, ValueError):
+        return ""
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -91,6 +99,8 @@ def load(root: Path) -> dict:
             continue
         if any(record.get("verified") is not True for record in records):
             raise BuildError(f"{path.name} holds a record that is not verified")
+        for record in records:  # a row with no bid name has nothing to match a trade by
+            record.setdefault("trade", {"value": [], "matched": {}})
         source_id = records[0]["source_id"]
         sha = records[0]["source_sha256"]
         if any(record["source_sha256"] != sha for record in records):
@@ -124,7 +134,7 @@ def load(root: Path) -> dict:
     status = json.loads((root / "reviews" / "status.json").read_text("utf-8")) if (root / "reviews" / "status.json").is_file() else {}
     corrections = read_jsonl(root / "data" / "corrections.jsonl") if (root / "data" / "corrections.jsonl").is_file() else []
     waiting = [s["agency"] for s in sources.values() if s.get("status") == "launch" and s["agency"] not in {a["name"] for a in agencies}]
-    under_review = bool(status) and (status.get("status") != "clear" or "FAIL" in str(status.get("verdict")).upper())  # W12
+    under_review = status.get("status") != "clear" or "FAIL" in str(status.get("verdict")).upper()  # W12. A lost flag counts too
     return {"under_review": under_review, "agencies": agencies, "trades": trades, "run": last_run, "checks": checks, "status": status,
             "corrections": corrections, "waiting": sorted(set(waiting))}
 
@@ -167,10 +177,10 @@ def date_cell(record: dict, name: str) -> str:
     field = record.get(name)
     if not field:
         return f'<td data-field="{name}" class="none">not stated</td>'
-    read = esc(field["value"]) if field["value"] else "not a calendar date"
+    read = f'<span class="read mono">{esc(field["value"])}</span>' if field["value"] else '<span class="read">not a calendar date</span>'
     mark = " hl" if name == "term_end" else ""
     return (f'<td data-field="{name}">{quote(record, name, f" class=\"mono{mark}\"")} '
-            f'<span class="read mono">{read}</span></td>')
+            f'{read}</td>')
 
 
 def left_text(left: int | None) -> str:
@@ -196,8 +206,10 @@ def term_bar(record: dict, as_of: str, scale: tuple[date, date]) -> str:
     if not start or not end or end < start:
         return '<td class="bar"></td>'
     x0, x1, now = bar_x(start, scale), bar_x(end, scale), bar_x(as_of, scale)
-    x1 = max(x1, x0 + 1.5) if x0 + 1.5 <= BAR_WIDTH else x1
-    x0 = min(x0, x1 - 1.5)
+    if end < scale[0].isoformat() or start > scale[1].isoformat():
+        return '<td class="bar"></td>'
+    if x1 - x0 < 1.5:  # too small to see. An ended term grows to the left, so it never crosses the as-of line
+        x0, x1 = (x1 - 1.5, x1) if x1 >= 1.5 and (end < as_of or x0 + 1.5 > BAR_WIDTH) else (x0, x0 + 1.5)
     turn = max(x0, min(x1, now))
     marks = "".join(f'<path class="tick" d="M{bar_x(f"{year}-01-01", scale)} 0V16"/>'
                     for year in range(scale[0].year + 1, scale[1].year + 1))
@@ -239,8 +251,8 @@ def table(pairs: list[tuple[dict, dict]], with_agency: bool, caption: str) -> st
         '<th>Supplier, as printed</th><th>What it covers, contract number and department</th><th class="num">Amount, as listed</th>'
         f'<th>Begins</th><th>Ends</th><th>Days to end date</th><th class="bar">Term <span class="years mono">{years}</span></th>'
         '<th>Renewals left</th><th>Source</th>')
-    legend = (f'Yellow marks the amount and the end date as the record prints them. The grey date beside each is the '
-              f'date as read. Each bar draws a term from its begin date to its end date on one scale, {scale[0].year} to '
+    legend = (f'On a row whose end date has not passed, yellow marks the amount and the end date as the record prints them. The grey '
+              f'date under a printed date is that date as read. Each bar draws a term from its begin date to its end date on one scale, {scale[0].year} to '
               f'{scale[1].year}. The red line is the as-of date. A bar that touches an edge starts or ends there, or runs past it.')
     body = "\n".join(row(record, agency, with_agency, scale) for record, agency in pairs)
     return (f'<table class="ledger" data-scale="{scale[0]} {scale[1]}"><caption>{esc(caption)} <span class="legend">{legend}</span>'
@@ -325,8 +337,10 @@ def page(data: dict, path: str, title: str, body: str, meta: dict) -> dict:
     status = data["status"]
     banner = ""
     if data["under_review"]:
-        on = f'on {long_date(status["since"])} ' if status.get("since") else ""
-        banner = (f'<p class="banner">Under review. A review of this site\'s records {on}did not pass. <a href="/proof/">See the proof page</a>.</p>\n')
+        on = f"on {review_day(status)} " if review_day(status) else ""
+        said = (f"A review of this site's records {on}did not pass." if "FAIL" in str(status.get("verdict")).upper() else
+                "The review of this site's records is not finished.")
+        banner = f'<p class="banner">Under review. {said} <a href="/proof/">See the proof page</a>.</p>\n'
     script = '<script src="/filter.js" defer></script>\n' if '<form class="filters"' in body else ""
     first = "".join(nav_link(href, text, path) for href, text in (
         ("/agencies/", "Agencies"), ("/trades/", "Trades"), ("/rebids/", "Rebid calendar")))
@@ -388,8 +402,8 @@ def agency_page(data: dict, agency: dict) -> dict:
     priced = [r for r in still_open if (r.get("amount") or {}).get("value") is not None]
     if priced:
         top = max(priced, key=lambda r: (r["amount"]["value"], r["record_id"]))
-        answer += (f' The largest of those by listed amount is {quote(top, "vendor", ' class="q"')} at '
-                   f'<b>{quote(top, "amount", ' class="q mono"')}</b>, with an end date of '
+        answer += (f' Of those with an amount that reads as a number, the largest is <b>{quote(top, "amount", ' class="q mono"')}</b>, '
+                   f'listed for {quote(top, "vendor", ' class="q"')}, with an end date of '
                    f'{quote(top, "term_end", ' class="q mono"')} (<a href="#{esc(top["record_id"])}">row</a>).')
     rows = agency["rows"]
     missing = ""
@@ -407,7 +421,7 @@ def agency_page(data: dict, agency: dict) -> dict:
 
 def trade_page(data: dict, trade: dict, pairs: list[tuple[dict, dict]]) -> dict:
     name = trade["name"]
-    read = ", ".join(sorted({a["name"] for _, a in pairs}))
+    read = ", ".join(sorted({a["name"] for a in data["agencies"]}))
     still_open = [r for r, a in pairs if is_open(r, a["as_of"])]
     as_of = max(a["as_of"] for _, a in pairs)
     answer = (f'As of {long_date(as_of)}, the contract lists read for this site show {count("contracts", len(pairs))} '
@@ -444,7 +458,7 @@ def rebid_page(data: dict, pairs: list[tuple[dict, dict]]) -> dict:
 def lookup(items: list[tuple[str, str, int]]) -> str:
     """Plain links, each with the number of rows on the page it leads to."""
     return '<ul class="lookup">' + "".join(
-        f'<li><a href="{esc(href)}">{esc(text)}</a> <span class="mono" data-count-of="{esc(href)}">{n} rows</span></li>'
+        f'<li><a href="{esc(href)}">{esc(text)}</a> <span class="mono" data-count-of="{esc(href)}">{n} {"row" if n == 1 else "rows"}</span></li>'
         for href, text, n in items) + "</ul>"
 
 
@@ -461,22 +475,23 @@ def clippings(root: Path, rebids: list[tuple[dict, dict]], scratch: Path) -> lis
     return []
 
 
-def figure(image: dict) -> str:
+def figure(image: dict, agency: dict) -> str:
     page = image["page"]
+    left_out = "" if image["columns"][0] == agency["columns"][0].get("field") else (
+        " The crop starts after the columns this site never reads, so it leaves out those and the ones before them.")
     return (f'<h2>A row as the file prints it</h2>\n<figure class="clip">'
             f'<img src="{esc(image["path"])}" width="{image["width"]}" height="{image["height"]}" '
             f'alt="One row of the {esc(image["agency"])} contract list, cropped from page {page} of the stored file.">'
             f'<figcaption>Cropped from page {page} of the <a href="{esc(image["source_url"])}#page={page}">'
             f'{esc(image["agency"])} contract list</a>, fetched {long_date(image["fetched_at"])}. It is '
-            f'<a href="#{esc(image["record_id"])}">this row of the table below</a>. Yellow marks the amount. The crop '
-            f'starts after the columns this site never reads, so it leaves out those and the ones before them.</figcaption></figure>\n')
+            f'<a href="#{esc(image["record_id"])}">this row of the table below</a>. Yellow marks the amount.{left_out}</figcaption></figure>\n')
 
 
 def home_page(data: dict, trade_pages: list[dict], rebids: list[tuple[dict, dict]], images: list[dict]) -> dict:
     total = sum(len(a["records"]) for a in data["agencies"])
     checks, covered = data["checks"], len({a["name"] for a in data["agencies"]})
     stamps = "".join(stamp(a) for a in data["agencies"]) + "\n"  # the counts above are of every agency's rows
-    waiting = f'<p class="note">Not read yet: {esc(", ".join(data["waiting"]))}.</p>\n' if data["waiting"] else ""
+    waiting = f'<p class="note">No rows shown yet: {esc(", ".join(data["waiting"]))}.</p>\n' if data["waiting"] else ""
     body = (f'<h1>{WORKING_LINE}</h1>\n'
             f'<p class="answer">Free to read. Made for trade contractors who bid on city and county work. Each row is '
             f'quoted from the agency\'s own published contract list and links to the page it came from.</p>\n'
@@ -492,8 +507,9 @@ def home_page(data: dict, trade_pages: list[dict], rebids: list[tuple[dict, dict
               f'<div class="stamp"><p class="date mono">Last checked <time datetime="{esc(checks["checked_at"])}">'
               f'{long_date(checks["checked_at"])}</time>. Run {esc(checks["run_id"])}. Result: {esc(checks["result"])}.</p>\n'
               f'<p><a href="/proof/">What was checked</a>. <a href="/method/">How the records are read</a>.</p></div>\n'
-              f'</section>\n</div>\n' + "".join(figure(image) for image in images)
-            + (f'<h2>Next {len(rebids[:10])} contracts by end date</h2>\n{stamps}' + table(rebids[:10], True, "")
+              f'</section>\n</div>\n' + "".join(
+                  figure(image, next(a for r, a in rebids if r["record_id"] == image["record_id"])) for image in images)
+            + (f'<h2>Next contracts by end date</h2>\n{stamps}' + table(rebids[:10], True, "")
                + '\n<p><a href="/rebids/">The full rebid calendar</a></p>\n' if rebids else stamps)
             + '<h2>Awards and renewals found this week</h2>\n<p>None. This site does not read council agendas yet.</p>')
     return page(data, "/", "Makai Acquisitions: who holds Dallas-Fort Worth city contracts and when they end", body,
@@ -509,7 +525,7 @@ def text_pages(data: dict) -> list[dict]:
     status = data["status"]
     review = "No review yet."
     if status:
-        parts = [long_date(status["since"])] if status.get("since") else []
+        parts = [review_day(status)] if review_day(status) else []
         parts += [f'gate {status["gate"]}'] if status.get("gate") else []
         parts.append(f'verdict {status.get("verdict") or status.get("status")}')
         review = (f'Last review: {esc(", ".join(parts))}. '
@@ -536,15 +552,15 @@ def text_pages(data: dict) -> list[dict]:
               "Two lines are never joined, so a word the list wraps stays wrapped here.</li>"
               "<li>A second program, the verifier, reads the same file with a different PDF reader. It checks each "
               "field against the cell of its own row, each number against its quote, and each row against the count. "
-              "If one check fails, the agency's pages stay at their last good date.</li>"
+              "If one check fails, the agency's pages stay at their last good records.</li>"
               "<li>Staff names in the list are never read. A row whose supplier is printed as a person's name with no "
               "business name is held back. A row the readers do not agree on is dropped and counted.</li></ol>\n" + shown
               + "<p>A trade label is computed from words in the bid name. An end date is the one printed in the list. "
                 "This site reports records. It does not say what to bid.</p>")
     fixed = "".join(
-        f'<tr><td data-field="logged_at" class="mono">{lines(c["logged_at"])}</td><td data-field="record_id" class="mono">{lines(c["record_id"])}</td>'
-        f'<td data-field="field">{lines(c["field"])}</td><td data-field="value_was">{lines(c["value_was"])}</td>'
-        f'<td data-field="value"><span class="q">{lines(c["value"])}</span></td><td data-field="cause">{lines(c["cause"])}</td></tr>'
+        f'<tr><td data-field="logged_at" class="mono">{lines(c.get("logged_at"))}</td><td data-field="record_id" class="mono">{lines(c.get("record_id"))}</td>'
+        f'<td data-field="field">{lines(c.get("field"))}</td><td data-field="value_was">{lines(c.get("value_was"))}</td>'
+        f'<td data-field="value"><span class="q">{lines(c.get("value"))}</span></td><td data-field="cause">{lines(c.get("cause"))}</td></tr>'
         for c in data["corrections"])
     corrections = (f'<h1>How to report an error</h1>\n<p>Open an issue on <a href="{REPO_URL}/issues">the public repository</a> '
                    f'and name the row\'s contract number and what the record shows. Each correction is logged below.</p>\n'
@@ -555,7 +571,7 @@ def text_pages(data: dict) -> list[dict]:
              f"records. It is free to read. {NOTICE}</p>")
     index = [("/agencies/", "Agencies", "<h1>Agencies</h1>\n"
               + lookup([(f'/agencies/{a["slug"]}/', a["name"], len(a["records"])) for a in data["agencies"]])
-              + (f'<p>Not read yet: {esc(", ".join(data["waiting"]))}.</p>' if data["waiting"] else ""))]
+              + (f'<p>No rows shown yet: {esc(", ".join(data["waiting"]))}.</p>' if data["waiting"] else ""))]
     out = [page(data, path, title, body, {"kind": "text", "records": [], "counts": {}, "as_of": None, "run_id": None})
            for path, title, body in index + [("/proof/", "What was checked, and when", proof),
                                              ("/method/", "How the records are read and checked", method),

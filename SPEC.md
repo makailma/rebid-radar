@@ -198,10 +198,10 @@ Verifier design:
   rule for both before a second agency's list is read.
 - V-D13. Approved files. style.css, filter.js and web/fonts/ change what a reader sees and cannot be judged as text, so
   the page checks hold each to one approved SHA-256. An edit to one is approved by putting its new hash in verify/pages.py,
-  after tests/browser/look.js and tests/browser/filters.js pass on it in a real browser. look.js checks, at four
-  widths from a desk to a phone with scripts off: the notice is at the top and readable, no text is cut, tiny, struck out or in another case,
-  each cell sits under its heading or beside its label, each bar sits on its year labels, and the colors are the ones the
-  page names.
+  after tests/browser/look.js and tests/browser/filters.js pass on it in a real browser. look.js opens the pages at four
+  widths, from a desk to a phone, with scripts off. It checks that the notice is at the top and readable, that no text is
+  cut, tiny, struck out or in another case, and that no word is broken in two. Each cell must sit under its heading or
+  beside its label, each bar on its year labels, and the colors must be the ones the page names.
 
 ## 6. Run log (L)
 

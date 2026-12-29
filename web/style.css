@@ -94,7 +94,7 @@ table.ledger tbody tr:hover td { background: var(--tint); }
 tr:target td { background: var(--tint); border-bottom-color: var(--ink); }
 tr.past td, td.none { color: var(--soft); }
 tr.past .hl { background: none; padding: 0; }
-table.ledger td { overflow-wrap: anywhere; }
+table.ledger td { overflow-wrap: break-word; }
 td[data-field="vendor"] { font-weight: 600; min-width: 9rem; }
 td[data-field="bid_name"] { min-width: 17rem; }
 td[data-field="days_left"] { width: 5.2rem; }
@@ -105,6 +105,7 @@ th.num, td[data-field="amount"] { text-align: right; }
 td[data-field="amount"], td[data-field="term_start"], td[data-field="term_end"], td[data-field="source"] { white-space: nowrap; }
 td[data-field="amount"] .mono { font-weight: 500; }
 .read { display: block; color: var(--soft); font-size: 0.82em; }
+.read:not(.mono) { white-space: normal; }
 th.bar, td.bar { width: 180px; min-width: 180px; padding-right: 0.9rem; }
 .years { display: flex; width: 180px; margin-top: 0.15rem; font-size: 0.86em; font-weight: 400; color: var(--soft); }
 .years span { flex: 1; }
@@ -126,7 +127,7 @@ form.filters button:hover { background: var(--mark); }
 form.filters .shown { margin: 0 0 0.4rem auto; font-size: 0.92rem; }
 .shown span { font-family: var(--mono); font-weight: 500; }
 
-@media (max-width: 74rem) {
+@media (max-width: 78rem) {
   header { grid-template-columns: 1fr; }
   .product { text-align: left; }
   h1 { font-size: 1.7rem; }

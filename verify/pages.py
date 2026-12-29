@@ -18,22 +18,38 @@ WORKING_LINE = "Who holds each city and county contract in Dallas-Fort Worth, wh
 REBID_DAYS, TRADE_MIN, HOME_ROWS, FILTER_MIN = 180, 5, 10, 10
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
           "December")
-# Each column of a contract table: its heading, its label on a phone, and the quotes its cell holds.
+# The heading of each column, by its data-field.
 COLUMNS = {
-    "agency": ("Agency", "Agency", ()), "vendor": ("Supplier, as printed", "Supplier", ("vendor",)),
-    "bid_name": ("What it covers, contract number and department", "Covers", ("bid_name", "contract_number", "department")),
-    "amount": ("Amount, as listed", "Amount", ("amount",)), "term_start": ("Begins", "Begins", ("term_start",)),
-    "term_end": ("Ends", "Ends", ("term_end",)), "days_left": ("Days to end date", "To end date", ()),
-    "bar": ("Term", "Term", ()), "renewals_left": ("Renewals left", "Renewals left", ("renewals_left",)),
-    "source": ("Source", "Source", ()),
+    "agency": "Agency", "vendor": "Supplier, as printed", "bid_name": "What it covers, contract number and department",
+    "amount": "Amount, as listed", "term_start": "Begins", "term_end": "Ends", "days_left": "Days to end date", "bar": "Term",
+    "renewals_left": "Renewals left", "source": "Source",
 }
 CORRECTION_COLUMNS = {"logged_at": "Logged", "record_id": "Record", "field": "Field", "value_was": "Was", "value": "Now, as printed", "cause": "Cause"}
 CHECK_COLUMNS = {"check": "Check", "what": "What it checks", "result": "Result"}
+# SPEC V-D13. The files that change what a reader sees and cannot be judged as text, each by its SHA-256. An edit to one
+# goes in here once tests/browser/look.js and tests/browser/filters.js pass on it. `sha256sum web/style.css` gives the hash.
+APPROVED = {
+    "style.css": "1af6335ccfb4618fffd6c26f7cb8080c6eb11e0fda241d074e889552a859603c",
+    "filter.js": "bbe6ef83d1f48161fbc3b342c5b89bb7046b941511c898fd0f1bb978998843e5",
+    "fonts/LICENSE-ibm-plex-mono.txt": "37784b44044a4ffd9256702b7c0982c37e5c8887ba90c6dca0479aea93dc898d",
+    "fonts/LICENSE-source-serif-4.txt": "5f94c3fd3a23131a417ab5a0c8452de57e70c3cfb9f604d88241f7065ebf9fd9",
+    "fonts/ibm-plex-mono-latin-400-normal.woff2": "8e78b2a9c6e08d97f5a6b1a8a3d1fd6859ee314e52eb23e5097e108e41128dbc",
+    "fonts/ibm-plex-mono-latin-500-normal.woff2": "4ae77c15808b998b83d3927645b467fd8e6da04a11394f33477a37dac67a99fd",
+    "fonts/source-serif-4-latin-400-normal.woff2": "27578e31764d9c23490009a8b37751893b27470b9f8a1555ea5a2908b387c0e9",
+    "fonts/source-serif-4-latin-600-normal.woff2": "7072c9a9da9458fa2d35d14706e8275c84f06ff7bfc5edb4c0aaa0c60113a19c",
+}
 
 
 def long_date(iso: str) -> str:
-    year, month, day = (int(part) for part in iso[:10].split("-"))
-    return f"{MONTHS[month - 1]} {day}, {year}"
+    day = datetime.date.fromisoformat(iso[:10])
+    return f"{MONTHS[day.month - 1]} {day.day}, {day.year}"
+
+
+def review_day(review: dict) -> str:
+    try:
+        return long_date(review["since"])
+    except (KeyError, TypeError, ValueError):  # a flag with no date that can be read is a flag all the same
+        return ""
 
 
 def printed(text) -> str:
@@ -61,8 +77,9 @@ def menu(path: str, *links: tuple[str, str]) -> str:
 def frame(truth, path: str, title: str, body: str) -> str:
     lists = menu(path, ("/agencies/", "Agencies"), ("/trades/", "Trades"), ("/rebids/", "Rebid calendar"))
     about = menu(path, ("/method/", "Method"), ("/proof/", "Proof"), ("/corrections/", "Corrections"), ("/about/", "About"))
-    on = f"on {long_date(truth.review['since'])} " if truth.review.get("since") else ""
-    banner = f'<p class="banner">Under review. A review of this site\'s records {on}did not pass. <a href="/proof/">See the proof page</a>.</p>'
+    on = f"on {review_day(truth.review)} " if review_day(truth.review) else ""
+    state = f"A review of this site's records {on}did not pass." if truth.failed_review else "The review of this site's records is not finished."
+    banner = f'<p class="banner">Under review. {state} <a href="/proof/">See the proof page</a>.</p>'
     script = '<script src="/filter.js" defer></script>' if "<form " in body else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{escape(title)}</title>
@@ -106,7 +123,8 @@ def stamp(agency: dict) -> str:
 
 def lookup(truth, kind: str) -> str:
     return '<ul class="lookup">' + "".join(
-        f'<li><a href="{path}">{escape(page["title"])}</a> <span class="mono" data-count-of="{path}">{len(page["rows"])} rows</span></li>'
+        f'<li><a href="{path}">{escape(page["title"])}</a> <span class="mono" data-count-of="{path}">{len(page["rows"])} '
+        f'row{"" if len(page["rows"]) == 1 else "s"}</span></li>'
         for path, page in truth.pages.items() if page["kind"] == kind) + "</ul>"
 
 
@@ -125,7 +143,8 @@ def row(truth, record: dict, agency: dict, with_agency: bool) -> str:
     def dated(name: str, look: str) -> str:
         if not record.get(name):
             return plain(name)
-        return cell(name, f'{quote(record, name, look)} <span class="read mono">{record[name]["value"] or "not a calendar date"}</span>')
+        read = record[name]["value"]
+        return cell(name, f'{quote(record, name, look)} <span class="read{" mono" if read else ""}">{read or "not a calendar date"}</span>')
 
     covers = quote(record, "bid_name") if record.get("bid_name") else '<span class="none">not stated</span>'
     number = quote(record, "contract_number", "mono") if record.get("contract_number") else '<span class="none">no contract number stated</span>'
@@ -148,11 +167,12 @@ def table(truth, want: dict, caption: str) -> str:
     with_agency = want["kind"] != "agency"
     year = int(max(agency["as_of"] for _, agency in want["rows"])[:4])
     years = "".join(f"<span>{y}</span>" for y in range(year - 1, year + 4))
-    heads = {name: f"<th>{head}</th>" for name, (head, _, _) in COLUMNS.items() if with_agency or name != "agency"}
+    heads = {name: f"<th>{head}</th>" for name, head in COLUMNS.items() if with_agency or name != "agency"}
     heads["amount"] = '<th class="num">Amount, as listed</th>'
     heads["bar"] = f'<th class="bar">Term <span class="years mono">{years}</span></th>'
-    return (f'<table class="ledger" data-scale="{year - 1}-01-01 {year + 3}-12-31"><caption>{escape(caption)} <span class="legend">Yellow marks the '
-            "amount and the end date as the record prints them. The grey date beside each is the date as read. Each bar draws a term from its "
+    return (f'<table class="ledger" data-scale="{year - 1}-01-01 {year + 3}-12-31"><caption>{escape(caption)} <span class="legend">On a row whose '
+            "end date has not passed, yellow marks the amount and the end date as the record prints them. The grey date under a printed date is "
+            "that date as read. Each bar draws a term from its "
             f"begin date to its end date on one scale, {year - 1} to {year + 3}. The red line is the as-of date. A bar that touches an edge "
             "starts or ends there, or runs past it.</span></caption>"
             f'<thead><tr>{"".join(heads.values())}</tr></thead><tbody>'
@@ -204,14 +224,15 @@ def home(truth, want: dict, images: list[dict]) -> tuple[str, str]:
     for image in images:
         record, agency = truth.of[image["record_id"]]
         page, name = record["row"]["page"], escape(agency["name"])
+        starts_later = truth.registers[agency["source_id"]]["columns"][0].get("field") != image["columns"][0]
         clip = (f'<h2>A row as the file prints it</h2><figure class="clip"><img src="/clips/{record["record_id"]}.png" width="{image["width"]}" '
                 f'height="{image["height"]}" alt="One row of the {name} contract list, cropped from page {page} of the stored file.">'
                 f'<figcaption>Cropped from page {page} of the <a href="{escape(record["source_url"])}#page={page}">{name} contract list</a>, '
                 f'fetched {long_date(record["fetched_at"])}. It is <a href="#{record["record_id"]}">this row of the table below</a>. Yellow marks '
-                "the amount. The crop starts after the columns this site never reads, so it leaves out those and the ones before "
-                "them.</figcaption></figure>")
-    waiting = f'<p class="note">Not read yet: {escape(", ".join(truth.waiting))}.</p>' if truth.waiting else ""
-    next_rows = (f'<h2>Next {len(want["rows"])} contracts by end date</h2>' + "".join(map(stamp, want["agencies"])) + table(truth, want, "")
+                "the amount." + (" The crop starts after the columns this site never reads, so it leaves out those and the ones before them."
+                                 if starts_later else "") + "</figcaption></figure>")
+    waiting = f'<p class="note">No rows shown yet: {escape(", ".join(truth.waiting))}.</p>' if truth.waiting else ""
+    next_rows = ('<h2>Next contracts by end date</h2>' + "".join(map(stamp, want["agencies"])) + table(truth, want, "")
                  + '<p><a href="/rebids/">The full rebid calendar</a></p>') if want["rows"] else "".join(map(stamp, want["agencies"]))
     return "Makai Acquisitions: who holds Dallas-Fort Worth city contracts and when they end", (
         f'<h1>{WORKING_LINE}</h1><p class="answer">Free to read. Made for trade contractors who bid on city and county work. Each row is quoted '
@@ -237,8 +258,8 @@ def agency(truth, want: dict) -> tuple[str, str]:
                  if (record.get("amount") or {}).get("value") is not None and (days := truth.days(record, own)) is not None and days >= 0]
     if open_rows:
         top = max(open_rows, key=lambda one: one[:2])[2]
-        answer += (f' The largest of those by listed amount is {quote(top, "vendor", "q")} at <b>{quote(top, "amount", "q mono")}</b>, with an end '
-                   f'date of {quote(top, "term_end", "q mono")} (<a href="#{top["record_id"]}">row</a>).')
+        answer += (f' Of those with an amount that reads as a number, the largest is <b>{quote(top, "amount", "q mono")}</b>, listed for '
+                   f'{quote(top, "vendor", "q")}, with an end date of {quote(top, "term_end", "q mono")} (<a href="#{top["record_id"]}">row</a>).')
     missing = (f'<p>The list has {count("rows_in", n["rows_in"])} contract rows. {count("dropped", n["dropped"])} are not shown here. '
                '<a href="/method/">The method page says why</a>.</p>') if "dropped" in n else ""
     return question, (f'<h1>{escape(question)}</h1><p class="answer">{answer}</p>{missing}{stamp(own)}{filters(truth, want, "As printed in the list")}'
@@ -249,7 +270,7 @@ def trade(truth, want: dict) -> tuple[str, str]:
     n, name = want["counts"], want["title"]
     question = f"Who holds {lower_first(name)} contracts with Dallas-Fort Worth cities, and when do they end?"
     words = next(", ".join(t["match"]) for t in truth.trades if t["name"] == name)
-    read = ", ".join(sorted({one["name"] for one in want["agencies"]}))
+    read = ", ".join(sorted({one["name"] for one in truth.agencies}))
     return question, (
         f'<h1>{escape(question)}</h1><p class="answer">As of {long_date(max(one["as_of"] for one in want["agencies"]))}, the contract lists read for '
         f'this site show {count("contracts", n["contracts"])} contracts whose bid name matches this trade. {count("open", n["open"])} have an end '
@@ -272,7 +293,7 @@ def rebids(truth, want: dict) -> tuple[str, str]:
 
 
 def agencies(truth, want: dict) -> tuple[str, str]:
-    waiting = f'<p>Not read yet: {escape(", ".join(truth.waiting))}.</p>' if truth.waiting else ""
+    waiting = f'<p>No rows shown yet: {escape(", ".join(truth.waiting))}.</p>' if truth.waiting else ""
     return "Agencies", f"<h1>Agencies</h1>{lookup(truth, 'agency')}{waiting}"
 
 
@@ -286,7 +307,7 @@ def proof(truth, want: dict) -> tuple[str, str]:
              f'<td data-field="result">{escape(one["status"])}</td>') for name, one in sorted(checks["checks"].items(), key=lambda kv: int(kv[0][1:]))]
     last = "No review yet."
     if review:
-        parts = [long_date(review["since"]) if review.get("since") else "", f"gate {review['gate']}" if review.get("gate") else "",
+        parts = [review_day(review), f"gate {review['gate']}" if review.get("gate") else "",
                  f"verdict {review.get('verdict') or review.get('status')}"]
         last = (f'Last review: {escape(", ".join(filter(None, parts)))}. '
                 f'<a href="{REPO}/blob/main/{escape(review.get("review") or "reviews")}">Read the review</a>.')
@@ -311,7 +332,7 @@ def method(truth, want: dict) -> tuple[str, str]:
         "SHA-256 hash.</li><li>A parser reads the list row by row and cell by cell. A cell's text is kept line for line as printed. Two lines are "
         "never joined, so a word the list wraps stays wrapped here.</li><li>A second program, the verifier, reads the same file with a different "
         "PDF reader. It checks each field against the cell of its own row, each number against its quote, and each row against the count. If one "
-        "check fails, the agency's pages stay at their last good date.</li><li>Staff names in the list are never read. A row whose supplier is "
+        "check fails, the agency's pages stay at their last good records.</li><li>Staff names in the list are never read. A row whose supplier is "
         "printed as a person's name with no business name is held back. A row the readers do not agree on is dropped and counted.</li></ol>"
         f"{shown}<p>A trade label is computed from words in the bid name. An end date is the one printed in the list. This site reports records. "
         "It does not say what to bid.</p>")

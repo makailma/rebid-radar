@@ -30,7 +30,8 @@ from PIL import Image, ImageChops, ImageDraw
 
 from verify import gridread, htmlread, style
 from verify import pages as wording
-from verify.pages import HOME_ROWS, NOTICE, REBID_DAYS, REPO, SITE, TRADE_MIN, long_date
+from verify.pages import APPROVED, HOME_ROWS, NOTICE, REBID_DAYS, REPO, SITE, TRADE_MIN
+from verify.verify import trade_slugs
 
 CHECKS = {"V6": "Page fidelity", "V7": "Freshness", "V8": "Site rules", "V10": "Style lint", "V11": "Image provenance"}
 LISTED = 50  # failures listed per check. The count is always exact.
@@ -47,28 +48,13 @@ ATTRIBUTES = {  # V8. The only tags a page is made of, and the only attributes e
     "input": "type name autocomplete placeholder", "select": "name", "option": "value", "button": "type",
     "svg": "viewbox width height role aria-label data-start data-end", "path": "d", "rect": "x y width height",
 }
-MAY_HIDE = {("", "[hidden]"), ("screen", "table.ledger thead"), ("screen", "td.bar:empty"), ("print", "nav, form.filters")}
-DRAWN_BY = {  # V8. The rules that place a term bar, its years and a clipping. Any other rule on one of them fails.
-    "th.bar, td.bar": "width: 180px; min-width: 180px; padding-right: 0.9rem;",
-    ".years": "display: flex; width: 180px; margin-top: 0.15rem; font-size: 0.86em; font-weight: 400; color: var(--soft);",
-    ".years span": "flex: 1;", "svg.term": "display: block; margin-top: 0.15rem;",
-    ".term .tick": "stroke: var(--rule); stroke-width: 1;", ".term .gone": "fill: var(--gone);", ".term .left": "fill: var(--ink);",
-    ".term .now": "stroke: var(--stamp); stroke-width: 1.5;", "figure.clip": "margin: 0; overflow-x: auto;",
-    "figure.clip img": "display: block; width: 100%; min-width: 60rem; height: auto;", "td.bar:empty": "display: none;",
-    'td.bar::before': 'content: "Term";',
-}
-HIDES = re.compile(r"display:\s*none|visibility:|opacity:|font-size:\s*0(?![.\d])|text-indent:|clip(?:-path)?:|(?:^|[\s;])(?:left|top|right|bottom):\s*-|transparent"
-                   r"|scale|rotate|matrix|translate(?!Y\(-0\.28em\))|overflow(?:-[xy])?:\s*(?:hidden|clip)|text-overflow|line-clamp"
-                   r"|(?<!min-)(?<!line-)(?:height|width):\s*0(?![.\d])", re.I)
-CALLS = re.compile(r"https?:|//[\w-]+\.|\bfetch\b|XMLHttp|sendBeacon|WebSocket|EventSource|\bimport\b|innerHTML|outerHTML|insertAdjacent|createElement|document\.write"
-                   r"|\beval\b|\bcookie\b|localStorage|textContent = (?!count;)|\.(?:title|placeholder|innerText) =")
 BLOCKS = {"title", "p", "h1", "h2", "li", "dt", "dd", "caption", "th", "td", "label", "option", "button", "figcaption", "div", "form",
           "section", "tr", "select", "nav", "ul", "ol", "dl", "table", "thead", "tbody", "figure", "main", "header", "footer", "svg"}
 HEADINGS = {"title", "h1", "h2", "dt", "caption", "th", "label", "button"}
-EMAIL = re.compile(r"[\w.+-]+\s?(?:@|[(\[]at[)\]])\s?[\w-]+(?:\.|\s?[(\[]dot[)\]]\s?)[a-z]{2,}", re.I)
-GAP = r"[-.\s/()_\u00a0\u00b7\u2022\u2010-\u2015]"
-PHONE = re.compile(rf"(?<![\d$])(?:\+?1{GAP}{{0,2}})?\(?\d{{3}}{GAP}{{1,3}}\d{{3}}{GAP}{{1,3}}\d{{4}}(?!\d)")
-PHONE_RUN = re.compile(r"(?<![\w$.,-])1?[2-9]\d{9}(?![\w.,-]\d|\w)")
+EMAIL = re.compile(r"[\w.+-]+(?:@|\s?[(\[]at[)\]]\s?)[\w-]+(?:\.|\s?[(\[]dot[)\]]\s?)[a-z]{2,}", re.I)
+SPACED_EMAIL = re.compile(r"[\w.+-]+\s?@\s?[\w-]+\.[a-z]{2,}", re.I)
+GAP = r"[-.\s/()_\u00a0\u00b7\u2022\u2010-\u2015\u2212]"
+PHONE = re.compile(rf"(?<![\d$])(?:\+?1{GAP}{{0,4}})?\(?[2-9]\d{{2}}{GAP}{{0,4}}[2-9]\d{{2}}{GAP}{{0,4}}\d{{4}}(?!\d)")
 ALERTS = re.compile(r"\balerts?\b|\bsubscri\w+|\bsign(?:ing|s)?[- ]?ups?\b|\bnewsletters?\b|\bnotif(?:y|ie[sd]|ications?)\b|\breminders?\b|\bwait ?list\b"
                     r"|\bfree trial\b|\b(?:an|by|via) e-?mail\b|\be-?mail (?:updates|me|you)\b|\bpaid (?:tier|plan)\b|\bpro version\b|\bupgrade\b"
                     r"|\$\s?19\b|(?:\$\s?\d[\d.]*|\bdollars) (?:per|a|each) month\b", re.I)
@@ -111,16 +97,20 @@ class Truth:
         self.registers = {r["source_id"]: r for r in config("registers.yaml")["registers"]}
         self.trades = config("trades.yaml")["trades"]
         manifests = [json.loads(path.read_text("utf-8")) for path in sorted((root / "runs").glob("*/manifest.json"))]
-        checked = [(m, json.loads((root / "runs" / m["run_id"] / "checks.json").read_text("utf-8"))) for m in manifests
-                   if m.get("kind") == "daily" and (root / "runs" / m["run_id"] / "checks.json").is_file()]
+        daily = [m for m in manifests if m.get("kind") == "daily"]
+        checked = [(m, json.loads((root / "runs" / m["run_id"] / "checks.json").read_text("utf-8"))) for m in daily
+                   if (root / "runs" / m["run_id"] / "checks.json").is_file()]
         if not checked:
             raise ValueError("no daily run has a checks file")
         self.run_id, self.checks = checked[-1][0]["run_id"], checked[-1][1]
+        if daily[-1]["run_id"] != self.run_id:  # a verifier that stops half way leaves this
+            self.wrong.append(("V7", f"runs/{daily[-1]['run_id']}", "the last daily run has no checks file", None))
         flag = root / "reviews" / "status.json"
         self.review = json.loads(flag.read_text("utf-8")) if flag.is_file() else {}
-        self.under_review = bool(self.review) and (self.review.get("status") != "clear" or "FAIL" in str(self.review.get("verdict")).upper())
+        self.failed_review = "FAIL" in str(self.review.get("verdict")).upper()
+        self.under_review = self.failed_review or self.review.get("status") != "clear"  # SPEC W12. A lost flag counts too
         self.corrections = jsonl(root / "data" / "corrections.jsonl")
-        asked = [line for line in jsonl(root / "raw" / "index.jsonl") if line.get("http_status") == 200]
+        asked = jsonl(root / "raw" / "index.jsonl")  # it logs only requests that brought a file
 
         self.agencies: list[dict] = []
         for path in sorted((root / "data" / "records").glob("*.jsonl")):
@@ -128,6 +118,9 @@ class Truth:
             if not records:
                 continue
             source_id, sha, name = path.stem, records[0]["source_sha256"], f"data/records/{path.name}"
+            for record in records:  # a row with no bid name has nothing to match a trade by
+                record.setdefault("trade", {"value": [], "matched": {}})
+                self.wrong += [("V6", name, why, record["record_id"]) for why in self._out_of_date(source_id, record)]
             self.wrong += [("V6", name, "a published record is not verified", r["record_id"]) for r in records if r.get("verified") is not True]
             if {r["source_sha256"] for r in records} != {sha}:
                 self.wrong.append(("V7", name, "the records come from two files, and a page gives one date (SPEC V-D12)", None))
@@ -141,17 +134,13 @@ class Truth:
             documents = [(m["run_id"], d) for m in manifests for s in m["sources"] if s["id"] == source_id
                          for d in s.get("documents") or s.get("requests") or [] if d.get("sha256") == sha]
             last = answers[-1]
-            if not any(run == last["run_id"] and d.get("http_status") == 200 and d.get("fetched_at") == last["fetched_at"] for run, d in documents):
+            if not any(run == last["run_id"] and d.get("fetched_at") == last["fetched_at"] for run, d in documents):
                 self.wrong.append(("V7", "raw/index.jsonl", f"the run named has no log of the request. {source_id}: run {last['run_id']}", None))
             dated = sorted((day, text) for day, text in ((server_date(d.get("last_modified")), d.get("last_modified")) for _, d in documents) if day)
             first = dated[0] if dated else (datetime.date.fromisoformat(answers[0]["fetched_at"][:10]), None)
             today = datetime.date.fromisoformat(self.run_id[:10])
             urls = {*self.sources[source_id]["urls"], *(line["url"] for line in answers)}
             self.wrong += [("V6", name, "the source link is not an address this site asked", r["record_id"]) for r in records if r["source_url"] not in urls]
-            self.wrong += [("V6", name, "the heading says the amount is as listed and the record gives another basis", r["record_id"])
-                           for r in records if (r.get("amount") or {}).get("basis", "as listed") != "as listed"]
-            self.wrong += [("V6", "config/trades.yaml", f"the words for {trade['slug']} are not the ones this record was matched by", r["record_id"])
-                           for r in records for trade in self.trades if r["trade"]["matched"].get(trade["slug"], trade["match"][0]) not in trade["match"]]
             self.agencies.append({
                 "source_id": source_id, "records": records, "name": self.sources[source_id]["agency"],
                 "slug": self.registers[source_id]["record_prefix"], "url": records[0]["source_url"], "as_of": last["fetched_at"][:10],
@@ -167,6 +156,21 @@ class Truth:
         self.quotes = {(name, field["quote"]) for record, _ in self.of.values() for name, field in record.items()
                        if isinstance(field, dict) and "quote" in field}
         self.pages = self._pages()
+
+    def _out_of_date(self, source_id: str, record: dict) -> list[str]:
+        """How a published record parts from config/ as it stands now. A held run leaves the records of an older config up."""
+        register, name = self.registers[source_id], record.get("bid_name")
+        columns = {column.get("field") for column in register["columns"]}
+        found, matched = trade_slugs(name["quote"], self.trades) if name else ([], {})
+        return [why for broken, why in (
+            ((record.get("contract_number") or {}).get("quote") in {str(one["contract_number"]) for one in register.get("withhold") or []},
+             "a contract on the hold-back list is published"),
+            (any(isinstance(field, dict) and "quote" in field and key not in columns for key, field in record.items()),
+             "the record holds a column the list is not read for"),
+            (record["agency"] != self.sources[source_id]["agency"], "the record names another agency than config/sources.yaml"),
+            ((record["trade"]["value"], record["trade"]["matched"]) != (found, matched), "the trade labels are not the ones config/trades.yaml gives now"),
+            ((record.get("amount") or {}).get("basis", "as listed") != "as listed", "the heading says the amount is as listed and the record gives another basis"),
+        ) if broken]
 
     def days(self, record: dict, agency: dict) -> int | None:
         end = (record.get("term_end") or {}).get("value")
@@ -297,7 +301,7 @@ def pieces(page, truth: Truth) -> list[tuple[str, str]]:
                 own: list[str] = []
                 add(child, own)
                 out.append(("heading" if child.tag in HEADINGS or menu_link else "text", flat("".join(own))))
-            elif child.tag not in ("script", "head"):
+            elif child.tag != "script":
                 add(child, into)
             if child.tag != "svg":
                 out.extend(("text", flat(child.attrs[name] or "")) for name in ("alt", "aria-label", "placeholder") if name in child.attrs)
@@ -387,7 +391,7 @@ def check_page_rules(report: Report, truth: Truth, path: str, page, problems: li
         fail("the notice that this is not a government site is missing")
     banner = page.find(cls="banner")
     if truth.under_review and (len(banner) != 1 or not banner[0].under("header") or not banner[0].text().startswith("Under review. ")):
-        fail("a review did not pass and the page does not say so")
+        fail("reviews/status.json is not clear and the page does not say it is under review")
     if not truth.under_review and (banner or "under review" in page.find("header")[0].text().lower()):
         fail("the page says it is under review and reviews/status.json does not")
     # Links.
@@ -397,7 +401,7 @@ def check_page_rules(report: Report, truth: Truth, path: str, page, problems: li
     files = {f"{record['source_url']}{at}" for record, _ in truth.of.values() for at in ("", f"#page={record['row']['page']}")}
     for node in page.find("a"):
         href = node.attrs.get("href") or ""
-        to, _, part = re.sub(r"^(/[\w/-]*)\?(?:end|trade|agency|order)=[\w-]+(?=#|$)", r"\1", href).partition("#")  # a link may carry a filter
+        to, _, part = href.partition("#")
         if to.startswith("/") or not to:
             if (to or path) not in ids or (part and part not in ids[to or path]) or href in ("", "#"):
                 fail(f"a link leads nowhere: {href}")
@@ -416,107 +420,69 @@ def check_page_rules(report: Report, truth: Truth, path: str, page, problems: li
 
 def contacts(text: str) -> str | None:
     """Read twice: each line break as a space, and as nothing, because a list may wrap inside a word or a number."""
-    for one in (text.replace("\n", " "), text.replace("\n", "")):
-        if EMAIL.search(one):
-            return "an email address"
-        if PHONE.search(one) or PHONE_RUN.search(one):
-            return "a phone number"
-    return None
+    spaced, joined = text.replace("\n", " "), text.replace("\n", "")
+    if SPACED_EMAIL.search(spaced) or EMAIL.search(spaced) or EMAIL.search(joined):
+        return "an email address"
+    return "a phone number" if PHONE.search(spaced) or PHONE.search(joined) else None
 
 
 def check_contacts(report: Report, path: str, page) -> None:
     """Block by block, so two cells side by side do not read as one number. A contract number and a record ID are not
     phones, whatever their digits."""
     def number(node) -> bool:
-        return node.attrs.get("data-q") == "contract_number" or node.attrs.get("data-field") == "record_id"
+        return (node.attrs.get("data-q") == "contract_number" or node.attrs.get("data-field") == "record_id") and bool(
+            re.fullmatch(r"[\w./-]+", node.text().replace("\n", "")))
 
-    texts = [node.text(skip=number) for node in page.walk() if node.tag in BLOCKS and not number(node) and not any(
-        isinstance(child, htmlread.Node) and child.tag in BLOCKS for child in node.children)]
-    texts += [node.text(skip=lambda n: n.tag in BLOCKS or number(n)) for node in page.walk() if not number(node)]
+    texts = [node.text(skip=lambda n: n.tag in BLOCKS or number(n)) for node in page.walk() if not number(node)]
     texts += [value or "" for node in page.walk() for name, value in node.attrs.items() if name in ("alt", "aria-label", "placeholder", "content")]
     found = next((what for what in map(contacts, texts) if what), None)
     if found or re.search(r"\b(?:mailto|tel|sms):", " ".join(node.attrs.get("href") or "" for node in page.find("a")), re.I):
         report.fail("V8", path, f"the page holds {found or 'a link to a mail or phone'}")
 
 
-def check_style_sheet(css: str, files: dict[str, bytes]) -> list[str]:
-    """What style.css may do to the words, the bars and the images of a page. It is read as text, not drawn."""
-    css, out = re.sub(r"/\*.*?\*/", " ", css, flags=re.S), []
-    rules, screen = [], r"@media[^{]*\{((?:[^{}]*\{[^{}]*\})*)\s*\}"
-    for kind, text in [("", re.sub(screen, " ", css))] + [("print" if m.group(0).startswith("@media print") else "screen", m.group(1))
-                                                            for m in re.finditer(screen, css)]:
-        rules += [(kind, flat(selector), flat(body)) for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", text)]
-    labels = {f'td[data-field="{name}"]::before': label for name, (_, label, _) in wording.COLUMNS.items() if name != "bar"}
-    labels |= {f'td[data-field="{name}"]::before': label for name, label in {**wording.CORRECTION_COLUMNS, **wording.CHECK_COLUMNS}.items()}
-    labels["td.bar::before"] = "Term"
-    said = []
-    for kind, selector, body in rules:
-        if HIDES.search(body) and not (body.startswith("display: none") and (kind, selector) in MAY_HIDE):
-            out.append(f"hides or moves {selector}")
-        words = [value.strip() for value in re.findall(r"(?<![\w-])content\s*:([^;}]*)", body) if value.strip() != '""']
-        said += [(kind, selector, value) for value in words]
-        if re.search(r"svg|\bimg\b|\.(?:term|years|tick|gone|left|now|clip|bar)\b", selector) and DRAWN_BY.get(selector) != body:
-            out.append(f"draws a term bar or a clipping by another rule: {selector}")
-        if selector != "@font-face" and re.search(r"url\(|image-set\(", body, re.I):
-            out.append(f"puts a picture on {selector}")
-    if sorted(said) != sorted(("screen", selector, f'"{label}"') for selector, label in labels.items()):
-        out.append("adds words to a page beyond the column labels a phone needs, once each")
-    if ("", "[hidden]", "display: none !important;") not in rules:
-        out.append("no longer hides what is marked hidden")
-    if "@import" in css or any(not url.strip("\"' ").startswith("/fonts/") or url.strip("\"' /") not in files
-                               for url in re.findall(r"url\(([^)]*)\)", css, re.I)):
-        out.append("asks for a file that is not one of the site's fonts")
-    return out
-
-
 def check_site_files(report: Report, truth: Truth, files: dict[str, bytes], titles: dict[str, str]) -> None:
-    paths = list(truth.pages)
-
     def fail(name: str, why: str) -> None:
         report.fail("V8", name, why)
 
     def text(name: str) -> str:
         return files.get(name, b"").decode("utf-8", "replace")
 
-    # Files served as they stand in the repo.
-    own = truth.root / "web"
-    for name in ["style.css", "filter.js"] + [f"fonts/{p.name}" for p in sorted((own / "fonts").iterdir())]:
-        if files.get(name) != (own / name).read_bytes():
-            fail(name, "missing, or not the repo's own file")
-    for why in check_style_sheet(text("style.css"), files):
-        fail("style.css", why)
-    called = CALLS.search(re.sub(r"^\s*//.*$", "", text("filter.js"), flags=re.M))
-    if called:
-        fail("filter.js", f"may only hide and order rows, and holds {called.group(0)}")
+    for name, sha in APPROVED.items():
+        if hashlib.sha256(files.get(name, b"")).hexdigest() != sha:
+            fail(name, "missing, or not the approved file (SPEC V-D13)")
     # robots.txt: every named crawler is let in, and nothing is closed.
     if sorted(text("robots.txt").strip().split("\n\n")) != sorted([*(f"User-agent: {bot}\nAllow: /" for bot in (*BOTS, "*")), f"Sitemap: {SITE}/sitemap.xml"]):
         fail("robots.txt", "does not let in each crawler SPEC A8 names, or closes something")
-    # sitemap.xml: every page once, dated by the fetch behind it.
+    # sitemap.xml: every page once, dated by the fetch behind it, and nothing else.
     space = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
     newest = max(agency["as_of"] for agency in truth.agencies)
     try:
         tree = ET.fromstring(files.get("sitemap.xml", b""))
-        entries = {url.findtext(space + "loc"): url.findtext(space + "lastmod") for url in tree}
-        if tree.tag != space + "urlset" or len(entries) != len(tree) or set(entries) != {SITE + path for path in paths}:
-            fail("sitemap.xml", "does not list every page once")
+        said = {url.findtext(space + "loc"): url.findtext(space + "lastmod") for url in tree}
+        if tree.tag != space + "urlset" or len(said) != len(tree) or set(said) != {SITE + path for path in truth.pages} or any(
+                [url.tag, *(one.tag for one in url)] != [space + "url", space + "loc", space + "lastmod"] for url in tree):
+            fail("sitemap.xml", "does not list every page once, each with its address and its date")
         for path, page in truth.pages.items():
             day = max([agency["as_of"] for agency in page["agencies"]] or [newest])
-            if SITE + path in entries and entries[SITE + path] != day:
-                report.fail("V7", "sitemap.xml", f"{path} is dated {entries[SITE + path]} and its file was fetched on {day}")
-    except ET.ParseError:
-        fail("sitemap.xml", "is not a sitemap")
-    if sorted(text("llms.txt").split("\n")) != sorted(wording.llms(truth, titles).split("\n")):
+            if said.get(SITE + path, day) != day:
+                report.fail("V7", "sitemap.xml", f"{path} is dated {said[SITE + path]} and its file was fetched on {day}")
+    except (ET.ParseError, LookupError) as exc:
+        fail("sitemap.xml", f"is not a sitemap. {type(exc).__name__}: {exc}")
+    # llms.txt: the title, the notice and the working line first, then every page by its title.
+    said, want = text("llms.txt").split("\n"), wording.llms(truth, titles).split("\n")
+    if said[:4] != want[:4] or sorted(said[4:]) != sorted(want[4:]):
         report.fail("V6", "llms.txt", "is not the notice, the working line and every page by its title")
-    for name in ("robots.txt", "sitemap.xml", "llms.txt", "style.css", "filter.js"):
-        if contacts(text(name)):
-            fail(name, f"holds {contacts(text(name))}")
+    if contacts(text("llms.txt")):
+        fail("llms.txt", f"holds {contacts(text('llms.txt'))}")
 
 
 def check_manifest(report: Report, truth: Truth, manifest: dict) -> None:
     """site-manifest.json is served, so what it says about each page must be true too."""
     said = {page.get("path"): page for page in manifest["pages"]}
-    if manifest.get("run_id") != truth.run_id or set(manifest) != {"run_id", "images", "pages"} or len(said) != len(manifest["pages"]):
+    if manifest.get("run_id") != truth.run_id:
         report.fail("V7", "site-manifest.json", f"built from run {manifest.get('run_id')}. The last daily run is {truth.run_id}")
+    if set(manifest) != {"run_id", "images", "pages"} or len(said) != len(manifest["pages"]):
+        report.fail("V6", "site-manifest.json", "holds a key it should not, or lists a page twice")
     for path in {**truth.pages, **said}:
         want, text = truth.pages.get(path), path in wording.TEXT
         if want is None or said.get(path) != {
@@ -533,19 +499,20 @@ def check_bar(tr_cell, record: dict, as_of: str) -> str | None:
     """None when the term bar is the record's two dates on the table's scale. Otherwise the reason."""
     start, end = ((record.get(name) or {}).get("value") for name in ("term_start", "term_end"))
     drawings = tr_cell.find("svg")
-    if not start or not end or end < start:
-        return "a term bar where the record gives no two dates to draw" if drawings or tr_cell.children else None
-    if len(drawings) != 1:
-        return "the row has two dates and no term bar"
-    svg, year = drawings[0], int(as_of[:4])
+    year = int(as_of[:4])
     first, last = datetime.date(year - 1, 1, 1), datetime.date(year + 3, 12, 31)
+    if not start or not end or end < start or end < first.isoformat() or start > last.isoformat():
+        return "a term bar where the record gives no term to draw on this scale" if tr_cell.children else None
+    if len(drawings) != 1 or tr_cell.children != drawings:
+        return "the row has two dates and its cell does not hold one term bar and nothing else"
+    svg = drawings[0]
 
     def at(day: str) -> float:
         return max(0, min((last - first).days, (datetime.date.fromisoformat(day) - first).days)) * 180 / (last - first).days
 
     want = {"class": "term", "viewbox": "0 0 180 16", "width": "180", "height": "16", "role": "img",
             "aria-label": f"Term from {start} to {end}", "data-start": start, "data-end": end}
-    if svg.attrs != want or tr_cell.text():
+    if svg.attrs != want or svg.text():
         return "the term bar does not carry its record's two dates"
     shapes = [(node.tag, node.attrs) for node in svg.walk() if node is not svg]
     ticks = [f"M{round(at(f'{y}-01-01'), 1)} 0V16" for y in range(first.year + 1, last.year + 1)]
@@ -563,11 +530,13 @@ def check_bar(tr_cell, record: dict, as_of: str) -> str | None:
     if not all(0 <= x0 <= x1 <= 180.05 for _, x0, x1 in edges) or edges[-1][2] - edges[0][1] < 1.4:
         return "the term bar is too small to see, or outside its drawing"
     now, slack = at(as_of), 0.16 if at(end) - at(start) >= 1.5 else 1.66  # a very short term is drawn 1.5 wide
-    if abs(edges[0][1] - at(start)) > slack or abs(edges[-1][2] - at(end)) > slack or edges[-1][2] <= edges[0][1]:
+    if abs(edges[0][1] - at(start)) > slack or abs(edges[-1][2] - at(end)) > slack:
         return "the term bar does not run from its begin date to its end date"
     if any((x1 > now + 0.16) if kind == "gone" else (x0 < now - 0.16) for kind, x0, x1 in edges) or (
             len(edges) == 2 and abs(edges[0][2] - edges[1][1]) > 0.11):
         return "the term bar does not change at the as-of date"
+    if end < as_of and edges[-1][0] == "left":
+        return "the term bar shows time left on a term that has ended"
     return None
 
 
@@ -611,7 +580,7 @@ def check_clip(truth: Truth, entry: dict, data: bytes | None) -> str | None:
             first -= 1
         while last + 1 < len(names) and names[last + 1]:
             last += 1
-        if entry.get("columns") != names[first:last + 1]:
+        if entry.get("columns") != names[first:last + 1] or set(entry["marked"]) != {"field", "box"}:
             return "the entry does not name the columns the image shows"
         top, bottom = height - ys[at], height - ys[at + 1]
         crop = (xs[lefts[first]], top, xs[lefts[last + 1]], bottom)
@@ -629,11 +598,17 @@ def check_clip(truth: Truth, entry: dict, data: bytes | None) -> str | None:
         whole = page.render(scale=scale).to_pil().convert("RGB")
     finally:
         document.close()
+    parts, at = [], 8  # a PNG is an 8-byte signature, then parts: a 4-byte length, a 4-byte name, the data and a 4-byte sum
+    while at < len(data):
+        parts.append(data[at + 4:at + 8])
+        at += 12 + int.from_bytes(data[at:at + 4], "big")
+    if parts[:1] != [b"IHDR"] or parts[-1:] != [b"IEND"] or set(parts[1:-1]) != {b"IDAT"} or at != len(data):
+        return "the image file holds more than the picture"
     corner = [round((mark[0] - box[0]) * scale) + INSET, round((mark[1] - box[1]) * scale) + INSET,
               round((mark[2] - box[0]) * scale) - INSET, round((mark[3] - box[1]) * scale) - INSET]
     try:
         shown = Image.open(io.BytesIO(data))
-        if shown.format != "PNG" or getattr(shown, "n_frames", 1) != 1 or shown.mode != "RGB" or shown.load() is None or shown.info:
+        if shown.format != "PNG" or getattr(shown, "n_frames", 1) != 1 or shown.mode != "RGB" or shown.info:
             return "the image is not one plain PNG"
         sides = ((box[2] - box[0]) * scale, (box[3] - box[1]) * scale)
         if shown.size != (entry.get("width"), entry.get("height")) or any(abs(a - b) > 1 for a, b in zip(shown.size, sides)):
@@ -658,7 +633,8 @@ def check_images(report: Report, truth: Truth, files: dict[str, bytes], pages: d
             why = f"the image cannot be checked: {type(exc).__name__}"
         if why:
             report.fail("V11", str(entry.get("path")), why, entry.get("record_id"))
-    if len(set(listed)) != len(listed) or (truth.pages["/"]["rows"] and len(listed) != 1):
+    if len(set(listed)) != len(listed) or (
+            any("amount" in record for record, _ in truth.pages["/"]["rows"]) and len(listed) != 1):
         report.fail("V11", "/", f"the home page shows one clipping of a row of its table, and {len(listed)} are listed")
     for src in used - set(listed):
         report.fail("V11", str(src), "an image with no provenance entry")
@@ -709,7 +685,11 @@ def check_site(root: Path, folder: Path) -> dict:
     read, due, titles = {}, {}, {}
     for path in truth.pages:
         name = f"{path.strip('/')}/index.html".lstrip("/")
-        titles[path], page = wording.page(truth, path, [entry for entry in images if entry.get("record_id") in truth.of])
+        try:
+            titles[path], page = wording.page(truth, path, [entry for entry in images if str(entry.get("record_id")) in truth.of])
+        except Exception as exc:  # an entry in site-manifest.json or a file of the repo lacks what the page must say
+            report.fail("V6", path, f"the page cannot be written from the repo's files. {type(exc).__name__}: {exc}")
+            titles[path], page = "", ""
         due[path] = htmlread.parse(page)[0]
         if name in files:
             read[path] = htmlread.parse(files[name].decode("utf-8", "replace"))
@@ -732,8 +712,7 @@ def check_site(root: Path, folder: Path) -> dict:
     check_site_files(report, truth, files, titles)
     check_images(report, truth, files, {path: page for path, (page, _) in read.items()}, images)
     known = ({f"{path.strip('/')}/index.html".lstrip("/") for path in truth.pages}
-             | {"style.css", "filter.js", "robots.txt", "sitemap.xml", "llms.txt", "site-manifest.json"}
-             | {f"fonts/{path.name}" for path in (root / "web" / "fonts").iterdir()})
+             | {"robots.txt", "sitemap.xml", "llms.txt", "site-manifest.json", *APPROVED})
     for name in files:
         if name not in known and not name.startswith("clips/"):
             report.fail("V6" if name.endswith((".html", ".htm")) else "V8", name, "a file no check accounts for")

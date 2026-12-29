@@ -49,7 +49,7 @@ PATTERNS = {
                          r"|\bit is (?:commonly |widely |often )?(?:said|believed|known|thought|estimated)\b"
                          r"|\baccording to (?:industry |recent |some |many |several )?(?:experts?|sources|reports?|studies|research)\b",
     "chatbot voice": r"\bi hope this\b|\b(?:certainly|absolutely|sure|of course|great question)!|\bwould you like\b|(?:^|[.?!:] )here(?:'s| is| are)\b"
-                     r"|\blet me know\b|\bfeel free\b|\bhappy to help\b|\bas an? (?:ai|language model)\b|\bdon't hesitate\b|(?:^|[.?!:] )in (?:conclusion|summary)\b"
+                     r"|\blet me know\b|\bfeel free\b|\bhappy to help\b|\bas an? (?:\ufffc(?:,| assistant| language)|language model)|\bdon't hesitate\b|(?:^|[.?!:] )in (?:conclusion|summary)\b"
                      r"|\bto summari[sz]e\b|\blet's\b|\bit(?:'s| is) (?:important|worth) (?:to note|noting)\b|(?<!part )\bi(?:'m| am| can| will|'ll|'ve| have)\b"
                      r"|\bwelcome to\b|\bgot you covered\b|\bin the right place\b|\bwhether you're\b|\bplease note\b",
     "advice to a bidder": r"\b(?:you|bidders?|contractors?) (?:should|ought to|can win|(?:must|need to) (?:bid|price|beat|act|watch|prepare))\b"
