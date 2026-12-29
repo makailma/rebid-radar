@@ -3,8 +3,8 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-29, by the Builder in the kickoff chat, 03:00 UTC. The second G1 review is asked for now,
-side by side with the runs. The run rule did not change. Count: 1 of 3.
+Last updated: 2026-12-29, by the Builder in the kickoff chat, 03:30 UTC. The second G1 review is asked for now,
+side by side with the runs. The run rule did not change. Count: 2 of 3.
 
 ## Driver status
 
@@ -29,6 +29,9 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
   - The wait between requests to one address went from 20 hours to 12 (R-18, closed).
 - This changed verify/, pipeline/ and config/, so the G1 count started over. Run 2026-12-29T0042Z, by hand, on
   fb792bb: passed, 333 verified, read the stored file. Count now: 1 of 3.
+- Run 2026-12-29T0312Z, started by the schedule at 03:10 UTC: passed V1 to V5, 333 verified, read the stored
+  file (last request 2026-12-28T2129Z), no record changed. Nothing under pipeline/, verify/, config/ or the
+  workflow changed since fb792bb. Count now: 2 of 3, 1 of 2 from the schedule, 0 of 1 with a real request.
 - 2026-12-29, 02:36 UTC. Makai asked in the project chat: "can you figure out how to do g1 without having to
   wait for 3 runs?" Answer: the runs still have to pass, but the review no longer waits for them. The pack
   does not order the two halves of G1. Until now the Builder asked for the review only after the count. From
@@ -100,9 +103,9 @@ One step per run, in this order:
      change a fixture to make a check pass. A change to pipeline/, verify/ or config/ sets the G1 count back to 0.
 2. Count runs for G1. The rule, set after review note N2: 3 straight passing runs on the same code, at least 2
    of them started by the schedule, and at least 1 of those with a real request to the agency (the document is
-   not marked "reused" in the manifest). The code is commit fb792bb. Count now: 1 of 3 runs (0042Z by hand),
-   0 of 2 from the schedule, 0 of 1 with a real request. A scheduled run asks for real once the last request,
-   2026-12-28 21:29 UTC, is 12 hours old: from 2026-12-29 09:29 UTC. Two passing scheduled runs meet the count.
+   not marked "reused" in the manifest). The code is commit fb792bb. Count now: 2 of 3 runs (0042Z by hand,
+   0312Z by the schedule), 1 of 2 from the schedule, 0 of 1 with a real request. A scheduled run asks for real once the last request,
+   2026-12-28 21:29 UTC, is 12 hours old: from 2026-12-29 09:29 UTC. One more passing scheduled run with a real request meets the count.
    The Builder's chat checks on 2026-12-29 at 22:30 UTC.
 3. The second review was asked of the project's coordinator on 2026-12-29, before the count was met, so the
    review and the runs go side by side: a new Reviewer session for gate G1, on Fable 5.2 at Max, with
