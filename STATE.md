@@ -39,10 +39,19 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 - 2026-12-29, 02:34 UTC. Makai wrote "continue" in the project chat. The Builder read it as: keep building
   while G1 waits. M2 work is on branch m2-site. That reading is the Builder's. Nothing on the branch is
   merged, deployed or published before G1 closes.
-- On the branch since 2026-12-29, commit f74ba47: web/build.py builds 14 pages from the 333 verified records.
-  Home, agencies, the Arlington list, 5 trade pages, the rebid calendar, method, proof, about, corrections,
-  with robots.txt, sitemap.xml and llms.txt. 167 tests pass there. Not built yet: V6 to V11, clippings,
-  self-hosted fonts, JSON-LD. web/README.md on the branch lists them in order.
+- On the branch since 2026-12-29, now at commit ac0d245: web/build.py builds 14 pages from the 333 verified
+  records. Home, agencies, the Arlington list, 5 trade pages, the rebid calendar, method, proof, about,
+  corrections, with robots.txt, sitemap.xml and llms.txt. 173 tests pass there.
+- Makai, 2026-12-29 02:59 UTC, project chat: "add filters to the site for better UI, and make it look more
+  visually appealing, and make it look less AI looking, make it seem more legit and well put together". Done on
+  the branch the same day, spec first (W14 to W18): filters on tables with more than 10 rows, self-hosted
+  Source Serif 4 and IBM Plex Mono, a new page frame, a term bar per row, and one clipping of the stored
+  record on the home page with the amount marked. The clipping leaves out the two staff columns.
+- Makai, 2026-12-29 03:02 UTC, project chat: "it shouldnt be promising something that isnt able to be truly
+  implemented". SPEC A4 on the branch now says no page states an alert price or says an alert exists before
+  alerts are built and their gate has closed. A test holds the pages to it.
+- Not built yet on the branch: V6 to V11, clippings on question pages, JSON-LD, the browser check in the daily
+  workflow. web/README.md on the branch lists them in order. The branch pins Pillow in requirements.txt.
 - The daily run has three start times since 2026-12-28: 11:07, 15:37 and 20:37 UTC. GitHub starts them late:
   6 hours 13 minutes on 2026-12-27, and one run at 21:27 UTC on 2026-12-28.
 - Checked on 2026-12-28, on private copies. Run 2026-12-27T1722Z: V1 to V5 pass again, the parser gives the staged
