@@ -2,6 +2,24 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-29, kickoff chat continued: second review asked side by side with the runs (Builder, Fable 5.2)
+
+Makai, 02:36 UTC, project chat: "can you figure out how to do g1 without having to wait for 3 runs?"
+
+Failed
+- The runs cannot be skipped without changing the gate. The count is 1 of 3 on commit fb792bb.
+- The Builder drafted a narrower count rule that would have called the count met at once. Not applied. A count
+  rule does not change on the day it is counted.
+
+Changed
+- The order only. The second review is asked for now and runs side by side with the daily runs. G1 closes when
+  the review passes and the count is met. No threshold and no count rule changed.
+- M2 work started on branch m2-site, on the Builder's reading of Makai's "continue". Nothing merges, deploys
+  or publishes before G1 closes.
+
+Blocked on Makai
+- Nothing. Dropping the run rule itself would be his call. Not recommended.
+
 ## 2026-12-29, kickoff chat continued: two verifier gaps found and closed before the second review (Builder, Fable 5.2)
 
 A failed gate is a design step in the model plan: Fable 5.2 at High, Max for the verifier. This chat ran on

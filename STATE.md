@@ -3,8 +3,8 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-29, by the Builder in the kickoff chat, 01:00 UTC. The first G1 run count was met. The
-Builder's own sweep then found two gaps in the verifier, fixed them, and set the count back to 0.
+Last updated: 2026-12-29, by the Builder in the kickoff chat, 03:00 UTC. The second G1 review is asked for now,
+side by side with the runs. The run rule did not change. Count: 1 of 3.
 
 ## Driver status
 
@@ -29,6 +29,16 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
   - The wait between requests to one address went from 20 hours to 12 (R-18, closed).
 - This changed verify/, pipeline/ and config/, so the G1 count started over. Run 2026-12-29T0042Z, by hand, on
   fb792bb: passed, 333 verified, read the stored file. Count now: 1 of 3.
+- 2026-12-29, 02:36 UTC. Makai asked in the project chat: "can you figure out how to do g1 without having to
+  wait for 3 runs?" Answer: the runs still have to pass, but the review no longer waits for them. The pack
+  does not order the two halves of G1. Until now the Builder asked for the review only after the count. From
+  now the second review and the runs go side by side. The run rule and the count are unchanged. G1 closes
+  when both are done. Dropping or changing the run rule is Makai's call and has not been made.
+- The Builder first drafted a narrower rule for what sets the count back, which would have called the count
+  met at once. It was not applied. A count rule does not change on the day it is counted (SPEC.md G-1).
+- 2026-12-29, 02:34 UTC. Makai wrote "continue" in the project chat. The Builder read it as: keep building
+  while G1 waits. M2 work is on branch m2-site. That reading is the Builder's. Nothing on the branch is
+  merged, deployed or published before G1 closes.
 - The daily run has three start times since 2026-12-28: 11:07, 15:37 and 20:37 UTC. GitHub starts them late:
   6 hours 13 minutes on 2026-12-27, and one run at 21:27 UTC on 2026-12-28.
 - Checked on 2026-12-28, on private copies. Run 2026-12-27T1722Z: V1 to V5 pass again, the parser gives the staged
@@ -80,18 +90,22 @@ One step per run, in this order:
    not marked "reused" in the manifest). The code is commit fb792bb. Count now: 1 of 3 runs (0042Z by hand),
    0 of 2 from the schedule, 0 of 1 with a real request. A scheduled run asks for real once the last request,
    2026-12-28 21:29 UTC, is 12 hours old: from 2026-12-29 09:29 UTC. Two passing scheduled runs meet the count.
-   The Builder's chat checks on 2026-12-29 at 22:30 UTC. Whoever asks for the review writes "Second review
-   asked" with the date in the G1 row first. If that line is there, do not ask again.
-3. When the count is met, ask the project's coordinator for a new Reviewer session for gate G1, on Fable 5.2 at
-   Max, with REVIEWER.md as its only brief. Say it is the second review and that reviews/2026-12-27.md names
-   what the first one found. The Builder and the Driver never write the review.
-   - PASS or PASS WITH NOTES: close G1 in the table below, name the review file as evidence, and start M2.
+   The Builder's chat checks on 2026-12-29 at 22:30 UTC.
+3. The second review was asked of the project's coordinator on 2026-12-29, before the count was met, so the
+   review and the runs go side by side: a new Reviewer session for gate G1, on Fable 5.2 at Max, with
+   REVIEWER.md as its only brief. Do not ask again. The review lands in reviews/<date>.md. The Builder and the
+   Driver never write the review.
+   - PASS or PASS WITH NOTES, and the run count in step 2 met: close G1 in the table below and name the review
+     file and the runs as evidence. If the count is not met yet, G1 stays open until it is.
    - FAIL: that is the second failure at G1. Write "Reviewer diagnosis requested: G1" under Driver status and
      do not retry the gate until a fix plan appears in reviews/.
-4. While G1 waits, do not start M2 and do not change pipeline/, verify/ or config/. Allowed: record repo growth
-   per daily run in this file (R-3), and act on an answer from Makai to D1 or D2. An answer that changes
-   config/ sets the count back to 0.
-5. M2 starts only after G1 closes. First step: test GitHub Pages on this SHA-256 repo with one static page
+   - A run fails and its fix changes pipeline/, verify/ or config/ while the review is under way: tell the
+     coordinator the review is out of date. The count starts over and a new review is needed.
+4. While G1 waits, do not change pipeline/, verify/ or config/ on main. M2 work goes on branch m2-site and
+   nowhere else. Nothing from the branch is merged into main, deployed or published before G1 closes. Read
+   site/README.md on the branch for what is built and what is next. Also allowed on main: record repo growth
+   per daily run in this file (R-3).
+5. M2 reaches main only after G1 closes. First step then: merge branch m2-site if its tests pass, and test GitHub Pages on this SHA-256 repo with one static page
    (R-9). Then the page templates in SPEC.md sections 7 to 9, and V6 to V11. Carry these review notes into M2:
    - N5 and R-6: every page shows the file's own date, 2026-07-10, and never calls a past row active.
    - N3: contract 25-0371 is printed twice, on page 12 rows 16 and 18, with two supplier spellings. Both are
@@ -113,7 +127,7 @@ It does not prove the contract ended, because a renewal may not be in the file y
 | Gate | Status | Failures | Evidence |
 |---|---|---|---|
 | G0 | closed, passed, 2026-12-27 | 0 | 9 sources stored in runs/2026-12-27T0648Z/manifest.json and 9 in runs/2026-12-27T0637Z/manifest.json. Counts below. |
-| G1 | open | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Two wrong published values (F1) and ten kinds of damage the verifier passed (F2). Fix: commits 1cf593a, 27dbd79, 29001fa. First count met on 2026-12-28: runs 0911Z, 1722Z, 2129Z. Then the Builder's sweep found two more gaps in V4. Fix: 872b617, fb792bb. The count started over. Run 2026-12-29T0042Z (by hand) passed. Count: 1 of 3 runs, 0 of 2 from the schedule, 0 of 1 with a real request. Open: the run count in "Next step", then a second review. |
+| G1 | open | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Two wrong published values (F1) and ten kinds of damage the verifier passed (F2). Fix: commits 1cf593a, 27dbd79, 29001fa. First count met on 2026-12-28: runs 0911Z, 1722Z, 2129Z. Then the Builder's sweep found two more gaps in V4. Fix: 872b617, fb792bb. The count started over. Run 2026-12-29T0042Z (by hand) passed. Count: 1 of 3 runs, 0 of 2 from the schedule, 0 of 1 with a real request. Second review asked 2026-12-29, side by side with the runs. Open: the run count in "Next step" and the second review. |
 | G2 | not started | 0 | |
 | G3 | not started | 0 | |
 | G4 | not started | 0 | |
@@ -206,6 +220,8 @@ Makai's own accounts. Subscriber data never enters the repo. Everything fetched 
 | 2026-12-27 | Launch agencies | Arlington, Dallas, Fort Worth. | Pack default: most rows with vendor, amount and end date. |
 | 2026-12-27 | Extra probe rounds | 5 rounds, not the 2 planned. | After round 2 only Arlington had complete rows. |
 | 2026-12-26 | Driver time | 12:43 UTC daily, which is 6:43 AM Central. | Makai is on Central time. The daily run is at 11:07 UTC, before it. |
+| 2026-12-29 | Order of the two halves of G1 | Side by side. The review is asked for before the run count is met. | Makai asked how to do G1 without waiting for 3 runs. The pack does not order the halves. The threshold and the count rule did not change. |
+| 2026-12-29 | M2 while G1 is open | Built on branch m2-site. Not merged, deployed or published before G1 closes. | The Builder's reading of Makai's "continue" of 2026-12-29. The gate still decides what reaches main. Cost if G1 fails again: rework on the branch. |
 | 2026-12-29 | A verifier gap found while the run count was met | Fixed first. The count started over. The review waits a day. | REVIEWER.md fails a gate when any check cannot fail. A second FAIL at G1 stops the gate. Makai, 2026-12-27: fix what fails without harm to the build. |
 | 2026-12-29 | Cap on unread rows | 5 per run for this list, beside the hold-back list. | The verifier cannot judge a drop's reason. Without a cap a run that read half the list would pass. Today 1 row is unread. |
 | 2026-12-28 | Daily start times | Three a day: 11:07, 15:37 and 20:37 UTC. | The run of 2026-12-27 started 6 hours late and the run of 2026-12-28 had not started after 7. Makai, 2026-12-27: fix what fails, simply. The 20-hour rule keeps it to one request a day. Cost: up to 2 more small run folders a day. |
