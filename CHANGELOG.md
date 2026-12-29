@@ -2,6 +2,18 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-29, written 23:37 UTC: first daily run on the merged code passed (Builder)
+
+Failed
+- Nothing. Not published yet: the count is 1 of 3 runs on the merged code, and none is from the schedule.
+
+Passed
+- Run 2026-12-29T2328Z, started by hand on commit c6133a5: 555 tests in 5 minutes 26 seconds on GitHub's runner,
+  then 339 rows in, 333 verified, 6 dropped, V1 to V5 pass. It read the stored file. The published file is unchanged.
+
+Blocked on Makai
+- Nothing new.
+
 ## 2026-12-29, written 23:21 UTC: review finding F3 closed, branch m2-site merged (Builder)
 
 Failed

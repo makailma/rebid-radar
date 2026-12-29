@@ -3,9 +3,9 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-29, by the Builder in the kickoff chat, written at 23:21 UTC. The second review's finding F3
+Last updated: 2026-12-29, by the Builder in the kickoff chat, written at 23:37 UTC. The second review's finding F3
 and notes N13 to N18 are closed on main. Branch m2-site is merged into main: 555 tests pass on the merged code.
-Nothing is published. Gate G2 is open. The next daily run is the first on the merged code.
+Run 2026-12-29T2328Z, the first on the merged code, passed. Nothing is published. Gate G2 is open.
 (Review note N16: this line names the time it was written, never a later one.)
 
 ## Driver status
@@ -44,7 +44,11 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
   - The live site, built by hand from run 2026-12-29T2157Z on the merged code: 14 pages, V6, V7, V8, V10 and
     V11 pass. It is not deployed and not published.
   - The daily workflow's time limit went from 20 to 30 minutes. The test step is about 6 minutes longer.
-  - Count of daily runs on the merged code: 0 of 3.
+  - Run 2026-12-29T2328Z, started by hand at 23:22 UTC on commit c6133a5, the first on the merged code: the
+    test step passed on GitHub's runner in 5 minutes 26 seconds. It read the stored file and asked Arlington
+    nothing. 339 rows in, 333 verified, 6 dropped, V1 to V5 pass, the published file is unchanged (1c86e37a).
+    The log names dropped row 25-0267 by its number alone and counts 0 emails and 0 phones in the PDF.
+  - Count of daily runs on the merged code: 1 of 3, 0 from the schedule.
 - Phase: M2 Site and pages. Gate G1 closed on 2026-12-29. Evidence, all on main:
   - Code: pipeline/, verify/ and config/ as of commit fb792bb. `git log fb792bb..a9ee0e9 -- pipeline verify
     config .github requirements.txt tests` lists no commit.
@@ -156,10 +160,8 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 One step per run, in this order:
 
-1. Read the daily runs since 2026-12-29T2157Z. Each is a commit named "run <run_id>: daily, verifier <outcome>".
+1. Read the daily runs since 2026-12-29T2328Z. Each is a commit named "run <run_id>: daily, verifier <outcome>".
    List scheduled runs with `gh api 'repos/makailma/rebid-radar/actions/runs?event=schedule'`.
-   - The first run on the merged code: check that its test step passed and how long it took, and that the
-     manifest names dropped row 25-0267 by "25-0267" alone.
    - Count 3 straight passing daily runs on the merged code, at least 1 from the schedule. A commit that changes
      pipeline/, verify/verify.py, verify/gridread.py, config/ or the daily workflow starts the count over. A
      commit under web/ or to the page checks does not, while the daily run does not build the site.
