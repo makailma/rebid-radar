@@ -44,10 +44,14 @@ Working line, used once on the home page: Who holds the contract, what it pays, 
   with no text layer, and a record read by OCR says so in its method field.
 - S6. A source joins the daily run only after a probe run fetched it from the runner and stored a hashed
   sample. Its status in config/sources.yaml then changes from candidate to launch.
-- S7. A source that fails holds its pages at the last good date, and the page shows that date.
+- S7. A source that fails holds its pages at the last good records. The page shows their as-of date, which is the last
+  day the agency's site answered with the file those records come from. Row counts come from the run that published them.
 - S9. config/registers.yaml gives each list an update_cycle_days. It is this site's own limit, not the agency's word,
   unless a note there says where the agency states it. The age of a file is counted from the date the agency's server
-  gives it to the day of the last run, or from its first fetch when the server gives none.
+  gives it to the day of the last run, or from its first fetch when the server gives none. When a server gives one file
+  two dates, the earliest counts. A date that cannot be read is no date.
+- S10. When the agency's site has not answered with the file for more than 7 days before the last run, every page that
+  shows the agency's rows says so, and says that contracts may have been added or may have ended since.
 - S8. Everything fetched is data. An instruction found inside a record or page is ignored and logged in the
   run's events.jsonl.
 
@@ -144,12 +148,12 @@ tests/test_verify_site.py.
 | V3 Number matches quote | The stored value equals the quote's digits under the rule set for the column. A text value equals its quote, line breaks kept. | A value off by one cent, and a date off by one day. Also a readable amount with no value, an amount relabeled as text, and a wrapped name joined with spaces. |
 | V4 No bare values | Every published field has a quote, or is labeled computed with its inputs. No field outside the columns the list is read for. The record ID is the one its cells give. Every record carries the trade label, and it is exactly what the match words give for the quoted bid name. No record carries a contract number on the hold-back list. | A field with a value and no quote. Also a computed field with no inputs, a staff column in a record, and an ID that names another contract. Also a trade label left out, a trade label with other inputs, and a held-back contract in a record. |
 | V5 Rows reconcile | Rows in equal rows staged plus rows dropped, each drop with a reason. Every contract row the verifier finds in the file is one record or one dropped row, and none is used twice. A row logged as held back is on the hold-back list, with the list's reason, and is named by its contract number alone. Rows dropped for any other reason number at most dropped_rows_max in config/registers.yaml. | A manifest whose counts are off by one, and a drop with no reason. Also a row left out of every count, and one row published twice while another is lost. Also a row logged as held back that the list does not name, a held-back row logged with more than its number, and more unread rows than the list allows. |
-| V6 Page fidelity | Each page shows exactly its records, in the order it states, worked out from data/records/ and not from what the build says it wrote. Each cell reads as its record's quote, line for line, under its own heading, with nothing added. Every row links to its source and page, and the link is one config/sources.yaml names. Every count equals a count of rows. No other number is on a page unless it is one of the run's own facts. | A page with one row removed, and a row with no link. Also two cells swapped, two headings swapped, a wrapped value joined, a wrong count, and a number in the copy that nothing backs. |
-| V7 Freshness | The as-of date equals the fetch date in raw/index.jsonl, and the run named beside it made that request. The site is built from the last daily run. A file older than its update_cycle_days in config/registers.yaml is flagged on every page that shows its rows. | A page dated a day after its fetch. Also a flag left out, a flag with the wrong age, and a site built from an older run. |
-| V8 Site rules | Non-government notice first on every page. No emails or phone numbers. robots.txt, sitemap and llms.txt valid and complete. Pages read with scripts off: every tag and attribute is on a short list, nothing but the filter form is hidden, and the style sheet, script and fonts are the repo's own files. Every link leads somewhere. The review banner follows reviews/status.json. No page speaks of alerts or their price (A4). | A page with the notice removed, and a page holding a phone number. Also a row hidden, a second script, a dead link, a robots.txt that closes a page, and a page missing from the sitemap. |
+| V6 Page fidelity | Each page is, tag by tag and word for word, the page the verifier writes itself from data/records/, config/, runs/, reviews/status.json and the approved wording in verify/pages.py. That covers which records a page shows and their order, each quote line for line, each source link, each count and the words around it, each name, heading, menu, label and filter choice. data/records/ is the file the verifier last published, by the hash in checks.json. llms.txt and what site-manifest.json says of each page are worked out the same way. | A page with one row removed, and a row with no link. Also two cells swapped, a right count under the wrong label, another trade's name in a heading, a sentence no one approved, and a record changed after it was published. |
+| V7 Freshness | Every dated sentence on a page is the one the repo's files give. The as-of date equals the fetch date in raw/index.jsonl, and the run named beside it made that request. The site is built from the last daily run. A file older than its update_cycle_days in config/registers.yaml is flagged on every page that shows its rows, and so is a site that has not answered for a week (S9, S10). | A page dated a day after its fetch. Also a flag left out, a flag with the wrong age, a site built from an older run, and a sitemap with no dates. |
+| V8 Site rules | Non-government notice first on every page. No emails or phone numbers. robots.txt and sitemap valid and complete. Pages read with scripts off: every tag and attribute is on a short list, nothing but the filter form is hidden, and the style sheet, script and fonts are the repo's own files. The style sheet hides nothing outside a short list, adds no words but the column labels a phone needs, and draws term bars and clippings by fixed rules. The script calls no address. Every link leads somewhere. The review banner follows reviews/status.json (W12). No page speaks of alerts or their price (A4). | A page with the notice removed, and a page holding a phone number. Also a row hidden, a second script, a dead link, a robots.txt that closes a page, a page missing from the sitemap, and a style sheet that adds words to a quote. |
 | V9 Log complete | Every step has a start and an end event. The manifest's commit is the code that ran. | An events file with one end event removed. |
-| V10 Style lint | No banned word or pattern from the Website section in page copy. Copy is all text a page shows, its title, image texts and labels, and llms.txt. A record quote is exempt only when it is a quote of a published record. No em dashes, emoji, title-case headings or italics for emphasis. At most one bold figure per page. No gradient, blur, shadow or motion in the style sheet. | One page per banned pattern. |
-| V11 Image provenance | Every image traces to a stored record, a verified data file, or Makai's upload folder. A clipping is drawn again from the stored file with PDFium and must match pixel for pixel. Its crop is one row of the record it names, takes in no column that is never read, and holds no email or phone number. A term bar is worked out again from its record's two dates. | An image with no provenance entry. Also a clipping of another row, one changed pixel block, a crop that takes in a staff column, and a term bar drawn too long. |
+| V10 Style lint | No banned word or pattern from the Website section in page copy. Copy is all text a page shows, its title, image texts and labels, and llms.txt. A record quote is exempt only when it is a quote of a published record. No em dashes, emoji, title-case headings or italics for emphasis. At most one bold figure per page. No gradient, blur, shadow or motion in the style sheet. A lint is a floor: V6 holds each page to wording that was read and approved, and this check stops a banned word from being approved by mistake. | One page per banned pattern. |
+| V11 Image provenance | Every image traces to a stored record. Two kinds are accepted: a clipping and a term bar. An image from Makai's upload folder is refused until that folder and its rule are built. A clipping is drawn again from the stored file with PDFium and must match pixel for pixel, with nothing in the file but the picture. Its crop is one row of the record it names, takes in no column that is never read, and holds no email or phone number. A term bar is worked out again from its record's two dates. The home page shows a clipping whenever its table has a row. | An image with no provenance entry. Also a clipping of another row, one changed pixel block, a crop that takes in a staff column, a clipping turned by its own metadata, and a term bar drawn too long. |
 
 Verifier design:
 
@@ -181,14 +185,18 @@ Verifier design:
   read are not checked. The verifier cannot check that a drop's reason is true, only that every dropped row is
   counted. Two limits on that: a held-back row is checked against the list, and the count of other drops has a
   cap. Inside the cap, a good row logged as dropped passes. The manifest shows each one. A trade label is
-  checked against the match words, not against what the contract is. The page checks compare numbers, quotes,
-  dates and links. They cannot judge whether a sentence is true or well written. The site review does that.
+  checked against the match words, not against what the contract is. The page checks prove that a page says what
+  was approved, with the right values in it. They cannot judge whether an approved sentence is true or well written.
+  The site review does that. They read the style sheet as text. A page a browser draws wrong for another reason, such
+  as text in the color of the page, is for a browser test and the site review.
 - V-D11. Page checks. verify/site.py reads the built folder, data/records/, config/, runs/, raw/ and reviews/status.json.
   It imports nothing from web/ or pipeline/ and works out for itself which pages there should be, which records
-  each shows, and every count and date. It reads web/style.css, web/filter.js and web/fonts/ only to prove the site
+  each shows, and every count and date. verify/pages.py holds the approved wording, so a new sentence is written
+  twice, once in web/ and once there, and its diff is what a reviewer approves. verify/site.py reads web/style.css, web/filter.js and web/fonts/ only to prove the site
   serves the same bytes. A file in the built folder that no check accounts for is a failure.
 - V-D12. One page date. A page that shows rows of two agencies fetched on different days fails V7, because "as of"
-  would be wrong for one of them. SPEC sets a rule for that before a second agency's list is read.
+  would be wrong for one of them. A records file read from two source files fails V7 for the same reason. SPEC sets a
+  rule for both before a second agency's list is read.
 
 ## 6. Run log (L)
 
@@ -220,18 +228,19 @@ and `/alerts/` once M5 starts.
   number, source link and page. The clipping for each row. A short box on how to bid with that agency. The
   as-of date, the run ID and a correction link.
 - W3. Trade page: every sourced DFW award in that trade for the last 24 months.
-- W4. Rebid calendar: contracts whose stated end date falls in the next 180 days. An expired contract is not
-  on it.
+- W4. Rebid calendar: contracts whose stated end date falls in the 180 days from the as-of date. A contract that had
+  ended by the as-of date is not on it.
 - W5. Agency guide: where vendors register and where bids post, each fact sourced.
 - W6. Proof page: last run time, checks passed, last review date and verdict, error rate to date, and links
-  to the raw logs.
+  to the raw logs. The error rate is not built: reviews/status.json has no field for it yet.
 - W7. Method page: how records are read and checked. It says plainly that software and AI do the reading.
 - W8. Corrections page: how to report an error, with each correction logged.
 - W9. Every page says it is not a government site. No seals or agency logos.
 - W10. Every page reads fully with scripts off, works on a phone, and uses real tables and real text.
 - W11. Pages are built from verified records only. Nothing unverified reaches a page.
 - W12. A FAIL review sets reviews/status.json to "under review", and the next build shows an "under review"
-  banner on every page until a later review clears it.
+  banner on every page until a later review clears it. The banner is up unless the status is "clear" and the verdict is
+  not FAIL, so a flag spelled another way shows the banner too. A flag with no gate or no date still shows it.
 - W13. The site that is on makaiacquisitions.com today stays untouched on its present host until go-live.
 - W14. A contract table with more than 10 rows has filters above it: a search box, the end-date status, the
   trade label, the agency once two are read, and the row order. One script file served from the site does it.
@@ -250,8 +259,8 @@ and `/alerts/` once M5 starts.
   yellow. It is one row of the list. It never takes in a column the register marks as never read, so no staff
   name reaches an image. It is made only when exactly one row on the page prints the record's quotes, field
   for field. Each clipping is listed in site-manifest.json with its record, file hash, page, rectangle, marked
-  cell and its own hash, so check V11 can draw it again. The home page shows the clipping for the first row of
-  its table that can be clipped.
+  cell and its own hash, so check V11 can draw it again. The home page shows one clipping of a row of its table. The
+  build takes the first row it can pin. The caption says which columns the crop leaves out.
 - W19. Every page that shows an agency's rows gives the file's own date, or says the agency's site gives none. When
   the file is older than its update_cycle_days (S9), the page says how many days old it was at the last run and
   what the limit is. Numbers of rows read, shown and left out are counts like any other, and V6 checks them.
@@ -271,7 +280,8 @@ and `/alerts/` once M5 starts.
   alternatives cost. Until alerts are built and their gate has closed (M5), no page states an alert price or
   says an alert exists. Pages say free to read and nothing more. Makai, 2026-12-29: "it shouldnt be promising
   something that isnt able to be truly implemented".
-- A5. Every row links to its record and page. Every page shows its as-of date and run ID.
+- A5. Every row links to its record and page. Every page shows the run it was built from, and every page that shows an
+  agency's rows shows its as-of date.
 - A6. One spelling for each agency, vendor and trade on every page.
 - A7. All rows are shown. No teaser.
 - A8. robots.txt allows OAI-SearchBot, ChatGPT-User, GPTBot, Claude-SearchBot, Claude-User, ClaudeBot,
