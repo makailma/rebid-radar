@@ -39,6 +39,10 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 - 2026-12-29, 02:34 UTC. Makai wrote "continue" in the project chat. The Builder read it as: keep building
   while G1 waits. M2 work is on branch m2-site. That reading is the Builder's. Nothing on the branch is
   merged, deployed or published before G1 closes.
+- On the branch since 2026-12-29, commit f74ba47: web/build.py builds 14 pages from the 333 verified records.
+  Home, agencies, the Arlington list, 5 trade pages, the rebid calendar, method, proof, about, corrections,
+  with robots.txt, sitemap.xml and llms.txt. 167 tests pass there. Not built yet: V6 to V11, clippings,
+  self-hosted fonts, JSON-LD. web/README.md on the branch lists them in order.
 - The daily run has three start times since 2026-12-28: 11:07, 15:37 and 20:37 UTC. GitHub starts them late:
   6 hours 13 minutes on 2026-12-27, and one run at 21:27 UTC on 2026-12-28.
 - Checked on 2026-12-28, on private copies. Run 2026-12-27T1722Z: V1 to V5 pass again, the parser gives the staged
@@ -103,7 +107,7 @@ One step per run, in this order:
      coordinator the review is out of date. The count starts over and a new review is needed.
 4. While G1 waits, do not change pipeline/, verify/ or config/ on main. M2 work goes on branch m2-site and
    nowhere else. Nothing from the branch is merged into main, deployed or published before G1 closes. Read
-   site/README.md on the branch for what is built and what is next. Also allowed on main: record repo growth
+   web/README.md on the branch for what is built and what is next. Also allowed on main: record repo growth
    per daily run in this file (R-3).
 5. M2 reaches main only after G1 closes. First step then: merge branch m2-site if its tests pass, and test GitHub Pages on this SHA-256 repo with one static page
    (R-9). Then the page templates in SPEC.md sections 7 to 9, and V6 to V11. Carry these review notes into M2:
@@ -171,12 +175,15 @@ Each item is reported to Makai once. "Reported" holds the date it was reported.
 
 ## Questions put to Makai
 
-Not blockers. Each was asked once. Both are answered. Neither answer changed config/, so the G1 count stands.
+Not blockers. Each was asked once. D1 and D2 are answered. D3 and D4 are open.
 
 | ID | Question | In force | Asked |
 |---|---|---|---|
 | D1 | Five Arlington rows print a person's name as the supplier, with no business name. Show them or hold them back? Four more rows print a person's name with a business name. Those are shown. | Held back. Makai's answer, 2026-12-27: hold them back. | 2026-12-27 |
 | D2 | 10 of the trade-labeled rows are supply contracts, such as fertilizer or parts, not trade work. Keep them on trade pages or leave them off? Without them only mowing reaches 5 rows. | Kept, as the pack's match words give them. Makai's answer, 2026-12-27: keep them. He tapped "Leave them off" by mistake and corrected it in words in the same minute. | 2026-12-27 |
+
+| D3 | /about/ must say who runs the site and from where. The page says only that it is a product of Makai Acquisitions. | Nothing added. Needed before go-live. | 2026-12-29 |
+| D4 | /corrections/ needs a way to report an error. It points to the public repo's issues. A contact address is Makai's to choose. | Repo issues link. Needed before go-live. | 2026-12-29 |
 
 ## Standing instruction
 
