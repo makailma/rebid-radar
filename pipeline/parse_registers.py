@@ -201,13 +201,12 @@ def parse_arlington_v2(pdf_path: Path, text_dir: Path, context: dict) -> ParseRe
                 if number in context.get("withhold", {}):
                     result.drop(page_number, row_number, "held back: " + context["withhold"][number], number)
                     continue
-                hint = norm(cells[1] + " " + cells[6])
                 record, reason = _arlington_row(cells, page_number, row_number, lines, context)
                 if record is None:
-                    result.drop(page_number, row_number, reason, hint)
+                    result.drop(page_number, row_number, reason, number)
                 elif record["record_id"] in seen_ids:
                     result.drop(page_number, row_number,
-                                "same contract number, supplier and bid name as an earlier row", hint)
+                                "same contract number, supplier and bid name as an earlier row", number)
                 else:
                     seen_ids.add(record["record_id"])
                     result.records.append(record)

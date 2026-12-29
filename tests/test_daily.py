@@ -32,7 +32,7 @@ def test_the_run_stages_rows_and_logs_every_count(baseline):
     assert rows["dropped_by_reason"] == {"a second reading of the file does not show this row's cells in order": 1,
                                          held: 5}
     second = [d for d in rows["drops"] if d["reason"] != held]
-    assert (second[0]["page"], second[0]["row"]) == (1, 1) and second[0]["hint"].startswith("25-0267 Oracle Elevator")
+    assert (second[0]["page"], second[0]["row"]) == (1, 1) and second[0]["hint"] == "25-0267"
     # A held-back row is logged by its contract number alone. The name stays out of the log.
     assert sorted(d["hint"] for d in rows["drops"] if d["reason"] == held) == ["22-0003AR4", "26-0023", "26-0043",
                                                                               "26-0101", "26-0110"]
@@ -166,3 +166,49 @@ def test_a_file_in_another_layout_stops_the_parser_and_holds_the_source(case, si
     assert body["result"] == "fail"
     assert next(s for s in body["sources"] if s["id"] == ARLINGTON_ID)["verdict"] == "held"
     assert case.published.read_bytes() == good
+
+
+def test_a_changed_file_in_the_same_layout_is_stored_read_and_published_anew(case, site):
+    """Review 2026-12-29, N14. The city prints a shorter list: the last page is gone."""
+    import io
+
+    from pypdf import PdfReader, PdfWriter
+    from verify import verify
+
+    case.verify()
+    before = [json.loads(line) for line in case.published.read_text(encoding="utf-8").splitlines()]
+    last_page = max(r["row"]["page"] for r in before)
+    writer = PdfWriter()
+    for page in PdfReader(str(case.raw)).pages[:-1]:
+        writer.add_page(page)
+    shorter = io.BytesIO()
+    writer.write(shorter)
+    site.files["/shorter.pdf"] = (200, "application/pdf", shorter.getvalue())
+    write_config(case.root, site.url, path="/shorter.pdf")
+    daily.run(case.root, run_id="2026-01-02T0000Z")
+
+    source = arlington(case.root, "2026-01-02T0000Z")
+    document = source["documents"][0]
+    assert source["state"] == "staged" and document["sha256"] != ARLINGTON_SHA and document["already_stored"] is False
+    assert case.raw.is_file() and (case.root / document["stored_path"]).is_file()  # the old file is kept
+    gone = [r for r in before if r["row"]["page"] == last_page]
+    assert gone and source["rows"]["in"] == arlington(case.root, BASE_RUN)["rows"]["in"] - len(gone)
+
+    body = verify.verify_run(case.root, "2026-01-02T0000Z")
+    assert body["result"] == "pass"
+    after = [json.loads(line) for line in case.published.read_text(encoding="utf-8").splitlines()]
+    assert [r["record_id"] for r in after] == [r["record_id"] for r in before if r["row"]["page"] != last_page]
+    for record in after:  # every record now rests on the new file and names the run that first stored it
+        assert record["source_sha256"] == document["sha256"] and record["run_id"] == "2026-01-02T0000Z"
+        assert record["source_url"] == site.url + "/shorter.pdf" and record["verified"] is True
+
+
+def test_the_contact_count_of_a_pdf_comes_from_its_page_text(baseline):
+    """Review 2026-12-29, N15. The stored file's compressed bytes hold a run of digits that is no phone number."""
+    from pipeline.fetch import count_contacts
+    from tests.conftest import ARLINGTON_PDF
+
+    assert count_contacts(ARLINGTON_PDF.read_bytes())["phones"] == 1  # the false count the daily run used to log
+    document = arlington(baseline, BASE_RUN)["documents"][0]
+    assert document["contact_patterns"] == {"emails": 0, "phones": 0}
+    assert "contact_patterns" not in document["text"]

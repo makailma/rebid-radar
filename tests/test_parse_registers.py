@@ -188,7 +188,7 @@ def test_a_row_the_stored_text_does_not_show_is_dropped_with_a_reason(tmp_path):
     assert result.rows_in == 339 and len(result.records) == 338
     assert len(result.dropped) == 1
     dropped = result.dropped[0]
-    assert dropped["page"] == 3 and dropped["hint"] == "16-0134 TXU Energy"
+    assert dropped["page"] == 3 and dropped["hint"] == "16-0134"
     assert dropped["reason"] == "the amount is not in the stored page text as printed"
     assert (3, dropped["row"]) not in {(r["row"]["page"], r["row"]["row"]) for r in result.records}
 

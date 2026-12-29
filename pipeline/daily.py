@@ -81,7 +81,8 @@ def run_source(root: Path, log: RunLog, fetcher: Fetcher, source: dict, register
             entry["state"] = "parse failed"
             entry["error"] = f"text step: {type(exc).__name__}"
             return entry
-        text.pop("contact_patterns", None)
+        # A PDF's bytes are compressed, so its contact count comes from the page text (SPEC L1).
+        document["contact_patterns"] = text.pop("contact_patterns")
         document["text"] = text
         log.end(step, status="ok", pages=text["pages"])
 
@@ -129,9 +130,10 @@ def run_source(root: Path, log: RunLog, fetcher: Fetcher, source: dict, register
         section_rows += parsed.section_rows
         drops.extend(parsed.dropped)
         for record in unconfirmed:
-            hint = " ".join((record.get("contract_number", {}).get("quote", "") + " " + record["vendor"]["quote"]).split())
+            # The contract number alone: a supplier's words never enter the run log through a drop (SPEC R16).
+            hint = " ".join(record.get("contract_number", {}).get("quote", "").split())
             drops.append({"page": record["row"]["page"], "row": record["row"]["row"], "reason": crossread.REASON,
-                          "hint": hint[:80]})
+                          "hint": hint})
         for drop in drops:
             drop.setdefault("source_sha256", result.sha256)
         records.extend(kept)

@@ -37,6 +37,7 @@ META = ("record_id", "source_id", "agency", "action", "row", "source_url", "sour
         "fetched_at", "run_id", "method", "parser", "verified")
 COMPUTED = ("trade",)
 EMPTY_CELL_MARKS = ("-", "$-", "(-)")
+DROP_KEYS = {"page", "row", "reason", "hint", "source_sha256"}  # all a drop entry may hold (R16)
 LISTED = 50  # failures listed per check and source. The count is always exact.
 
 
@@ -218,9 +219,14 @@ def expected_id(prefix: str, record: dict) -> str:
 
 # -- the checks ---------------------------------------------------------------------
 
-def check_source(root: Path, source: dict, register: dict, trades: list[dict]) -> tuple[Report, list[dict]]:
+def check_source(root: Path, source: dict, register: dict, trades: list[dict],
+                 listed: dict | None) -> tuple[Report, list[dict]]:
+    """listed: this source's entry in config/sources.yaml. The link and the agency are held to it, not to the run log."""
     report = Report()
     source_id = source["id"]
+    listed = listed or {}
+    if source.get("agency") != listed.get("agency"):
+        report.fail("V4", "the run log's agency is not the one config/sources.yaml gives this source")
     columns = register["columns"]
     names = [column["name"] for column in columns]
     spans = [int(column.get("grid_columns", 1)) for column in columns]
@@ -299,8 +305,8 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict]) -
                 report.fail("V4", f"the record has no {key}", rid)
         if record.get("source_id") != source_id:
             report.fail("V4", "the record names another source", rid, "source_id")
-        if record.get("agency") != source.get("agency"):
-            report.fail("V4", "the agency is not the source's agency", rid, "agency")
+        if record.get("agency") != listed.get("agency"):
+            report.fail("V4", "the agency is not the one config/sources.yaml gives this source", rid, "agency")
         if record.get("action") != register.get("action"):
             report.fail("V4", "the action is not the one set for this list", rid, "action")
         if record.get("method") != "parser" or record.get("parser") != register.get("parser"):
@@ -333,7 +339,7 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict]) -
                     and "value" in field and "page" in field and "rule" in field):
                 report.fail("V4", "the field has no quote, page or rule", rid, key)
                 continue
-            if set(field) - {"value", "quote", "page", "rule", "basis"}:
+            if set(field) - {"value", "quote", "page", "rule"} - ({"basis"} if key == "amount" else set()):
                 report.fail("V4", "the field carries a key the checks do not cover", rid, key)
                 continue
             if squeeze(field["quote"]) in EMPTY_CELL_MARKS:
@@ -362,6 +368,8 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict]) -
         sha = document["sha256"]
         if record.get("source_path") != document["stored_path"] or record.get("source_url") != document.get("url"):
             report.fail("V1", "the record's source path or link is not the manifest's", rid)
+        if record.get("source_url") not in (listed.get("urls") or []):
+            report.fail("V1", "the record's link is not one config/sources.yaml lists for this source", rid)
         first = first_seen.get((source_id, sha))
         if first is None or record.get("fetched_at") != first.get("fetched_at") or record.get("run_id") != first.get("run_id"):
             report.fail("V1", "the fetch time or run is not the first fetch of this file in raw/index.jsonl", rid)
@@ -453,17 +461,21 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict]) -
                     report.fail("V5", "a dropped row is also a record or is dropped twice")
                     continue
                 dropped_rows.add(place)
+                if set(drop) != DROP_KEYS:
+                    report.fail("V5", "a dropped row is logged with a key the checks do not cover, or without one")
                 reason = drop.get("reason") if isinstance(drop.get("reason"), str) else ""
-                if not reason.startswith("held back"):
-                    unread += 1
-                    continue
-                # A held-back row: its contract number, as this file reads the cell, is on the list with this reason.
+                # The row's contract number, as this file reads the cell.
                 cells = grids[place[0]]["rows"][place[1:]]
                 number = squeeze(" ".join(cells[number_at])) if number_at is not None else None
-                if number not in held or reason != f"held back: {held[number]}":
+                if drop.get("hint") != (number or ""):
+                    report.fail("V5", "a dropped row is logged with more than its contract number")
+                if number in held:  # on the list: the list's reason, whatever the log calls it
+                    if reason != f"held back: {held[number]}":
+                        report.fail("V5", "a row on the hold-back list is logged under another reason")
+                elif reason.startswith("held back"):
                     report.fail("V5", "a row is logged as held back and the hold-back list does not name it")
-                elif drop.get("hint") != number:
-                    report.fail("V5", "a held-back row is logged with more than its contract number")
+                else:
+                    unread += 1
             unread_max = int(register.get("dropped_rows_max", 0))
             if unread > unread_max:
                 report.fail("V5", f"{unread} rows were dropped for a reason other than the hold-back list. "
@@ -509,6 +521,8 @@ def verify_run(root: Path, run_id: str, write: bool = True) -> dict:
     registers = {r["source_id"]: r for r in
                  yaml.safe_load((root / "config" / "registers.yaml").read_text(encoding="utf-8"))["registers"]}
     trades = yaml.safe_load((root / "config" / "trades.yaml").read_text(encoding="utf-8"))["trades"]
+    listed = {s["id"]: s for s in
+              yaml.safe_load((root / "config" / "sources.yaml").read_text(encoding="utf-8"))["sources"]}
     if write:
         log_event(root, run_id, "start")
 
@@ -522,7 +536,7 @@ def verify_run(root: Path, run_id: str, write: bool = True) -> dict:
             reason = state if state != "staged" else "no layout is set for this source"
             entry.update({"verdict": "held", "reason": reason + (f": {source['error']}" if source.get("error") else "")})
         else:
-            report, records = check_source(root, source, registers[source["id"]], trades)
+            report, records = check_source(root, source, registers[source["id"]], trades, listed.get(source["id"]))
             entry["records_checked"] = len(records)
             entry["checks"] = report.as_dict()
             for check in BUILT:

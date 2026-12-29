@@ -33,6 +33,21 @@ def edit_source(case, change):
 
 # -- V1 Source stored -------------------------------------------------------------------
 
+def link_changed_in_every_record_and_the_run_log(case):
+    """Review 2026-12-29, F3. The record and the run log agree with each other and not with config/sources.yaml."""
+    other = "https://example.org/another-list.pdf"
+
+    def change(records):
+        for record in records:
+            record["source_url"] = other
+    edit_records(case, change)
+
+    def relink(source):
+        for document in source["documents"]:
+            document["url"] = other
+    edit_source(case, relink)
+
+
 def raw_file_with_one_byte_changed(case):
     data = bytearray(case.raw.read_bytes())
     data[len(data) // 2] ^= 0x01
@@ -341,6 +356,22 @@ def row_pointer_with_an_extra_claim(case):
     edit_records(case, change)
 
 
+def agency_changed_in_every_record_and_the_run_log(case):
+    """Review 2026-12-29, F3."""
+    def change(records):
+        for record in records:
+            record["agency"] = "City of Dallas"
+    edit_records(case, change)
+    edit_source(case, lambda source: source.update(agency="City of Dallas"))
+
+
+def basis_on_a_field_that_is_not_the_amount(case):
+    """Review 2026-12-29, F3. A basis is a claim about what an amount covers. No other field may carry one."""
+    def change(records):
+        records[pick(records, lambda r: "term_end" in r)]["term_end"]["basis"] = "annual"
+    edit_records(case, change)
+
+
 def trade_label_left_out(case):
     """Found by the Builder's sweep on 2026-12-29: the label could be removed and V4 passed."""
     def change(records):
@@ -383,6 +414,34 @@ def row_logged_as_held_back_that_the_list_does_not_name(case):
 def held_back_row_logged_with_more_than_its_number(case):
     def change(source):
         drop = next(d for d in source["rows"]["drops"] if d["reason"] == HELD)
+        drop["hint"] += " and the words of its supplier cell"
+    edit_source(case, change)
+
+
+def held_back_row_logged_with_an_extra_key(case):
+    """Review 2026-12-29, F3. R16: a drop entry holds five keys and no other."""
+    def change(source):
+        drop = next(d for d in source["rows"]["drops"] if d["reason"] == HELD)
+        drop["supplier"] = "the words of its supplier cell"
+    edit_source(case, change)
+
+
+def held_back_row_logged_under_another_reason(case):
+    """Review 2026-12-29, F3. Under another reason the hint could carry the name the list holds back."""
+    def change(source):
+        rows = source["rows"]
+        other = next(d["reason"] for d in rows["drops"] if not d["reason"].startswith("held back"))
+        drop = next(d for d in rows["drops"] if d["reason"] == HELD)
+        rows["dropped_by_reason"][HELD] -= 1
+        rows["dropped_by_reason"][other] += 1
+        drop["reason"], drop["hint"] = other, drop["hint"] + " and the words of its supplier cell"
+    edit_source(case, change)
+
+
+def dropped_row_logged_with_its_suppliers_words(case):
+    """Review 2026-12-29, N17. A row dropped for another reason could carry a person's name into the run log."""
+    def change(source):
+        drop = next(d for d in source["rows"]["drops"] if not d["reason"].startswith("held back"))
         drop["hint"] += " and the words of its supplier cell"
     edit_source(case, change)
 
@@ -474,7 +533,7 @@ def section_row_count_off_by_one(case):
 
 FIXTURES = {
     "V1": [raw_file_with_one_byte_changed, raw_file_missing, record_naming_a_file_that_is_not_stored,
-           record_with_another_fetch_time],
+           record_with_another_fetch_time, link_changed_in_every_record_and_the_run_log],
     "V2": [quote_with_one_character_changed, vendor_with_one_character_changed, right_quote_on_the_wrong_page,
            field_on_another_page_than_its_row, two_rows_with_their_suppliers_swapped, amount_taken_from_the_row_above,
            wrapped_quote_joined_into_one_line, wrapped_quote_with_its_lines_in_another_order, last_cell_cut_short,
@@ -489,13 +548,15 @@ FIXTURES = {
            trade_label_the_match_words_do_not_give, staff_column_in_a_record, staged_record_already_marked_verified,
            amount_that_does_not_say_what_it_covers, record_id_that_names_another_contract,
            field_with_a_key_no_check_covers, empty_cell_mark_published_as_a_value, row_pointer_with_an_extra_claim,
-           trade_label_left_out, trade_label_with_other_inputs, held_back_contract_in_a_record],
+           trade_label_left_out, trade_label_with_other_inputs, held_back_contract_in_a_record,
+           agency_changed_in_every_record_and_the_run_log, basis_on_a_field_that_is_not_the_amount],
     "V5": [manifest_counts_off_by_one, drop_with_no_reason, record_removed_from_the_staged_file,
            row_left_out_of_every_count, staged_file_changed_after_the_run_logged_it, two_records_from_one_row,
            one_row_published_twice_and_another_lost, dropped_row_that_is_also_a_record,
            dropped_row_the_file_does_not_have, section_row_count_off_by_one,
            row_logged_as_held_back_that_the_list_does_not_name, held_back_row_logged_with_more_than_its_number,
-           more_unread_rows_than_the_list_allows],
+           more_unread_rows_than_the_list_allows, held_back_row_logged_with_an_extra_key,
+           held_back_row_logged_under_another_reason, dropped_row_logged_with_its_suppliers_words],
 }
 # Fixtures that must fail their own check and no other.
 ONLY_THAT_CHECK = {
@@ -516,10 +577,13 @@ ONLY_THAT_CHECK = {
     trade_label_left_out, trade_label_with_other_inputs, held_back_contract_in_a_record,
     row_logged_as_held_back_that_the_list_does_not_name, held_back_row_logged_with_more_than_its_number,
     more_unread_rows_than_the_list_allows,
+    link_changed_in_every_record_and_the_run_log, agency_changed_in_every_record_and_the_run_log,
+    basis_on_a_field_that_is_not_the_amount, held_back_row_logged_with_an_extra_key,
+    held_back_row_logged_under_another_reason, dropped_row_logged_with_its_suppliers_words,
 }
 # The fixtures SPEC.md section 5 names for each check.
 SPEC_FIXTURES = {
-    "V1": {raw_file_with_one_byte_changed},
+    "V1": {raw_file_with_one_byte_changed, link_changed_in_every_record_and_the_run_log},
     "V2": {quote_with_one_character_changed, right_quote_on_the_wrong_page, two_rows_with_their_suppliers_swapped,
            wrapped_quote_joined_into_one_line, first_cell_cut_short, first_cell_left_out, last_cell_cut_short,
            last_cell_left_out, bid_name_without_its_first_words, bid_method_left_out},
@@ -527,10 +591,13 @@ SPEC_FIXTURES = {
            wrapped_name_joined_with_spaces},
     "V4": {field_with_a_value_and_no_quote, computed_field_with_no_inputs, staff_column_in_a_record,
            record_id_that_names_another_contract, trade_label_left_out, trade_label_with_other_inputs,
-           held_back_contract_in_a_record},
+           held_back_contract_in_a_record, agency_changed_in_every_record_and_the_run_log,
+           basis_on_a_field_that_is_not_the_amount},
     "V5": {manifest_counts_off_by_one, drop_with_no_reason, row_left_out_of_every_count,
            one_row_published_twice_and_another_lost, row_logged_as_held_back_that_the_list_does_not_name,
-           held_back_row_logged_with_more_than_its_number, more_unread_rows_than_the_list_allows},
+           held_back_row_logged_with_more_than_its_number, more_unread_rows_than_the_list_allows,
+           held_back_row_logged_with_an_extra_key, held_back_row_logged_under_another_reason,
+           dropped_row_logged_with_its_suppliers_words},
 }
 
 
