@@ -225,7 +225,8 @@ and `/alerts/` once M5 starts.
   on 2026-12-29.
 - W15. A row with a begin date and an end date read has a term bar drawn from those two dates. Every bar in
   a table is on one time scale, from January 1 of the year before the as-of date to December 31 three years
-  after it, with a line at the as-of date. A row with a date missing has no bar. The bar is a drawing from
+  after it, with a line at the as-of date. A row with a date missing, or with a begin date printed after its
+  end date, has no bar. The bar is a drawing from
   verified data under hard rule 9, and it carries its two dates so a check can redraw it.
 - W16. Type is Source Serif 4 for text and IBM Plex Mono for amounts, dates and contract numbers, served from
   the site with their SIL Open Font License 1.1 texts beside them. No page asks another site for a font, a

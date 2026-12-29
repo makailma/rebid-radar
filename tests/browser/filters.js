@@ -1,0 +1,142 @@
+// Checks web/filter.js in a real browser against the built site (SPEC W14).
+// Run: node tests/browser/filters.js <built site folder>. Needs the playwright package. Exits 1 on any failure.
+// Each rule below is worked out again here from the row's own attributes, not taken from filter.js.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+
+const root = path.resolve(process.argv[2]);
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
+const failures = [];
+const check = (ok, what) => { if (!ok) failures.push(what); };
+
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split('?')[0]);
+  if (p.endsWith('/')) p += 'index.html';
+  const file = path.join(root, p);
+  if (!file.startsWith(root) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
+  res.end(fs.readFileSync(file));
+});
+
+// What the browser shows: each row's ID, whether it is visible, what the filters read, and its whole markup.
+const read = page => page.evaluate(() => ({
+  shown: document.querySelector('[data-shown]').textContent,
+  formVisible: document.querySelector('form.filters').offsetParent !== null,
+  rows: Array.from(document.querySelectorAll('table.ledger tbody tr')).map(tr => ({
+    id: tr.id, visible: tr.offsetParent !== null, days: tr.dataset.days, amount: tr.dataset.amount,
+    trades: tr.dataset.trades, text: tr.textContent.toLowerCase(),
+    vendor: tr.querySelector('[data-q="vendor"]').textContent.toLowerCase(), markup: tr.innerHTML,
+  })),
+  options: Object.fromEntries(Array.from(document.querySelectorAll('form.filters select')).map(s => [s.name,
+    Array.from(s.options).map(o => ({ value: o.value, n: (o.textContent.match(/\((\d+)\)$/) || [])[1] }))])),
+}));
+
+const endRule = (value, days) => {
+  const d = days === '' ? null : Number(days);
+  if (value === 'open') return d !== null && d >= 0;
+  if (value === 'passed') return d !== null && d < 0;
+  if (value === 'none') return d === null;
+  return d !== null && d >= 0 && d <= Number(value);
+};
+const tradeRule = (value, trades) => value === 'none' ? trades === '' : trades.split(' ').includes(value);
+
+async function agencyPage(browser, base) {
+  const requests = [];
+  const page = await browser.newPage();
+  page.on('request', r => requests.push(r.url()));
+  page.on('pageerror', e => failures.push('script error: ' + e.message));
+  await page.goto(base + '/agencies/arlington/', { waitUntil: 'networkidle' });
+  const first = await read(page);
+  const total = first.rows.length;
+  const order = first.rows.map(r => r.id);
+  const markup = Object.fromEntries(first.rows.map(r => [r.id, r.markup]));
+  check(total > 300, 'the agency page has its rows');
+  check(first.formVisible, 'the form shows once the script runs');
+  check(first.rows.every(r => r.visible) && first.shown === String(total), 'every row shows before any filter');
+  check(requests.every(u => u.startsWith(base)), 'no request leaves the site: ' + requests.filter(u => !u.startsWith(base)));
+
+  const expect = async (what, keep, sorted) => {
+    const now = await read(page);
+    const visible = now.rows.filter(r => r.visible);
+    const want = first.rows.filter(keep);
+    check(visible.length === want.length && new Set(visible.map(r => r.id)).size === want.length
+      && want.every(r => visible.some(v => v.id === r.id)), what + ': shows ' + visible.length + ' rows, should show ' + want.length);
+    check(now.shown === String(want.length), what + ': the count line says ' + now.shown + ', should say ' + want.length);
+    check(now.rows.length === total && now.rows.every(r => markup[r.id] === r.markup), what + ': a row was changed or lost');
+    if (sorted) check(sorted(visible), what + ': rows are out of order');
+    return visible;
+  };
+
+  for (const { value, n } of first.options.end.filter(o => o.value)) {
+    await page.selectOption('select[name=end]', value);
+    const visible = await expect('end date ' + value, r => endRule(value, r.days));
+    check(String(visible.length) === n, 'end date ' + value + ': the choice says ' + n + ' rows');
+  }
+  await page.selectOption('select[name=end]', '');
+  check(first.options.trade.length > 3, 'the trade choices are there');
+  for (const { value, n } of first.options.trade.filter(o => o.value)) {
+    await page.selectOption('select[name=trade]', value);
+    const visible = await expect('trade ' + value, r => tradeRule(value, r.trades));
+    check(String(visible.length) === n, 'trade ' + value + ': the choice says ' + n + ' rows');
+  }
+  await page.selectOption('select[name=trade]', '');
+
+  await page.fill('input[name=q]', 'Grounds  MAINT');
+  await expect('search for two words', r => r.text.includes('grounds') && r.text.includes('maint'));
+  await page.selectOption('select[name=end]', 'open');
+  await expect('search with an end-date choice', r => r.text.includes('grounds') && r.text.includes('maint') && endRule('open', r.days));
+  check(new URL(page.url()).search === '?q=Grounds%20%20MAINT&end=open', 'the address carries the filters: ' + page.url());
+  await page.fill('input[name=q]', 'no row holds this text');
+  await expect('search that matches nothing', () => false);
+
+  await page.click('button[type=reset]');
+  await expect('clear', () => true, v => v.map(r => r.id).join() === order.join());
+  check(new URL(page.url()).search === '', 'clear empties the address');
+
+  await page.selectOption('select[name=order]', 'amount');
+  await expect('order by amount', () => true, v => v.every((r, i) => i === 0 || (r.amount === ''
+    ? true : v[i - 1].amount !== '' && Number(v[i - 1].amount) >= Number(r.amount))));
+  await page.selectOption('select[name=order]', 'end');
+  const rank = r => r.days === '' ? 2 : Number(r.days) < 0 ? 1 : 0;
+  await expect('order by end date', () => true, v => v.every((r, i) => i === 0 || rank(v[i - 1]) < rank(r) || (rank(v[i - 1]) === rank(r)
+    && (rank(r) === 2 || (rank(r) === 0 ? Number(v[i - 1].days) <= Number(r.days) : Number(v[i - 1].days) >= Number(r.days))))));
+  await page.selectOption('select[name=order]', 'vendor');
+  await expect('order by supplier', () => true, v => v.every((r, i) => i === 0 || v[i - 1].vendor.localeCompare(r.vendor) <= 0));
+  await page.selectOption('select[name=order]', '');
+  await expect('order as printed', () => true, v => v.map(r => r.id).join() === order.join());
+  await page.close();
+
+  // A link can carry a filter.
+  const linked = await browser.newPage();
+  await linked.goto(base + '/agencies/arlington/?end=90&order=amount', { waitUntil: 'networkidle' });
+  const got = await read(linked);
+  check(got.rows.filter(r => r.visible).length === first.rows.filter(r => endRule('90', r.days)).length, 'a link with ?end=90 shows those rows');
+  check(await linked.inputValue('select[name=end]') === '90', 'a link with ?end=90 sets the choice');
+  await linked.close();
+  return total;
+}
+
+async function scriptsOff(browser, base, total) {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(base + '/agencies/arlington/?end=90', { waitUntil: 'networkidle' });
+  check(await page.locator('form.filters').isHidden(), 'scripts off: the form does not show');
+  check(await page.locator('table.ledger tbody tr').count() === total, 'scripts off: every row is on the page');
+  check(await page.locator('table.ledger tbody tr:visible').count() === total, 'scripts off: every row shows');
+  await context.close();
+}
+
+server.listen(0, '127.0.0.1', async () => {
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch();
+  try {
+    const total = await agencyPage(browser, base);
+    await scriptsOff(browser, base, total);
+  } catch (error) {
+    failures.push('stopped: ' + error.message);
+  }
+  await browser.close();
+  server.close();
+  console.log(failures.length ? 'FAIL\n' + failures.join('\n') : 'PASS');
+  process.exit(failures.length ? 1 : 0);
+});

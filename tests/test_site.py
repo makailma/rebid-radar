@@ -14,6 +14,7 @@ from web import build as site
 BANNED = ("additionally", "align with", "boasts", "bolstered", "crucial", "deep dive", "delve", "emphasizing", "enduring",
           "enhance", "fostering", "garner", "highlight", "interplay", "intricate", "key", "landscape", "meticulous",
           "pivotal", "robust", "showcase", "tapestry", "testament", "underscore", "valuable", "vibrant")
+SHOWN_FIELDS = ("vendor", "bid_name", "contract_number", "department", "amount", "term_start", "term_end", "renewals_left")
 PROPER = {"Makai", "Acquisitions", "Rebid", "Radar", "City", "Arlington", "Dallas-Fort", "Worth", "HVAC", "Dallas", "Fort"}
 
 
@@ -31,45 +32,74 @@ def records():
 
 
 def rows(html):
-    return re.findall(r'<tr id="[^"]+" data-record="([^"]+)">(.*?)</tr>', html, flags=re.S)
+    """Each record row as (record ID, the row's other attributes, its cells)."""
+    return re.findall(r'<tr id="[^"]+" data-record="([^"]+)"([^>]*)>(.*?)</tr>', html, flags=re.S)
+
+
+def quoted(cells, name):
+    """The text an element with data-q holds, with its line breaks, or None."""
+    found = re.findall(rf'<span data-q="{name}"[^>]*>(.*?)</span>', cells, flags=re.S)
+    assert len(found) <= 1, name
+    return found[0] if found else None
 
 
 def copy_text(html):
     """Page copy without record quotes, tags or the stylesheet link."""
-    html = re.sub(r'<td data-field="(?:vendor|amount|bid_name|renewals_left|contract_number)"[^>]*>.*?</td>', " ", html, flags=re.S)
-    html = re.sub(r'<(span|b|td) class="q[^"]*">.*?</\1>', " ", html, flags=re.S)
+    html = re.sub(r'<span data-q="[^"]*"[^>]*>.*?</span>', " ", html, flags=re.S)
+    html = re.sub(r'<span class="q">.*?</span>', " ", html, flags=re.S)
     html = re.sub(r'<span class="words">.*?</span>', " ", html, flags=re.S)  # match words from config/trades.yaml
     return re.sub(r"<[^>]+>", " ", html)
 
 
-def test_every_page_carries_the_notice_and_no_script(built):
-    _, manifest, pages = built
+def test_every_page_carries_the_notice_and_asks_no_other_site_for_anything(built):
+    out, manifest, pages = built
     assert {"/", "/agencies/", "/agencies/arlington/", "/trades/", "/rebids/", "/method/", "/proof/", "/about/",
             "/corrections/"} <= set(pages)
     for path, html in pages.items():
-        assert html.count(site.NOTICE) >= 2, path  # header and footer
-        assert "<script" not in html and "<img" not in html, path
+        assert html.count(site.NOTICE) >= 2, path  # top of the page and footer
+        # W14 and W16. The one script is the site's own filter file, and it is there only with a filter form.
+        scripts = re.findall(r"<script[^>]*>", html)
+        assert scripts == (['<script src="/filter.js" defer>'] if '<form class="filters"' in html else []), path
+        assert html.count("<form") == html.count('<form class="filters" hidden '), path  # hidden until the script runs
+        assert "<img" not in html and "<iframe" not in html and " style=" not in html, path
+        assert re.findall(r'<link rel="(\w+)" href="([^"]+)">', html) == [
+            ("canonical", site.SITE_URL + path), ("stylesheet", "/style.css")], path
         assert len(re.findall(r"<h1>", html)) == 1, path
         assert 'href="/method/"' in html and 'href="/proof/"' in html and 'href="/corrections/"' in html, path
         assert "Under review." in html, path  # reviews/status.json says under review
+        assert not re.search(r"alert|subscri|\$19|per month|a month", copy_text(html), flags=re.I), path  # SPEC A4
+    css = (out / "style.css").read_text(encoding="utf-8")
+    fonts = re.findall(r"url\(([^)]+)\)", css)
+    assert len(fonts) == 4 and "@import" not in css and "http" not in css
+    for url in fonts:
+        assert url.startswith("/fonts/") and (out / url.strip("/")).read_bytes() == (REPO / "web" / url.strip("/")).read_bytes()
+    assert {p.name for p in (out / "fonts").glob("LICENSE*")} == {"LICENSE-source-serif-4.txt", "LICENSE-ibm-plex-mono.txt"}
 
 
 def test_the_agency_page_shows_every_verified_record_once_in_file_order(built):
     _, manifest, pages = built
     html, recs = pages["/agencies/arlington/"], records()
     shown = rows(html)
-    assert [rid for rid, _ in shown] == [r["record_id"] for r in recs]
+    assert [rid for rid, _, _ in shown] == [r["record_id"] for r in recs]
     meta = next(p for p in manifest["pages"] if p["path"] == "/agencies/arlington/")
     assert meta["records"] == [r["record_id"] for r in recs] and meta["counts"]["contracts"] == len(recs)
     assert f'<span data-count="contracts" class="mono">{len(recs)}</span>' in html
-    for (rid, cells), record in zip(shown, recs):
+    as_of = date.fromisoformat(meta["as_of"])
+    for (rid, attrs, cells), record in zip(shown, recs):
         page = record["row"]["page"]
         assert f'<a href="{record["source_url"]}#page={page}">page {page}</a>' in cells, rid
-        assert site.lines(record["vendor"]["quote"]) in cells, rid
-        if "amount" in record:
-            assert f'>{site.lines(record["amount"]["quote"])}</td>' in cells, rid
-        else:
+        for name in SHOWN_FIELDS:  # every quote, line for line, and nothing where the record has none
+            want = site.lines(record[name]["quote"]) if record.get(name) else None
+            assert quoted(cells, name) == want, (rid, name)
+        assert set(re.findall(r'data-q="(\w+)"', cells)) <= set(SHOWN_FIELDS), rid
+        if "amount" not in record:
             assert '<td data-field="amount" class="none">not stated</td>' in cells, rid
+        # what the filters read
+        end = (record.get("term_end") or {}).get("value")
+        days = "" if end is None else str((date.fromisoformat(end) - as_of).days)
+        amount = (record.get("amount") or {}).get("value")
+        assert f' data-days="{days}" ' in attrs and f' data-amount="{"" if amount is None else amount}" ' in attrs, rid
+        assert f' data-trades="{" ".join(record["trade"]["value"])}" ' in attrs, rid
 
 
 def test_a_wrapped_value_is_shown_as_its_lines(built):
@@ -84,15 +114,17 @@ def test_a_past_end_date_is_never_called_open(built):
     recs = {r["record_id"]: r for r in records()}
     as_of = date.fromisoformat(next(p for p in manifest["pages"] if p["kind"] == "agency")["as_of"])
     open_count = 0
-    for rid, cells in rows(pages["/agencies/arlington/"]):
+    for rid, attrs, cells in rows(pages["/agencies/arlington/"]):
         end = (recs[rid].get("term_end") or {}).get("value")
         left = re.search(r'<td data-field="days_left" class="mono">([^<]+)</td>', cells).group(1)
+        assert ('class="past"' in attrs) == (end is not None and date.fromisoformat(end) < as_of), rid
         if end is None:
             assert left == "no end date read", rid
         elif date.fromisoformat(end) < as_of:
             assert left == "end date passed", rid
         else:
-            assert left == f"{(date.fromisoformat(end) - as_of).days} days", rid
+            days = (date.fromisoformat(end) - as_of).days
+            assert left == ("1 day" if days == 1 else f"{days} days"), rid
             open_count += 1
     assert f'<span data-count="open" class="mono">{open_count}</span>' in pages["/agencies/arlington/"]
 
@@ -105,10 +137,10 @@ def test_the_rebid_calendar_holds_only_end_dates_in_the_next_180_days(built):
     want = sorted((r["term_end"]["value"], rid) for rid, r in recs.items() if (r.get("term_end") or {}).get("value")
                   and as_of <= date.fromisoformat(r["term_end"]["value"]) <= as_of + timedelta(days=180))
     shown = rows(pages["/rebids/"])
-    assert [rid for rid, _ in shown] == [rid for _, rid in want] and len(shown) == meta["counts"]["contracts"]
-    assert all("end date passed" not in cells for _, cells in shown)
+    assert [rid for rid, _, _ in shown] == [rid for _, rid in want] and len(shown) == meta["counts"]["contracts"]
+    assert all("end date passed" not in cells and "past" not in attrs for _, attrs, cells in shown)
     home = rows(pages["/"])
-    assert [rid for rid, _ in home] == [rid for _, rid in want[:10]]
+    assert [rid for rid, _, _ in home] == [rid for _, rid in want[:10]]
 
 
 def test_a_trade_has_a_page_only_with_five_rows_and_shows_each_matching_row(built):
@@ -120,9 +152,72 @@ def test_a_trade_has_a_page_only_with_five_rows_and_shows_each_matching_row(buil
         if len(ids) < 5:
             assert path not in pages
         else:
-            assert {rid for rid, _ in rows(pages[path])} == ids
+            assert {rid for rid, _, _ in rows(pages[path])} == ids
             assert f'<span data-count="contracts" class="mono">{len(ids)}</span>' in pages[path]
-            assert f'href="{path}"' in pages["/"] and f'href="{path}"' in pages["/trades/"]
+            link = f'<a href="{path}">'
+            for index in ("/", "/trades/"):  # the lookup line gives the same count as the page
+                line = next(li for li in re.findall(r"<li>.*?</li>", pages[index]) if link in li)
+                assert f'data-count-of="{path}">{len(ids)} rows</span>' in line, (index, path)
+
+
+def test_a_term_bar_is_drawn_from_the_two_read_dates_and_nothing_else(built):
+    """SPEC W15. The test works the positions out again from the record's dates."""
+    _, manifest, pages = built
+    recs = {r["record_id"]: r for r in records()}
+    as_of = date.fromisoformat(next(p for p in manifest["pages"] if p["kind"] == "agency")["as_of"])
+    first, last = date(as_of.year - 1, 1, 1), date(as_of.year + 3, 12, 31)
+    html = pages["/agencies/arlington/"]
+    assert f'<table class="ledger" data-scale="{first} {last}">' in html
+    assert "".join(f"<span>{year}</span>" for year in range(first.year, last.year + 1)) in html
+
+    def at(day):
+        return max(0, min((last - first).days, (day - first).days)) * 180 / (last - first).days
+
+    drawn = 0
+    for rid, _, cells in rows(html):
+        start, end = ((recs[rid].get(name) or {}).get("value") for name in ("term_start", "term_end"))
+        if not start or not end or end < start:  # one row prints a begin date after its end date
+            assert '<td class="bar"></td>' in cells and "<svg" not in cells, rid
+            continue
+        drawn += 1
+        assert f'data-start="{start}" data-end="{end}"' in cells, rid
+        rects = [(kind, float(x), float(w)) for kind, x, w in
+                 re.findall(r'<rect class="(gone|left)" x="([\d.]+)" y="4" width="([\d.]+)" height="8"/>', cells)]
+        left_edge, right_edge = min(x for _, x, _ in rects), max(x + w for _, x, w in rects)
+        want_left, want_right = at(date.fromisoformat(start)), at(date.fromisoformat(end))
+        assert abs(left_edge - want_left) <= 1.6 and abs(right_edge - want_right) <= 1.6, rid  # 1.5 is the least width drawn
+        now = at(as_of)
+        for kind, x, w in rects:  # grey is before the as-of date, ink is after it
+            assert (x + w <= now + 0.11) if kind == "gone" else (x >= now - 0.11), (rid, kind)
+        assert ("left" in {k for k, _, _ in rects}) == (want_right > now + 0.05 or (want_right - want_left < 1.5 and want_left >= now)), rid
+        assert f'<path class="now" d="M{round(now, 1)} 0V16"/>' in cells, rid
+    assert 300 < drawn < len(recs)
+
+
+def test_each_filter_choice_names_the_number_of_rows_it_shows(built):
+    """SPEC W14. tests/browser/filters.js checks the same numbers against what the script shows in a browser."""
+    _, manifest, pages = built
+    recs = records()
+    as_of = date.fromisoformat(next(p for p in manifest["pages"] if p["kind"] == "agency")["as_of"])
+    left = [(date.fromisoformat(r["term_end"]["value"]) - as_of).days if (r.get("term_end") or {}).get("value") else None
+            for r in recs]
+    html = pages["/agencies/arlington/"]
+    choices = dict(re.findall(r'<option value="([^"]+)">[^<]*\((\d+)\)</option>', html))
+    want = {"open": sum(d is not None and d >= 0 for d in left), "passed": sum(d is not None and d < 0 for d in left),
+            "none": sum(d is None and not r["trade"]["value"] for d, r in zip(left, recs)),  # replaced below
+            "30": sum(d is not None and 0 <= d <= 30 for d in left), "90": sum(d is not None and 0 <= d <= 90 for d in left),
+            "180": sum(d is not None and 0 <= d <= 180 for d in left)}
+    del want["none"]  # "none" is used by two selects, so it is read per select below
+    for value, n in want.items():
+        assert choices.get(value) == str(n), value
+    end_select = re.search(r'<select name="end">(.*?)</select>', html, flags=re.S).group(1)
+    assert f'<option value="none">No end date read ({sum(d is None for d in left)})</option>' in end_select
+    trade_select = re.search(r'<select name="trade">(.*?)</select>', html, flags=re.S).group(1)
+    assert f'<option value="none">No trade label ({sum(not r["trade"]["value"] for r in recs)})</option>' in trade_select
+    for slug in {t for r in recs for t in r["trade"]["value"]}:
+        assert re.search(rf'<option value="{slug}">[^<]+ \({sum(slug in r["trade"]["value"] for r in recs)}\)</option>', trade_select), slug
+    assert f"<span data-shown>{len(recs)}</span> of {len(recs)} rows shown" in html
+    assert "<form" not in pages["/"] and "<form" not in pages["/trades/hvac/"]  # 10 rows or fewer: no filters
 
 
 def test_page_copy_keeps_the_style_rules(built):
