@@ -9,6 +9,8 @@ import re
 from html.parser import HTMLParser
 
 VOID = {"meta", "link", "br", "img", "input", "path", "rect"}  # path and rect close themselves inside an svg
+INLINE_ONLY = {"p", "h1", "h2", "a", "span", "b", "caption", "label", "button"}
+BLOCK = {"p", "h1", "h2", "ul", "ol", "li", "dl", "div", "section", "table", "form", "figure", "nav", "main", "header", "footer"}
 SPACE = re.compile(r"[ \t\r\n\f]+")
 
 
@@ -77,6 +79,10 @@ class _Reader(HTMLParser):
         names = [name for name, _ in attrs]
         if len(set(names)) != len(names):
             self.problems.append(f"<{tag}> gives an attribute twice")
+        if tag in ("path", "rect") and not self.get_starttag_text().rstrip().endswith("/>"):
+            self.problems.append(f"<{tag}> is never closed")
+        if self.at.tag in INLINE_ONLY and tag in BLOCK:
+            self.problems.append(f"<{tag}> inside <{self.at.tag}>, which a browser moves out")
         node = Node(tag, dict(attrs), self.at)
         self.at.children.append(node)
         if tag not in VOID:

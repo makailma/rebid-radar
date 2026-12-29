@@ -30,6 +30,7 @@ REPO_URL = "https://github.com/makailma/rebid-radar"
 REBID_DAYS = 180
 TRADE_MIN_ROWS = 5
 FILTER_MIN_ROWS = 10  # W14. A table with more rows than this gets filters.
+SILENT_DAYS = 7  # S10. After this many days without an answer from the agency's site, its pages say so.
 BAR_WIDTH = 180  # W15. Width of a term bar, in the drawing's own units and in CSS pixels.
 NOTICE = "This is not a government site. Makai Acquisitions is not part of any city or county."
 WORKING_LINE = "Who holds each city and county contract in Dallas-Fort Worth, what it pays, and when it ends."
@@ -47,9 +48,9 @@ def esc(text) -> str:
     return html.escape(str(text), quote=True)
 
 
-def lines(text: str) -> str:
-    """A quote as printed: one line of the page per line of the cell."""
-    return "<br>".join(esc(line) for line in text.split("\n"))
+def lines(text) -> str:
+    """A quote as printed: one line of the page per line of the cell. A correction may log a number, or nothing."""
+    return "<br>".join(esc(line) for line in ("not stated" if text in (None, "") else str(text)).split("\n"))
 
 
 def long_date(iso: str) -> str:
@@ -59,6 +60,14 @@ def long_date(iso: str) -> str:
 
 def read_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line.strip()]
+
+
+def server_day(text: str | None) -> date | None:
+    """The day in a Last-Modified header, or None when it cannot be read."""
+    try:
+        return parsedate_to_datetime(text).date() if text else None
+    except ValueError:
+        return None
 
 
 # -- what the pages are built from ---------------------------------------------------
@@ -84,24 +93,30 @@ def load(root: Path) -> dict:
             raise BuildError(f"{path.name} holds a record that is not verified")
         source_id = records[0]["source_id"]
         sha = records[0]["source_sha256"]
-        fetch, first, file_date, rows = None, None, None, {}
+        if any(record["source_sha256"] != sha for record in records):
+            raise BuildError(f"{path.name} holds records of two files, and a page gives one date (SPEC V-D12)")
+        fetch, first, dated, rows = None, None, [], {}
         for line in fetches:  # the last time the agency's site answered with this same file, in any run
             if line["source_id"] == source_id and line["sha256"] == sha and line["http_status"] == 200:
                 first, fetch = first or line, line
         if fetch is None:
             raise BuildError(f"no run fetched the file behind {path.name}")
         for manifest in manifests:  # a probe logs its requests under another name than a daily run
-            entry = next((s for s in manifest["sources"] if s["id"] == source_id), {})
+            entry = next((e for e in manifest["sources"] if e["id"] == source_id), {})
             for document in entry.get("documents") or entry.get("requests") or []:
-                if document.get("sha256") == sha:
-                    file_date = document.get("last_modified") or file_date
-                    rows = entry.get("rows") or rows
-        dated = parsedate_to_datetime(file_date).date() if file_date else date.fromisoformat(first["fetched_at"][:10])
+                if document.get("sha256") == sha and server_day(document.get("last_modified")):
+                    dated.append((server_day(document["last_modified"]), document["last_modified"]))
+        for run in daily:  # the row counts of the run that published these records, not of one the verifier held
+            published = json.loads((root / "runs" / run["run_id"] / "checks.json").read_text("utf-8"))["sources"]
+            if any(e["id"] == source_id and e.get("published") for e in published):
+                rows = next(e for e in run["sources"] if e["id"] == source_id).get("rows") or {}
+        day, file_date = min(dated) if dated else (date.fromisoformat(first["fetched_at"][:10]), None)
+        today = date.fromisoformat(last_run["run_id"][:10])
         agencies.append({
             "source_id": source_id, "name": sources[source_id]["agency"], "slug": registers[source_id]["record_prefix"],
             "url": records[0]["source_url"], "records": records, "as_of": fetch["fetched_at"][:10],
             "fetch_run": fetch["run_id"], "file_date": file_date, "rows": rows, "columns": registers[source_id]["columns"],
-            "file_age": (date.fromisoformat(last_run["run_id"][:10]) - dated).days,
+            "file_age": (today - day).days, "silent": (today - date.fromisoformat(fetch["fetched_at"][:10])).days,
             "age_limit": registers[source_id]["update_cycle_days"],
         })
     if not agencies:
@@ -109,7 +124,8 @@ def load(root: Path) -> dict:
     status = json.loads((root / "reviews" / "status.json").read_text("utf-8")) if (root / "reviews" / "status.json").is_file() else {}
     corrections = read_jsonl(root / "data" / "corrections.jsonl") if (root / "data" / "corrections.jsonl").is_file() else []
     waiting = [s["agency"] for s in sources.values() if s.get("status") == "launch" and s["agency"] not in {a["name"] for a in agencies}]
-    return {"agencies": agencies, "trades": trades, "run": last_run, "checks": checks, "status": status,
+    under_review = bool(status) and (status.get("status") != "clear" or "FAIL" in str(status.get("verdict")).upper())  # W12
+    return {"under_review": under_review, "agencies": agencies, "trades": trades, "run": last_run, "checks": checks, "status": status,
             "corrections": corrections, "waiting": sorted(set(waiting))}
 
 
@@ -125,7 +141,7 @@ def is_open(record: dict, as_of: str) -> bool:
 
 
 def in_sentence(name: str) -> str:
-    return name if name.isupper() else name[0].lower() + name[1:]
+    return name if name.split()[0].isupper() else name[0].lower() + name[1:]
 
 
 # -- pieces of a page ---------------------------------------------------------------
@@ -207,7 +223,7 @@ def row(record: dict, agency: dict, with_agency: bool, scale: tuple[date, date])
             f'data-trades="{esc(" ".join(record["trade"]["value"]))}" data-agency="{esc(agency["slug"])}"'
             f'{" class=\"past\"" if left is not None and left < 0 else ""}>{head}'
             + cell(record, "vendor")
-            + f'<td data-field="bid_name">{covers}<span class="meta">{meta}</span></td>'
+            + f'<td data-field="bid_name">{covers} <span class="meta">{meta}</span></td>'
             + amount_cell(record) + date_cell(record, "term_start") + date_cell(record, "term_end")
             + f'<td data-field="days_left" class="mono">{left_text(left)}</td>'
             + term_bar(record, agency["as_of"], scale) + cell(record, "renewals_left")
@@ -215,6 +231,8 @@ def row(record: dict, agency: dict, with_agency: bool, scale: tuple[date, date])
 
 
 def table(pairs: list[tuple[dict, dict]], with_agency: bool, caption: str) -> str:
+    if not pairs:
+        return ""
     scale = scale_for(max(agency["as_of"] for _, agency in pairs))
     years = "".join(f"<span>{year}</span>" for year in range(scale[0].year, scale[1].year + 1))
     head = ("<th>Agency</th>" if with_agency else "") + (
@@ -223,7 +241,7 @@ def table(pairs: list[tuple[dict, dict]], with_agency: bool, caption: str) -> st
         '<th>Renewals left</th><th>Source</th>')
     legend = (f'Yellow marks the amount and the end date as the record prints them. The grey date beside each is the '
               f'date as read. Each bar draws a term from its begin date to its end date on one scale, {scale[0].year} to '
-              f'{scale[1].year}. The red line is the as-of date. A bar that touches an edge runs past it.')
+              f'{scale[1].year}. The red line is the as-of date. A bar that touches an edge starts or ends there, or runs past it.')
     body = "\n".join(row(record, agency, with_agency, scale) for record, agency in pairs)
     return (f'<table class="ledger" data-scale="{scale[0]} {scale[1]}"><caption>{esc(caption)} <span class="legend">{legend}</span>'
             f'</caption>\n<thead><tr>{head}</tr></thead>\n<tbody>\n{body}\n</tbody></table>')
@@ -288,6 +306,9 @@ def stamp(agency: dict) -> str:
         since = "" if agency["file_date"] else "It was first read here "
         file_date += (f' <span class="old">{since or "That is "}{agency["file_age"]} days before the last check. This site marks a '
                       f'file once it is more than {agency["age_limit"]} days old.</span>')
+    if agency["silent"] > SILENT_DAYS:  # S10
+        file_date += (f' <span class="old">The agency\'s site last gave this file {agency["silent"]} days before the last check. '
+                      f'Contracts may have been added or may have ended since.</span>')
     return (f'<div class="stamp"><p class="date mono">Records as of <time datetime="{agency["as_of"]}">'
             f'{long_date(agency["as_of"])}</time>. Run {esc(agency["fetch_run"])}.</p>\n'
             f'<p>Read from the <a href="{esc(agency["url"])}">{esc(agency["name"])} contract list</a>.{file_date} A past '
@@ -303,9 +324,9 @@ def nav_link(href: str, text: str, path: str) -> str:
 def page(data: dict, path: str, title: str, body: str, meta: dict) -> dict:
     status = data["status"]
     banner = ""
-    if status.get("status") == "under review":
-        banner = (f'<p class="banner">Under review. A review of this site\'s records on {long_date(status["since"])} '
-                  f'did not pass. <a href="/proof/">See the proof page</a>.</p>\n')
+    if data["under_review"]:
+        on = f'on {long_date(status["since"])} ' if status.get("since") else ""
+        banner = (f'<p class="banner">Under review. A review of this site\'s records {on}did not pass. <a href="/proof/">See the proof page</a>.</p>\n')
     script = '<script src="/filter.js" defer></script>\n' if '<form class="filters"' in body else ""
     first = "".join(nav_link(href, text, path) for href, text in (
         ("/agencies/", "Agencies"), ("/trades/", "Trades"), ("/rebids/", "Rebid calendar")))
@@ -339,7 +360,7 @@ files are public: <a href="{REPO_URL}">{REPO_URL.split("//")[1]}</a>.</p>
 </body>
 </html>
 """
-    return {"path": path, "html": doc, **meta}
+    return {"path": path, "title": title, "html": doc, **meta}
 
 
 # -- the pages ----------------------------------------------------------------------
@@ -379,7 +400,7 @@ def agency_page(data: dict, agency: dict) -> dict:
             f'{missing}{stamp(agency)}\n' + filters(data, [(r, agency) for r in records], True, "As printed in the list")
             + table([(r, agency) for r in records], False, f'{agency["name"]} contract list, every row read.'))
     return page(data, f'/agencies/{agency["slug"]}/', f'Who holds {agency["name"]} contracts, and when do they end?', body,
-                {"kind": "agency", "agency": agency["source_id"], "records": [r["record_id"] for r in records],
+                {"kind": "agency", "records": [r["record_id"] for r in records],
                  "counts": {"contracts": len(records), "open": len(still_open)}, "as_of": agency["as_of"],
                  "run_id": agency["fetch_run"]})
 
@@ -401,7 +422,7 @@ def trade_page(data: dict, trade: dict, pairs: list[tuple[dict, dict]]) -> dict:
             + "".join(stamp(a) for a in {a["source_id"]: a for _, a in pairs}.values()) + "\n"
             + filters(data, pairs, False, "By end date, as listed here") + table(pairs, True, f"{name}: every matching row."))
     return page(data, f'/trades/{trade["slug"]}/', question,
-                body, {"kind": "trade", "trade": trade["slug"], "records": [r["record_id"] for r, _ in pairs],
+                body, {"kind": "trade", "records": [r["record_id"] for r, _ in pairs],
                        "counts": {"contracts": len(pairs), "open": len(still_open)}, "as_of": as_of,
                        "run_id": max(a["fetch_run"] for _, a in pairs)})
 
@@ -411,7 +432,7 @@ def rebid_page(data: dict, pairs: list[tuple[dict, dict]]) -> dict:
     until = (date.fromisoformat(as_of) + timedelta(days=REBID_DAYS)).isoformat()
     body = (f'<h1>Which Dallas-Fort Worth city contracts end in the next {REBID_DAYS} days?</h1>\n'
             f'<p class="answer">As of {long_date(as_of)}, {count("contracts", len(pairs))} contracts on this site have an '
-            f'end date from that day through {long_date(until)}. A contract whose end date has passed is not listed. '
+            f'end date from that day through {long_date(until)}. A contract whose end date had passed by that day is not listed. '
             f'An end date is when the listed term ends. The record does not say when the agency will take bids again.</p>\n'
             + "".join(stamp(a) for a in data["agencies"]) + "\n" + filters(data, pairs, True, "By end date, as listed here")
             + table(pairs, True, f"Every contract with an end date in the next {REBID_DAYS} days."))
@@ -448,12 +469,13 @@ def figure(image: dict) -> str:
             f'<figcaption>Cropped from page {page} of the <a href="{esc(image["source_url"])}#page={page}">'
             f'{esc(image["agency"])} contract list</a>, fetched {long_date(image["fetched_at"])}. It is '
             f'<a href="#{esc(image["record_id"])}">this row of the table below</a>. Yellow marks the amount. The crop '
-            f'leaves out the columns this site never reads.</figcaption></figure>\n')
+            f'starts after the columns this site never reads, so it leaves out those and the ones before them.</figcaption></figure>\n')
 
 
 def home_page(data: dict, trade_pages: list[dict], rebids: list[tuple[dict, dict]], images: list[dict]) -> dict:
     total = sum(len(a["records"]) for a in data["agencies"])
-    checks = data["checks"]
+    checks, covered = data["checks"], len({a["name"] for a in data["agencies"]})
+    stamps = "".join(stamp(a) for a in data["agencies"]) + "\n"  # the counts above are of every agency's rows
     waiting = f'<p class="note">Not read yet: {esc(", ".join(data["waiting"]))}.</p>\n' if data["waiting"] else ""
     body = (f'<h1>{WORKING_LINE}</h1>\n'
             f'<p class="answer">Free to read. Made for trade contractors who bid on city and county work. Each row is '
@@ -462,36 +484,36 @@ def home_page(data: dict, trade_pages: list[dict], rebids: list[tuple[dict, dict
             + lookup([(f'/agencies/{a["slug"]}/', a["name"], len(a["records"])) for a in data["agencies"]]) + waiting
             + '<h2>Look up by trade</h2>\n' + lookup([(p["path"], p["name"], p["counts"]["contracts"]) for p in trade_pages])
             + f'<p class="note">A trade has a page once {TRADE_MIN_ROWS} rows match it. <a href="/rebids/">The rebid '
-              f'calendar</a> lists every contract by end date.</p>\n</section>\n'
+              f'calendar</a> lists the contracts with an end date in the next {REBID_DAYS} days.</p>\n</section>\n'
               f'<section>\n<h2>Counts today</h2>\n<dl class="tally">'
-              f'<div><dt>Agencies covered</dt><dd>{count("agencies", len(data["agencies"]))}</dd></div>'
+              f'<div><dt>Agencies covered</dt><dd>{count("agencies", covered)}</dd></div>'
               f'<div><dt>Contracts tracked</dt><dd>{count("contracts", total)}</dd></div>'
               f'<div><dt>End date in the next {REBID_DAYS} days</dt><dd>{count("rebids", len(rebids))}</dd></div></dl>\n'
               f'<div class="stamp"><p class="date mono">Last checked <time datetime="{esc(checks["checked_at"])}">'
               f'{long_date(checks["checked_at"])}</time>. Run {esc(checks["run_id"])}. Result: {esc(checks["result"])}.</p>\n'
               f'<p><a href="/proof/">What was checked</a>. <a href="/method/">How the records are read</a>.</p></div>\n'
               f'</section>\n</div>\n' + "".join(figure(image) for image in images)
-            + '<h2>Next 10 contracts by end date</h2>\n'
-            + "".join(stamp(a) for a in {a["source_id"]: a for _, a in rebids[:10]}.values()) + "\n"
-            + table(rebids[:10], True, "")
-            + '\n<p><a href="/rebids/">The full rebid calendar</a></p>\n'
-              '<h2>Awards and renewals found this week</h2>\n<p>None. This site does not read council agendas yet.</p>')
+            + (f'<h2>Next {len(rebids[:10])} contracts by end date</h2>\n{stamps}' + table(rebids[:10], True, "")
+               + '\n<p><a href="/rebids/">The full rebid calendar</a></p>\n' if rebids else stamps)
+            + '<h2>Awards and renewals found this week</h2>\n<p>None. This site does not read council agendas yet.</p>')
     return page(data, "/", "Makai Acquisitions: who holds Dallas-Fort Worth city contracts and when they end", body,
-                {"kind": "home", "records": [r["record_id"] for r, _ in rebids[:10]], "images": [i["path"] for i in images],
-                 "counts": {"agencies": len(data["agencies"]), "contracts": total, "rebids": len(rebids)},
+                {"kind": "home", "records": [r["record_id"] for r, _ in rebids[:10]],
+                 "counts": {"agencies": covered, "contracts": total, "rebids": len(rebids)},
                  "as_of": max(a["as_of"] for a in data["agencies"]), "run_id": checks["run_id"]})
 
 
 def text_pages(data: dict) -> list[dict]:
     checks, run = data["checks"], data["run"]
-    rows = "".join(f'<tr><td class="mono">{esc(k)}</td><td>{esc(v["name"])}</td><td>{esc(v["status"])}</td></tr>'
+    rows = "".join(f'<tr><td data-field="check" class="mono">{esc(k)}</td><td data-field="what">{esc(v["name"])}</td><td data-field="result">{esc(v["status"])}</td></tr>'
                    for k, v in sorted(checks["checks"].items(), key=lambda kv: int(kv[0][1:])))
     status = data["status"]
     review = "No review yet."
     if status:
-        review = (f'Last review: {long_date(status["since"])}, gate {esc(status.get("gate", ""))}, verdict '
-                  f'{esc(status.get("verdict", status.get("status", "")))}. '
-                  f'<a href="{REPO_URL}/blob/main/{esc(status.get("review", "reviews/"))}">Read the review</a>.')
+        parts = [long_date(status["since"])] if status.get("since") else []
+        parts += [f'gate {status["gate"]}'] if status.get("gate") else []
+        parts.append(f'verdict {status.get("verdict") or status.get("status")}')
+        review = (f'Last review: {esc(", ".join(parts))}. '
+                  f'<a href="{REPO_URL}/blob/main/{esc(status.get("review") or "reviews")}">Read the review</a>.')
     proof = (f'<h1>What was checked, and when</h1>\n<p>Last run: <span class="mono">{esc(run["run_id"])}</span>, checked '
              f'{esc(checks["checked_at"])}, result {esc(checks["result"])}. '
              f'<a href="{REPO_URL}/blob/main/runs/{esc(run["run_id"])}/checks.json">The checks file</a>. '
@@ -520,8 +542,10 @@ def text_pages(data: dict) -> list[dict]:
               + "<p>A trade label is computed from words in the bid name. An end date is the one printed in the list. "
                 "This site reports records. It does not say what to bid.</p>")
     fixed = "".join(
-        f'<tr><td class="mono">{esc(c["logged_at"])}</td><td class="mono">{esc(c["record_id"])}</td><td>{esc(c["field"])}</td>'
-        f'<td>{lines(c["value_was"])}</td><td><span class="q">{lines(c["value"])}</span></td><td>{esc(c["cause"])}</td></tr>' for c in data["corrections"])
+        f'<tr><td data-field="logged_at" class="mono">{lines(c["logged_at"])}</td><td data-field="record_id" class="mono">{lines(c["record_id"])}</td>'
+        f'<td data-field="field">{lines(c["field"])}</td><td data-field="value_was">{lines(c["value_was"])}</td>'
+        f'<td data-field="value"><span class="q">{lines(c["value"])}</span></td><td data-field="cause">{lines(c["cause"])}</td></tr>'
+        for c in data["corrections"])
     corrections = (f'<h1>How to report an error</h1>\n<p>Open an issue on <a href="{REPO_URL}/issues">the public repository</a> '
                    f'and name the row\'s contract number and what the record shows. Each correction is logged below.</p>\n'
                    f'<table class="ledger plain"><caption>Corrections to date</caption><thead><tr><th>Logged</th><th>Record</th>'
@@ -576,9 +600,9 @@ def build(root: Path, out: Path) -> dict:
         + "</urlset>\n", encoding="utf-8")
     (out / "llms.txt").write_text(
         f"# Makai Acquisitions: Rebid Radar\n\n> {WORKING_LINE} Read from the agencies' own public records. {NOTICE}\n\n"
-        + "".join(f"- [{p['html'].split('<title>')[1].split('</title>')[0]}]({SITE_URL}{p['path']})\n" for p in pages),
+        + "".join(f"- [{p['title']}]({SITE_URL}{p['path']})\n" for p in pages),
         encoding="utf-8")
-    manifest = {"run_id": data["checks"]["run_id"], "images": images, "pages": [{k: v for k, v in p.items() if k not in ("html", "match")} for p in pages]}
+    manifest = {"run_id": data["checks"]["run_id"], "images": images, "pages": [{k: v for k, v in p.items() if k not in ("html", "title", "name")} for p in pages]}
     (out / "site-manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return manifest
 

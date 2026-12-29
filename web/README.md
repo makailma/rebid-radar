@@ -3,14 +3,15 @@
 Branch m2-site. Not merged, deployed or published before gate G1 closes. STATE.md on main says where G1 stands.
 
 Build: `python -m web.build --out public`. Output is plain files. `public/` is not committed.
+Check: `python -m verify.site --site public`. Exit code 0 means all five page checks passed.
 
 ## Built and tested (tests/test_site.py, tests/test_site_filters.py)
 
 - Pages: `/`, `/agencies/`, `/agencies/arlington/`, `/trades/`, one page per trade with 5 rows or more,
   `/rebids/`, `/method/`, `/proof/`, `/about/`, `/corrections/`.
 - `robots.txt` with the ten named crawlers, `sitemap.xml` with last-modified dates, `llms.txt`.
-- `site-manifest.json`: each page with the record IDs it shows, its counts, its as-of date and run ID. Check V6
-  will read it.
+- `site-manifest.json`: each page with the record IDs it shows, its counts, its as-of date and run ID. The page
+  checks prove it like any page and never trust it.
 - Pages come from data/records/ only. One record that does not say verified stops the build.
 - A wrapped value is shown as its lines. A past end date is shown as passed, never as open.
 - The as-of date is the day the agency's site last answered with the file in use. The file's own date is shown.
@@ -24,7 +25,12 @@ Build: `python -m web.build --out public`. Output is plain files. `public/` is n
 - tests/browser/filters.js runs the filters in a headless browser and works each rule out again from the row's
   own attributes. tests/test_site_filters.py runs it, and skips with a reason where node with the playwright
   package is missing. The GitHub runner does not have it yet, so the daily run skips those two tests.
-- Hooks for check V6: a quote sits in an element with `data-q`, a row carries `data-record`, a count carries
+- Page checks V6, V7, V8, V10 and V11 (verify/site.py, verify/style.py, verify/htmlread.py, SPEC section 5 and
+  V-D11). They share nothing with web/. A change to a heading, a label or a sentence with a number in it needs the
+  same change in verify/site.py. That is on purpose: the check states what the page must say.
+- An agency's file is flagged on every page with its rows once it is older than update_cycle_days (W19). The Arlington
+  file is.
+- Hooks the checks read: a quote sits in an element with `data-q`, a row carries `data-record`, a count carries
   `data-count` or `data-count-of`, a term bar carries `data-start` and `data-end`.
 - Clippings (W18): web/clip.py crops one row from the stored PDF and marks the amount. The home page shows one,
   for the first row of its table. The crop starts right of the two staff columns, so no staff name is in the
@@ -43,15 +49,16 @@ Build: `python -m web.build --out public`. Output is plain files. `public/` is n
 
 ## Next, in this order
 
-1. Checks V6, V7, V8, V10 and V11 in verify/, with the fixtures SPEC.md section 5 names. They read the built
-   pages with their own code and share nothing with web/. The style test in tests/test_site.py is a stand-in
-   for V10 until then.
-2. Clippings for each row on question pages. The home page has its one. Check V11 must draw each clipping
+1. Clippings for each row on question pages. The home page has its one. Check V11 must draw each clipping
    again with PDFium from the manifest entry and compare.
-3. Install playwright in the daily workflow so the browser check runs there too.
-4. JSON-LD for Dataset, FAQPage, BreadcrumbList and Organization (SPEC A9).
-5. The agency guide box (W5) and the how-to-bid box (W2). Each fact needs a stored source first.
-6. A build step in the daily workflow, after the verifier, and V9.
+2. Install playwright in the daily workflow so the browser check runs there too.
+3. JSON-LD for Dataset, FAQPage, BreadcrumbList and Organization (SPEC A9).
+4. The agency guide box (W5) and the how-to-bid box (W2). Each fact needs a stored source first.
+5. A build step in the daily workflow, after the verifier, and V9. The page checks run there, write
+   runs/<run_id>/site-checks.json once, and a failure keeps the last good site up. Decide there how /proof/ shows
+   the page checks, since a page cannot hold the result of its own check.
+6. Before a second agency's list is read: one as-of date per agency on shared pages (SPEC V-D12). V7 fails a page
+   that mixes fetch days until then.
 
 ## Open, needs Makai
 
