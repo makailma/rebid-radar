@@ -1,0 +1,141 @@
+// What a reader sees (SPEC V-D13). Opens the built site in a real browser at four widths, scripts off.
+// Run: node tests/browser/look.js <built site folder> [sheets.json]. sheets.json holds {name: css}: each sheet is tried in place
+// of the site's own. Prints one line per sheet, "<name>: PASS" or "<name>: FAIL" and why. Exits 1 when any fails.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+
+const root = path.resolve(process.argv[2]);
+const sheets = process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3])) : { site: fs.readFileSync(path.join(root, 'style.css'), 'utf8') };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png' };
+const PAGES = [  // up to 78rem, 1248 pixels, a table is a list of rows with a label beside each cell
+  '/', '/agencies/arlington/', '/trades/electrical/', '/method/', '/corrections/', '/proof/'];
+const LABELS = { agency: 'Agency', vendor: 'Supplier', bid_name: 'Covers', amount: 'Amount', term_start: 'Begins', term_end: 'Ends',
+  days_left: 'To end date', renewals_left: 'Renewals left', source: 'Source', logged_at: 'Logged', record_id: 'Record', field: 'Field',
+  value_was: 'Was', value: 'Now, as printed', cause: 'Cause', check: 'Check', what: 'What it checks', result: 'Result' };
+let sheet = '';
+
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split('?')[0]);
+  if (p.endsWith('/')) p += 'index.html';
+  const file = path.join(root, p);
+  if (!file.startsWith(root) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
+  res.end(p === '/style.css' ? sheet : fs.readFileSync(file));
+});
+
+// Runs inside the page. Returns what is wrong with what it shows.
+const look = ({ phone, LABELS }) => {
+  const bad = new Set(), css = (el, part) => getComputedStyle(el, part), box = el => el.getBoundingClientRect();
+  const say = (el, why) => bad.add(`${el.tagName.toLowerCase()}${el.className && el.className.baseVal === undefined ? '.' + el.className : ''} ${why}`);
+  const rgb = text => (text.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number), clear = c => c.length > 3 && c[3] < 1;
+  const light = c => [0.2126, 0.7152, 0.0722].reduce((sum, k, i) => sum + k * ((c[i] / 255) ** 2.2), 0);
+  const behind = el => { for (; el; el = el.parentElement) { const c = rgb(css(el).backgroundColor); if (!clear(c)) return c; } return [255, 255, 255]; };
+  const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+  const yellow = c => !clear(c) && c[0] > 200 && c[1] > 200 && c[2] < 150, red = c => !clear(c) && c[0] > 2 * c[1] && c[0] > 2 * c[2];
+  const near = (a, b, by = 1) => Math.abs(a - b) <= by;
+  const onTop = el => {  // the words are what a reader finds at that place
+    const range = document.createRange(); range.selectNodeContents(el);
+    el.scrollIntoView({ block: 'center' });
+    const r = range.getClientRects()[0], at = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return at && (el.contains(at) || at.contains(el));
+  };
+
+  const notice = document.querySelector('.notice.top');
+  scrollTo(0, 0);
+  if (box(notice).top < 0 || box(notice).top > 5 || box(notice).height < 18 || parseFloat(css(notice).fontSize) < 12) say(notice, 'is not at the top, or too small to read');
+  if (!onTop(notice) || !onTop(document.querySelector('h1'))) say(notice, 'or the heading is covered');
+  if (document.documentElement.scrollWidth > innerWidth) bad.add('the page scrolls sideways');
+  for (const form of document.querySelectorAll('form')) if (form.checkVisibility()) say(form, 'shows with scripts off');
+
+  for (const el of document.body.querySelectorAll('*')) {
+    if (el.closest('form, svg') || (phone && el.closest('thead'))) continue;
+    const s = css(el);
+    for (const part of ['::before', '::after']) {
+      const text = css(el, part).content;
+      const label = phone && part === '::before' && el.closest('td') === el ? `"${el.className === 'bar' ? 'Term' : LABELS[el.dataset.field]}"` : 'none';
+      if (text !== label && !(label === 'none' && ['none', 'normal', '""'].includes(text))) say(el, `has ${text} where ${label} belongs`);
+    }
+    if (el.tagName === 'LI' && !['none', 'decimal'].includes(s.listStyleType)) say(el, 'has words for a marker');
+    if (yellow(rgb(s.backgroundColor)) !== (el.matches('.q, .hl') && !el.closest('tr.past'))) say(el, 'is yellow and should not be, or the other way round');
+    if (!Array.from(el.childNodes).some(n => n.nodeType === 3 && n.data.trim())) continue;
+    for (const node of el.childNodes) for (const word of node.nodeType === 3 ? node.data.matchAll(/[A-Za-z]+/g) : []) {
+      const range = document.createRange(); range.setStart(node, word.index); range.setEnd(node, word.index + word[0].length);
+      const at = Array.from(range.getClientRects());
+      if (at.some(one => one.top > at[0].top + 5)) say(el, `breaks the word ${word[0]} in two`);
+    }
+    const size = parseFloat(s.fontSize), r = box(el);
+    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true }) || r.width < 2 || r.height < 8) say(el, 'is not shown');
+    if (size < 10 || parseFloat(s.lineHeight) < size * 0.99 || parseFloat(s.letterSpacing) < -0.03 * size) say(el, 'is too small or too tight to read');
+    if (clear(rgb(s.color)) || contrast(rgb(s.color), behind(el)) < 3) say(el, 'has the color of its ground');
+    if (red(rgb(s.color)) !== !!el.closest('.stamp .date, .banner')) say(el, 'has the stamp color and should not, or the other way round');
+    if ((s.textTransform !== 'none' && !el.closest('.stamp .date')) || s.fontStyle !== 'normal') say(el, 'is not shown in the case or the face it was written in');
+    if (r.left < -0.5 || r.top + scrollY < -0.5 || (r.right > innerWidth + 0.5 && !el.closest('figure'))) say(el, 'runs off the page');
+    for (let up = el; up; up = up.parentElement) {
+      const u = css(up);
+      if (u.textDecorationLine.includes('line-through')) say(el, 'is struck out');
+      if (up !== document.documentElement && up !== document.body && !up.matches('figure.clip') && (u.overflowX !== 'visible' || u.overflowY !== 'visible')
+        && (up.scrollHeight > up.clientHeight + 1 || up.scrollWidth > up.clientWidth + 1)) say(up, 'cuts what it holds');
+    }
+  }
+
+  for (const table of document.querySelectorAll('table.ledger')) {
+    const rows = Array.from(table.tBodies[0].rows), some = [rows[0], rows[rows.length >> 1], rows[rows.length - 1]], heads = Array.from(table.tHead.rows[0].cells);
+    if (table.tHead.checkVisibility() === phone) say(table, 'shows its headings on a phone, or not at a desk');
+    for (const tr of some) for (const [i, td] of Array.from(tr.cells).entries()) {
+      if (!td.textContent.trim()) continue;
+      if (!onTop(td)) say(td, 'is covered');
+      if (!phone && !(near(box(td).left, box(heads[i]).left) && near(box(td).width, box(heads[i]).width))) say(td, 'is not under its heading');
+      const words = document.createRange(); words.selectNodeContents(td);
+      if (phone && words.getBoundingClientRect().left - box(td).left < 60) say(td, 'does not leave room for its label');
+    }
+    const years = table.querySelector('.years');
+    if (years && !phone) Array.from(years.children).forEach((y, i) => { if (!near(box(y).left, box(years).left + 36 * i)) say(y, 'is not over its year'); });
+    for (const svg of table.querySelectorAll('svg')) {
+      const at = box(svg);
+      if (!near(at.width, 180, 0.1) || !near(at.height, 16, 0.1) || (!phone && !near(at.left, box(years).left))) say(table, 'draws a term bar off its years');
+      for (const shape of svg.children) {
+        const x = Number(shape.getAttribute('x') || shape.getAttribute('d').match(/[\d.]+/)[0]), wide = Number(shape.getAttribute('width') || 0);
+        if (!near(box(shape).left - at.left, x, 0.6) || !near(box(shape).width, wide, 0.6)) say(table, 'draws a part of a term bar off its place');
+        const paint = css(shape), kind = shape.className.baseVal;
+        const ok = { tick: () => light(rgb(paint.stroke)) > 0.3, now: () => red(rgb(paint.stroke)) && parseFloat(paint.strokeWidth) >= 1,
+          gone: () => light(rgb(paint.fill)) > 0.2 && !yellow(rgb(paint.fill)), left: () => light(rgb(paint.fill)) < 0.05 }[kind]();
+        if (!ok || paint.display === 'none' || paint.visibility !== 'visible' || paint.opacity !== '1') say(table, `paints the ${kind} part of a term bar wrong`);
+      }
+    }
+  }
+  return Array.from(bad);
+};
+
+async function wrong(browser, base) {
+  const out = [];
+  for (const width of [1400, 1250, 800, 390]) {
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    for (const at of PAGES) {
+      await page.goto(base + at, { waitUntil: 'load' });
+      out.push(...(await page.evaluate(look, { phone: width <= 1248, LABELS })).map(why => `${at} at ${width}: ${why}`));
+    }
+    await context.close();
+    const live = await browser.newPage({ viewport: { width, height: 900 } });  // and with scripts on, a hidden row is hidden
+    await live.goto(base + '/agencies/arlington/?end=30', { waitUntil: 'load' });
+    const [said, seen] = await live.evaluate(() => [document.querySelector('[data-shown]').textContent,
+      Array.from(document.querySelectorAll('tbody tr')).filter(tr => tr.checkVisibility()).length]);
+    if (said !== String(seen)) out.push(`a filter at ${width}: the page says ${said} rows and shows ${seen}`);
+    await live.close();
+  }
+  return out;
+}
+
+server.listen(0, '127.0.0.1', async () => {
+  const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch();
+  let failed = false;
+  for (const [name, css] of Object.entries(sheets)) {
+    sheet = css;
+    const why = await wrong(browser, base).catch(error => ['stopped: ' + error.message]);
+    failed = failed || why.length > 0;
+    console.log(`${name}: ${why.length ? `FAIL ${why.length}. ${why.slice(0, 6).join(' | ')}` : 'PASS'}`);
+  }
+  await browser.close();
+  server.close();
+  process.exit(failed ? 1 : 0);
+});

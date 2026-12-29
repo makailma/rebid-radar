@@ -33,6 +33,9 @@ registers:
     # The most rows the pipeline may drop for any reason other than the hold-back list. One more and the
     # verifier holds the whole source at its last good records.
     dropped_rows_max: 5
+    # A page flags the file once it is older than this many days (SPEC S9, W19). This is the site's own limit.
+    # The list does not say how often the city replaces it, and every fetch so far returned the same file.
+    update_cycle_days: 90
     # Contract numbers held back from publishing. Each needs a reason. A held-back row is a dropped row.
     # These five print a person's name as the supplier, with no business name. Hard rule 4 says businesses
     # and agencies only. Review 2026-12-27, note N4, left the call to Makai. He said on 2026-12-27: hold them back.

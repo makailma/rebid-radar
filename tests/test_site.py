@@ -1,0 +1,310 @@
+"""The site builder, run on the repo's own verified records. The page checks are in tests/test_verify_site.py."""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+from datetime import date, timedelta
+
+import pdfplumber
+import pytest
+import yaml
+
+from tests.conftest import REPO
+from web import build as site
+from web import clip
+
+SHOWN_FIELDS = ("vendor", "bid_name", "contract_number", "department", "amount", "term_start", "term_end", "renewals_left")
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    out = tmp_path_factory.mktemp("site") / "public"
+    manifest = site.build(REPO, out)
+    pages = {p["path"]: (out / p["path"].strip("/") / "index.html").read_text(encoding="utf-8") for p in manifest["pages"]}
+    return out, manifest, pages
+
+
+def records():
+    path = REPO / "data" / "records" / "arlington-contract-list.jsonl"
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line.strip()]
+
+
+def rows(html):
+    """Each record row as (record ID, the row's other attributes, its cells)."""
+    return re.findall(r'<tr id="[^"]+" data-record="([^"]+)"([^>]*)>(.*?)</tr>', html, flags=re.S)
+
+
+def quoted(cells, name):
+    """The text an element with data-q holds, with its line breaks, or None."""
+    found = re.findall(rf'<span data-q="{name}"[^>]*>(.*?)</span>', cells, flags=re.S)
+    assert len(found) <= 1, name
+    return found[0] if found else None
+
+
+def copy_text(html):
+    """Page copy without record quotes, tags or the stylesheet link."""
+    html = re.sub(r'<span data-q="[^"]*"[^>]*>.*?</span>', " ", html, flags=re.S)
+    html = re.sub(r'<span class="q">.*?</span>', " ", html, flags=re.S)
+    html = re.sub(r'<span class="words">.*?</span>', " ", html, flags=re.S)  # match words from config/trades.yaml
+    return re.sub(r"<[^>]+>", " ", html)
+
+
+def test_every_page_carries_the_notice_and_asks_no_other_site_for_anything(built):
+    out, manifest, pages = built
+    assert {"/", "/agencies/", "/agencies/arlington/", "/trades/", "/rebids/", "/method/", "/proof/", "/about/",
+            "/corrections/"} <= set(pages)
+    under_review = json.loads((REPO / "reviews" / "status.json").read_text("utf-8")).get("status") == "under review"
+    for path, html in pages.items():
+        assert html.count(site.NOTICE) >= 2, path  # top of the page and footer
+        # W14 and W16. The one script is the site's own filter file, and it is there only with a filter form.
+        scripts = re.findall(r"<script[^>]*>", html)
+        assert scripts == (['<script src="/filter.js" defer>'] if '<form class="filters"' in html else []), path
+        assert html.count("<form") == html.count('<form class="filters" hidden '), path  # hidden until the script runs
+        assert "<iframe" not in html and " style=" not in html, path
+        # hard rule 9. An image is on a page only when the manifest lists it, and only the home page has one.
+        assert re.findall(r'<img src="([^"]+)"', html) == ([i["path"] for i in manifest["images"]] if path == "/" else []), path
+        assert html.count("<img") == (len(manifest["images"]) if path == "/" else 0), path
+        assert re.findall(r'<link rel="(\w+)" href="([^"]+)">', html) == [
+            ("canonical", site.SITE_URL + path), ("stylesheet", "/style.css")], path
+        assert len(re.findall(r"<h1>", html)) == 1, path
+        assert 'href="/method/"' in html and 'href="/proof/"' in html and 'href="/corrections/"' in html, path
+        assert ("Under review." in html) == under_review, path  # W12, from the flag as it stands
+        assert not re.search(r"alert|subscri|\$19|per month|a month", copy_text(html), flags=re.I), path  # SPEC A4
+    css = (out / "style.css").read_text(encoding="utf-8")
+    fonts = re.findall(r"url\(([^)]+)\)", css)
+    assert len(fonts) == 4 and "@import" not in css and "http" not in css
+    for url in fonts:
+        assert url.startswith("/fonts/") and (out / url.strip("/")).read_bytes() == (REPO / "web" / url.strip("/")).read_bytes()
+    assert {p.name for p in (out / "fonts").glob("LICENSE*")} == {"LICENSE-source-serif-4.txt", "LICENSE-ibm-plex-mono.txt"}
+
+
+def test_the_agency_page_shows_every_verified_record_once_in_file_order(built):
+    _, manifest, pages = built
+    html, recs = pages["/agencies/arlington/"], records()
+    shown = rows(html)
+    assert [rid for rid, _, _ in shown] == [r["record_id"] for r in recs]
+    meta = next(p for p in manifest["pages"] if p["path"] == "/agencies/arlington/")
+    assert meta["records"] == [r["record_id"] for r in recs] and meta["counts"]["contracts"] == len(recs)
+    assert f'<span data-count="contracts" class="mono">{len(recs)}</span>' in html
+    as_of = date.fromisoformat(meta["as_of"])
+    for (rid, attrs, cells), record in zip(shown, recs):
+        page = record["row"]["page"]
+        assert f'<a href="{record["source_url"]}#page={page}">page {page}</a>' in cells, rid
+        for name in SHOWN_FIELDS:  # every quote, line for line, and nothing where the record has none
+            want = site.lines(record[name]["quote"]) if record.get(name) else None
+            assert quoted(cells, name) == want, (rid, name)
+        assert set(re.findall(r'data-q="(\w+)"', cells)) <= set(SHOWN_FIELDS), rid
+        if "amount" not in record:
+            assert '<td data-field="amount" class="none">not stated</td>' in cells, rid
+        # what the filters read
+        end = (record.get("term_end") or {}).get("value")
+        days = "" if end is None else str((date.fromisoformat(end) - as_of).days)
+        amount = (record.get("amount") or {}).get("value")
+        assert f' data-days="{days}" ' in attrs and f' data-amount="{"" if amount is None else amount}" ' in attrs, rid
+        assert f' data-trades="{" ".join(record["trade"]["value"])}" ' in attrs, rid
+
+
+def test_a_wrapped_value_is_shown_as_its_lines(built):
+    """Review 2026-12-27, finding F1. The page must not join what the list wraps."""
+    html = built[2]["/agencies/arlington/"]
+    assert "Dell/SHI/CDW/Insight/NetSync/E<br>SRI/PTG<br>/Carasoft/CyberOne/Microsoft/U<br>nisys" in html
+    assert "E SRI" not in html and "U nisys" not in html and "NetSync/ESRI" not in html and "/Unisys" not in html
+
+
+def test_a_past_end_date_is_never_called_open(built):
+    _, manifest, pages = built
+    recs = {r["record_id"]: r for r in records()}
+    as_of = date.fromisoformat(next(p for p in manifest["pages"] if p["kind"] == "agency")["as_of"])
+    open_count = 0
+    for rid, attrs, cells in rows(pages["/agencies/arlington/"]):
+        end = (recs[rid].get("term_end") or {}).get("value")
+        left = re.search(r'<td data-field="days_left" class="mono">([^<]+)</td>', cells).group(1)
+        assert ('class="past"' in attrs) == (end is not None and date.fromisoformat(end) < as_of), rid
+        if end is None:
+            assert left == "no end date read", rid
+        elif date.fromisoformat(end) < as_of:
+            assert left == "end date passed", rid
+        else:
+            days = (date.fromisoformat(end) - as_of).days
+            assert left == ("1 day" if days == 1 else f"{days} days"), rid
+            open_count += 1
+    assert f'<span data-count="open" class="mono">{open_count}</span>' in pages["/agencies/arlington/"]
+
+
+def test_the_rebid_calendar_holds_only_end_dates_in_the_next_180_days(built):
+    _, manifest, pages = built
+    recs = {r["record_id"]: r for r in records()}
+    meta = next(p for p in manifest["pages"] if p["path"] == "/rebids/")
+    as_of = date.fromisoformat(meta["as_of"])
+    want = sorted((r["term_end"]["value"], rid) for rid, r in recs.items() if (r.get("term_end") or {}).get("value")
+                  and as_of <= date.fromisoformat(r["term_end"]["value"]) <= as_of + timedelta(days=180))
+    shown = rows(pages["/rebids/"])
+    assert [rid for rid, _, _ in shown] == [rid for _, rid in want] and len(shown) == meta["counts"]["contracts"]
+    assert all("end date passed" not in cells and "past" not in attrs for _, attrs, cells in shown)
+    home = rows(pages["/"])
+    assert [rid for rid, _, _ in home] == [rid for _, rid in want[:10]]
+
+
+def test_a_trade_has_a_page_only_with_five_rows_and_shows_each_matching_row(built):
+    _, manifest, pages = built
+    recs = records()
+    for slug in {t for r in recs for t in r["trade"]["value"]}:
+        ids = {r["record_id"] for r in recs if slug in r["trade"]["value"]}
+        path = f"/trades/{slug}/"
+        if len(ids) < 5:
+            assert path not in pages
+        else:
+            assert {rid for rid, _, _ in rows(pages[path])} == ids
+            assert f'<span data-count="contracts" class="mono">{len(ids)}</span>' in pages[path]
+            link = f'<a href="{path}">'
+            for index in ("/", "/trades/"):  # the lookup line gives the same count as the page
+                line = next(li for li in re.findall(r"<li>.*?</li>", pages[index]) if link in li)
+                assert f'data-count-of="{path}">{len(ids)} rows</span>' in line, (index, path)
+
+
+def test_a_term_bar_is_drawn_from_the_two_read_dates_and_nothing_else(built):
+    """SPEC W15. The test works the positions out again from the record's dates."""
+    _, manifest, pages = built
+    recs = {r["record_id"]: r for r in records()}
+    as_of = date.fromisoformat(next(p for p in manifest["pages"] if p["kind"] == "agency")["as_of"])
+    first, last = date(as_of.year - 1, 1, 1), date(as_of.year + 3, 12, 31)
+    html = pages["/agencies/arlington/"]
+    assert f'<table class="ledger" data-scale="{first} {last}">' in html
+    assert "".join(f"<span>{year}</span>" for year in range(first.year, last.year + 1)) in html
+
+    def at(day):
+        return max(0, min((last - first).days, (day - first).days)) * 180 / (last - first).days
+
+    drawn = 0
+    for rid, _, cells in rows(html):
+        start, end = ((recs[rid].get(name) or {}).get("value") for name in ("term_start", "term_end"))
+        if not start or not end or end < start:  # one row prints a begin date after its end date
+            assert '<td class="bar"></td>' in cells and "<svg" not in cells, rid
+            continue
+        drawn += 1
+        assert f'data-start="{start}" data-end="{end}"' in cells, rid
+        rects = [(kind, float(x), float(w)) for kind, x, w in
+                 re.findall(r'<rect class="(gone|left)" x="([\d.]+)" y="4" width="([\d.]+)" height="8"/>', cells)]
+        left_edge, right_edge = min(x for _, x, _ in rects), max(x + w for _, x, w in rects)
+        want_left, want_right = at(date.fromisoformat(start)), at(date.fromisoformat(end))
+        assert abs(left_edge - want_left) <= 1.6 and abs(right_edge - want_right) <= 1.6, rid  # 1.5 is the least width drawn
+        now = at(as_of)
+        for kind, x, w in rects:  # grey is before the as-of date, ink is after it
+            assert (x + w <= now + 0.11) if kind == "gone" else (x >= now - 0.11), (rid, kind)
+        assert ("left" in {k for k, _, _ in rects}) == (want_right > now + 0.05 or (want_right - want_left < 1.5 and want_left >= now)), rid
+        assert f'<path class="now" d="M{round(now, 1)} 0V16"/>' in cells, rid
+    assert 300 < drawn < len(recs)
+
+
+def test_each_filter_choice_names_the_number_of_rows_it_shows(built):
+    """SPEC W14. tests/browser/filters.js checks the same numbers against what the script shows in a browser."""
+    _, manifest, pages = built
+    recs = records()
+    as_of = date.fromisoformat(next(p for p in manifest["pages"] if p["kind"] == "agency")["as_of"])
+    left = [(date.fromisoformat(r["term_end"]["value"]) - as_of).days if (r.get("term_end") or {}).get("value") else None
+            for r in recs]
+    html = pages["/agencies/arlington/"]
+    choices = dict(re.findall(r'<option value="([^"]+)">[^<]*\((\d+)\)</option>', html))
+    want = {"open": sum(d is not None and d >= 0 for d in left), "passed": sum(d is not None and d < 0 for d in left),
+            "none": sum(d is None and not r["trade"]["value"] for d, r in zip(left, recs)),  # replaced below
+            "30": sum(d is not None and 0 <= d <= 30 for d in left), "90": sum(d is not None and 0 <= d <= 90 for d in left),
+            "180": sum(d is not None and 0 <= d <= 180 for d in left)}
+    del want["none"]  # "none" is used by two selects, so it is read per select below
+    for value, n in want.items():
+        assert choices.get(value) == str(n), value
+    end_select = re.search(r'<select name="end">(.*?)</select>', html, flags=re.S).group(1)
+    assert f'<option value="none">No end date read ({sum(d is None for d in left)})</option>' in end_select
+    trade_select = re.search(r'<select name="trade">(.*?)</select>', html, flags=re.S).group(1)
+    assert f'<option value="none">No trade label ({sum(not r["trade"]["value"] for r in recs)})</option>' in trade_select
+    for slug in {t for r in recs for t in r["trade"]["value"]}:
+        assert re.search(rf'<option value="{slug}">[^<]+ \({sum(slug in r["trade"]["value"] for r in recs)}\)</option>', trade_select), slug
+    assert f"<span data-shown>{len(recs)}</span> of {len(recs)} rows shown" in html
+    assert "<form" not in pages["/"] and "<form" not in pages["/trades/hvac/"]  # 10 rows or fewer: no filters
+
+
+def test_the_clipping_is_the_record_row_without_the_columns_never_read(built):
+    """SPEC W18 and hard rule 4. Read back from the stored file with the test's own steps."""
+    out, manifest, pages = built
+    (image,) = manifest["images"]
+    record = next(r for r in records() if r["record_id"] == image["record_id"])
+    assert image["record_id"] == rows(pages["/"])[0][0]  # the first row of the home table
+    stored = out / image["path"].strip("/")
+    assert hashlib.sha256(stored.read_bytes()).hexdigest() == image["sha256"]
+    assert stored.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert int.from_bytes(stored.read_bytes()[16:20], "big") == image["width"]
+    assert f'<a href="#{record["record_id"]}">this row of the table below</a>' in pages["/"]
+    assert image["source_sha256"] == record["source_sha256"] and image["page"] == record["row"]["page"]
+    x0, top, x1, bottom = image["box"]
+    with pdfplumber.open(REPO / record["source_path"]) as pdf:
+        page = pdf.pages[image["page"] - 1]
+        inside = page.crop((x0, top, x1, bottom)).extract_text()
+        for name in ("bid_name", "vendor", "amount", "renewals_left"):
+            assert record[name]["quote"].replace("\n", " ") in inside.replace("\n", " "), name
+        assert page.crop(image["marked"]["box"]).extract_text().strip() == record["amount"]["quote"]
+        table = page.find_tables()[0]
+        (at,) = [i for i, texts in enumerate(table.extract()) if texts[1] == record["contract_number"]["quote"]]
+        columns = yaml.safe_load((REPO / "config" / "registers.yaml").read_text("utf-8"))["registers"][0]["columns"]
+        fields = [c.get("field") for c in columns for _ in range(c.get("grid_columns", 1))]
+        unread = [(cell, text) for cell, text, field in zip(table.rows[at].cells, table.extract()[at], fields) if not field]
+        assert len(unread) == 2
+        for cell, text in unread:  # a staff column lies wholly outside the crop, and its text is not in the crop
+            assert cell[2] <= x0 + 0.01 or cell[0] >= x1 - 0.01  # the box is stored to a thousandth of a point
+            assert text and text not in inside
+        assert table.rows[at].bbox[1] - 1 <= top and bottom <= table.rows[at].bbox[3] + 1  # one row, not its neighbors
+    assert image["columns"] == ["bid_name", "vendor", "vendor_state", "amount", "origin_date", "term_start", "term_end",
+                                "renewals_left"]
+
+
+def test_no_clipping_is_made_when_the_row_does_not_print_the_records_quotes(tmp_path):
+    """The check that must fail: a record changed after verifying gets no image."""
+    record = records()[0]
+    columns = yaml.safe_load((REPO / "config" / "registers.yaml").read_text("utf-8"))["registers"][0]["columns"]
+    stored = REPO / record["source_path"]
+    assert clip.clip(stored, record, columns, "amount", tmp_path / "good.png") and (tmp_path / "good.png").is_file()
+    for name, quote in (("amount", "$95,000.01"), ("vendor", "Some Other Company"), ("term_end", "9 30 27")):
+        changed = {**record, name: {**record[name], "quote": quote}}
+        assert clip.clip(stored, changed, columns, "amount", tmp_path / f"{name}.png") is None
+        assert not (tmp_path / f"{name}.png").exists()
+    other_page = {**record, "row": {**record["row"], "page": record["row"]["page"] + 1}}
+    assert clip.clip(stored, other_page, columns, "amount", tmp_path / "page.png") is None
+
+
+def test_robots_sitemap_and_llms_files(built):
+    out, manifest, _ = built
+    robots = (out / "robots.txt").read_text(encoding="utf-8")
+    for bot in site.BOTS:
+        assert f"User-agent: {bot}\nAllow: /" in robots
+    sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
+    for page in manifest["pages"]:
+        assert f"<loc>{site.SITE_URL}{page['path']}</loc><lastmod>20" in sitemap
+    assert (out / "llms.txt").read_text(encoding="utf-8").startswith("# Makai Acquisitions")
+
+
+def test_the_banner_follows_the_review_flag(tmp_path):
+    """SPEC W12 and review 2026-12-29, note N12. The banner is up for a FAIL and down once a review clears it."""
+    for name in ("config", "data", "raw", "reviews", "runs"):
+        shutil.copytree(REPO / name, tmp_path / name)
+    flag = tmp_path / "reviews" / "status.json"
+    for status, shown in (("under review", True), ("clear", False)):
+        flag.write_text(json.dumps({"status": status, "since": "2026-12-27", "gate": "G1", "verdict": "FAIL" if shown else
+                                    "PASS", "review": "reviews/2026-12-27.md"}), encoding="utf-8")
+        manifest = site.build(tmp_path, tmp_path / "public")
+        for page in manifest["pages"]:
+            html = (tmp_path / "public" / page["path"].strip("/") / "index.html").read_text(encoding="utf-8")
+            assert ("Under review." in html) == shown, (status, page["path"])
+            assert ('class="banner"' in html) == shown, (status, page["path"])
+
+
+def test_the_build_refuses_a_record_that_is_not_verified(tmp_path):
+    for name in ("config", "data", "reviews", "runs"):
+        shutil.copytree(REPO / name, tmp_path / name)
+    (tmp_path / "raw").symlink_to(REPO / "raw")  # the build reads the fetch dates from raw/index.jsonl
+    path = tmp_path / "data" / "records" / "arlington-contract-list.jsonl"
+    lines = path.read_text(encoding="utf-8").split("\n")
+    lines[0] = json.dumps({**json.loads(lines[0]), "verified": False})
+    path.write_text("\n".join(lines), encoding="utf-8")
+    with pytest.raises(site.BuildError, match="not verified"):
+        site.build(tmp_path, tmp_path / "public")
+    assert not (tmp_path / "public").exists()

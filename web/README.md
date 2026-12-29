@@ -1,0 +1,77 @@
+# web/: the site builder (M2)
+
+Branch m2-site. Not merged, deployed or published before gate G1 closes. STATE.md on main says where G1 stands.
+
+Build: `python -m web.build --out public`. Output is plain files. `public/` is not committed.
+Check: `python -m verify.site --site public`. Exit code 0 means all five page checks passed.
+
+## Built and tested (tests/test_site.py, tests/test_site_filters.py, tests/test_site_look.py, tests/test_verify_site.py)
+
+- Pages: `/`, `/agencies/`, `/agencies/arlington/`, `/trades/`, one page per trade with 5 rows or more,
+  `/rebids/`, `/method/`, `/proof/`, `/about/`, `/corrections/`.
+- `robots.txt` with the ten named crawlers, `sitemap.xml` with last-modified dates, `llms.txt`.
+- `site-manifest.json`: each page with the record IDs it shows, its counts, its as-of date and run ID. The page
+  checks prove it like any page and never trust it.
+- Pages come from data/records/ only. One record that does not say verified stops the build.
+- A wrapped value is shown as its lines. A past end date is shown as passed, never as open.
+- The as-of date is the day the agency's site last answered with the file in use. The file's own date is shown.
+- The "under review" banner shows while reviews/status.json says so.
+- The look (SPEC W16, W17): style.css. Source Serif 4 and IBM Plex Mono, served from web/fonts/ with their
+  license texts. Yellow on the amount and the end date, one stamp color, ruled tables, no cards.
+- Term bars (W15): one drawing per row from its begin and end date, on one scale per table.
+- Filters (W14): filter.js on any table with more than 10 rows. Search, end-date status, trade label, agency
+  once two are read, and row order. A link can carry a filter, such as `/agencies/arlington/?end=90`. With
+  scripts off the form stays hidden and every row shows.
+- tests/browser/filters.js runs the filters in a headless browser and works each rule out again from the row's
+  own attributes. tests/test_site_filters.py runs it, and skips with a reason where node with the playwright
+  package is missing. The GitHub runner does not have it yet, so the daily run skips those two tests.
+- Page checks V6, V7, V8, V10 and V11 (verify/site.py, verify/pages.py, verify/style.py, verify/htmlread.py, SPEC
+  section 5 and V-D11). They share nothing with web/. verify/pages.py holds the approved wording. It writes each page
+  again from the records, and V6 compares that page with the built one, tag by tag and word for word.
+- style.css, filter.js and web/fonts/ are held to one approved SHA-256 each, in verify/pages.py (SPEC V-D13). After an edit,
+  run `node tests/browser/look.js public` and tests/test_site_filters.py, then put the new hash there. look.js opens the
+  pages in a real browser at four widths and reads what shows: the notice, each cell under its heading, each term bar on its
+  years, no text cut, broken, tiny or struck out.
+- **New copy goes in two places: web/ and verify/pages.py.** That is on purpose. A change made in one of them alone
+  fails V6, so no page ships wording that was not approved.
+- An agency's file is flagged on every page with its rows once it is older than update_cycle_days (W19). The Arlington
+  file is. An agency's site that has not answered for 7 days is flagged too (S10).
+- Hooks the checks read: a quote sits in an element with `data-q`, a row carries `data-record`, a count carries
+  `data-count` or `data-count-of`, a term bar carries `data-start` and `data-end`.
+- Clippings (W18): web/clip.py crops one row from the stored PDF and marks the amount. The home page shows one,
+  for the first row of its table. The crop starts right of the two staff columns, so no staff name is in the
+  image. No clipping is made unless exactly one row on the page prints the record's quotes. Each is listed
+  under "images" in site-manifest.json with its box, page, file hash and own hash, for check V11.
+  Pillow is pinned in requirements.txt for it.
+- No page states an alert price or says an alert exists (SPEC A4, Makai 2026-12-29).
+
+## From review 2026-12-29 (PASS WITH NOTES)
+
+- N12, fixed here: the banner test reads reviews/status.json as it stands, and a second test builds with the
+  flag up and with it down. With the review's cleared flag, every test in tests/test_site.py passes.
+- The home page now shows each agency's as-of date and the file's own date above its table.
+- For the site review: a row whose begin date is printed after its end date ("3 1 36") gets no term bar and no
+  countdown from the begin date. Contract 25-0371 is two rows and is never added up.
+
+## Next, in this order
+
+1. Clippings for each row on question pages. The home page has its one. V11 already draws every listed clipping
+   again with PDFium and compares.
+2. Install playwright in the daily workflow so the two browser checks, filters.js and look.js, run there too.
+3. JSON-LD for Dataset, FAQPage, BreadcrumbList and Organization (SPEC A9).
+4. The agency guide box (W5) and the how-to-bid box (W2). Each fact needs a stored source first.
+5. A build step in the daily workflow, after the verifier, and V9. The page checks run there, write
+   runs/<run_id>/site-checks.json once, and a failure keeps the last good site up. Decide there how /proof/ shows
+   the page checks, since a page cannot hold the result of its own check.
+   The page tests take about 5 minutes of processor time, so split them or leave them to a push, not to each daily run.
+   The error rate on /proof/ (W6) needs a field in reviews/status.json, which only the Reviewer writes. The
+   page shows no error rate until then.
+6. Before a second agency's list is read: one as-of date per agency on shared pages (SPEC V-D12). V7 fails a page
+   that mixes fetch days until then. Also: the questions on trade pages and the rebid calendar say "cities", which is wrong
+   once a county is read. Two lists of one agency would give two pages with one name. A count of one reads "1 contracts".
+
+## Open, needs Makai
+
+- /about/ should say who runs the site and from where. The page says only what the repo can back.
+- /corrections/ points to the public repo's issues. A contact address is his to choose.
+- SPEC A4 asks for the alert price on pages. Alerts are not built, so no price is shown yet.
