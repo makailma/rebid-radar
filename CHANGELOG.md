@@ -2,6 +2,24 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-29, 22:30 UTC check: gate G1 closed (Builder)
+
+Failed
+- Nothing failed. Open from the second review, for M2: finding F3 (5 kinds of damage the verifier passes, none in
+  the data) and notes N13 to N18. They are next step 2 in STATE.md.
+
+Passed
+- Run 2026-12-29T1847Z, started by the schedule: a real request to Arlington, HTTP 200, the same file, 339 rows in,
+  333 verified, 6 dropped, V1 to V5 pass, no record changed. Run 2026-12-29T2157Z, by the schedule, read the stored
+  file and passed.
+- G1 run count met on code fb792bb: runs 0042Z (by hand), 0312Z and 1847Z (by the schedule, the last with a real
+  request). No commit touched pipeline/, verify/, config/, the workflows, the requirements or the tests in between.
+- Second review: reviews/2026-12-29.md, PASS WITH NOTES, on main since 03:37 UTC.
+- G1 closed, with 1 failure on the way. Phase M2 is open. Nothing is merged or published yet.
+
+Blocked on Makai
+- Nothing new.
+
 ## 2026-12-29, Driver run of 12:43 UTC: page checks built on branch m2-site (Driver)
 
 Step taken: next step 4, M2 work on the branch while G1 waits. Nothing under pipeline/, verify/ or config/ changed on main.
