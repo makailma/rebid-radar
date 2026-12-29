@@ -1,0 +1,39 @@
+/* The public ledger. Type carries the design. Flat color, ruled tables, no motion. */
+:root { --paper: #f7f4ec; --ink: #1c1b19; --rule: #8a8578; --mark: #fff27a; --stamp: #9a2b1f; }
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body { margin: 0 auto; max-width: 78rem; padding: 1.25rem; text-align: left;
+  font: 1.05rem/1.5 "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif; }
+a { color: var(--ink); text-decoration: underline; text-underline-offset: 0.15em; }
+a:hover, a:focus { background: var(--mark); }
+header, footer { border-bottom: 2px solid var(--ink); padding-bottom: 0.5rem; margin-bottom: 1.5rem; }
+footer { border-bottom: 0; border-top: 2px solid var(--ink); margin-top: 2.5rem; padding-top: 0.75rem; }
+nav a { margin-right: 1.25rem; }
+.name { font-size: 1.25rem; font-weight: 600; margin: 0; }
+.name a { text-decoration: none; }
+.product { font-weight: 400; margin-left: 0.75rem; }
+.notice { font-size: 0.9rem; margin: 0.25rem 0 0.5rem; }
+.banner { border: 2px solid var(--stamp); color: var(--stamp); padding: 0.4rem 0.6rem; }
+h1 { font-size: 1.7rem; line-height: 1.2; max-width: 46rem; margin: 0 0 0.75rem; }
+h2 { font-size: 1.15rem; margin: 2rem 0 0.4rem; border-bottom: 1px solid var(--rule); }
+p, ol, ul { max-width: 46rem; }
+.working { font-size: 1.3rem; }
+.stamp { color: var(--stamp); font-size: 0.92rem; }
+.stamp a { color: var(--stamp); }
+.mono, time { font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.92em; }
+.q { background: var(--mark); }
+td.q { background: none; }
+td.q.mono, td .q { background: var(--mark); }
+.read { color: #55514a; white-space: nowrap; }
+.none { color: #55514a; }
+table.ledger { border-collapse: collapse; width: 100%; font-size: 0.92rem; margin: 1rem 0; }
+table.ledger caption { text-align: left; font-weight: 600; padding: 0.3rem 0; border-top: 2px solid var(--ink); }
+table.ledger th { text-align: left; vertical-align: bottom; border-bottom: 2px solid var(--ink); padding: 0.3rem 0.5rem 0.3rem 0; }
+table.ledger td { vertical-align: top; border-bottom: 1px solid var(--rule); padding: 0.3rem 0.5rem 0.3rem 0; }
+tr:target td { background: var(--mark); }
+@media (max-width: 60rem) {
+  table.ledger, table.ledger tbody, table.ledger tr, table.ledger td { display: block; }
+  table.ledger thead { display: none; }
+  table.ledger tr { border-bottom: 2px solid var(--ink); padding: 0.4rem 0; }
+  table.ledger td { border: 0; padding: 0.1rem 0; }
+}
