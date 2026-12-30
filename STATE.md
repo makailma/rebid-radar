@@ -3,9 +3,9 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-29, by the Builder in the kickoff chat, written at 23:37 UTC. The second review's finding F3
-and notes N13 to N18 are closed on main. Branch m2-site is merged into main: 555 tests pass on the merged code.
-Run 2026-12-29T2328Z, the first on the merged code, passed. Nothing is published. Gate G2 is open.
+Last updated: 2026-12-30, by the Driver, written at 15:02 UTC. Every contract row on the agency page and the trade pages
+now has its printed row from the city's file under it. 594 tests pass. Run 2026-12-30T0138Z passed: 2 of 3 on
+the merged code. Nothing is published. Gate G2 is open. GitHub Pages waits on Makai (B7).
 (Review note N16: this line names the time it was written, never a later one.)
 
 ## Driver status
@@ -14,6 +14,30 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 ## Now
 
+- 2026-12-30, the Driver, on main: a clipping under every contract row, spec first (W18, W21, V11).
+  - All 333 rows have one, cropped from the stored PDF with the amount marked. It sits under its row on the agency page
+    and the five trade pages, and the filters move and hide the two together. The builder could not pin 9 rows at first,
+    for a dash that stands for an empty cell or for a merged cell. It reads both now.
+  - V11 draws each clipping again with the verifier's own PDF reader and compares the pixels. A published row with no
+    clipping fails. The live site built from run 0138Z: 14 pages, V6, V7, V8, V10 and V11 pass. Not deployed.
+  - Five fresh testers then damaged the images, the pages, the data and the browser view on private copies, in about
+    21,000 ways, most of them one changed byte. They filed 27 reports of 24 separate faults. 7 show on today's pages:
+    the clipping was cut on paper, a link to a row left the row under the headings, the table's headings stood over the
+    clippings and named other columns, the page slid sideways on a small phone, nothing said a clipping slides, one row
+    with the city's own yellow read as marked by this site, and the alt texts were alike. All 7 are fixed.
+  - The other faults are in the checks, or in what later data could bring. Fixed, with tests: a mark on a row with no
+    amount, text or megabytes inside an image file, two cells read as one phone number, a key given twice in
+    site-manifest.json, column names the file does not have, a term bar with a size no browser reads, words the file
+    hides under a black box, and a merged, split or repeated row that would have held the whole site back. 16
+    conditions of the checks were loosened one by one on copies. A test failed each time.
+  - Not fixed: 2 in the pipeline and the verifier, which wait for the next change that restarts the count (Next step 2),
+    and 2 that need a second agency's list (web/README.md, item 5).
+- Run 2026-12-30T0138Z, started by the schedule at 01:30 UTC on commit 269db2f: read the stored file, 339 rows in, 333
+  verified, 6 dropped, V1 to V5 pass, the published file is unchanged (1c86e37a). Count of daily runs on the merged
+  code: 2 of 3, 1 of them from the schedule. Today's commits touch nothing that restarts it. At 15:02 UTC the 11:07 UTC
+  start had not come. That is the usual delay (R-17).
+- GitHub Pages is not on for this repo, and the workspace may not reach that setting (HTTP 403 from the proxy, not from
+  GitHub). So the Pages test of R-9 waits on Makai: B7.
 - 2026-12-29, Builder, on main: the second review's finding and notes are closed, spec first (commits 98c2386 and
   55307b6, then 28efcfb).
   - V1: a record's link is one config/sources.yaml lists for its source. V4: the agency is the one
@@ -118,7 +142,7 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
   - Faults in the site builder that today's data does not show and later data could, all fixed: a short term that had
     ended drew time left, the banner blamed a review that had not failed, a trade page left out an agency that was read.
     The browser check also caught one the Driver had made that day: "Arlington" broken in the middle of the word.
-- Not built yet: V9, a clipping for each row, JSON-LD, the browser checks in the daily workflow, the build step in
+- Not built yet: V9, JSON-LD, the browser checks in the daily workflow, the build step in
   the daily workflow. web/README.md lists them in order. requirements.txt pins Pillow since the merge.
 - Checked at 12:45, 13:05, 13:37, 15:10 and 15:16 UTC on 2026-12-29: no scheduled run since 03:10 UTC. The 11:07 UTC
   start had not come 4 hours later. That is the usual delay (R-17), and the day is not over.
@@ -160,7 +184,7 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 One step per run, in this order:
 
-1. Read the daily runs since 2026-12-29T2328Z. Each is a commit named "run <run_id>: daily, verifier <outcome>".
+1. Read the daily runs since 2026-12-30T0138Z. The count stands at 2 of 3, 1 from the schedule. Each is a commit named "run <run_id>: daily, verifier <outcome>".
    List scheduled runs with `gh api 'repos/makailma/rebid-radar/actions/runs?event=schedule'`.
    - Count 3 straight passing daily runs on the merged code, at least 1 from the schedule. A commit that changes
      pipeline/, verify/verify.py, verify/gridread.py, config/ or the daily workflow starts the count over. A
@@ -169,9 +193,16 @@ One step per run, in this order:
    - No scheduled run for 2 days in a row: write the evidence here and tell Makai the schedule does not fire.
    - If a run failed, read runs/<run_id>/checks.json and fix the cause with a test before anything else. Never
      change a fixture to make a check pass.
-2. M2: test GitHub Pages on this SHA-256 repo with one static page that is not a record page (R-9). Then what
-   web/README.md lists as next: a clipping for each row, the browser checks and the build step in the daily
-   workflow, V9, JSON-LD, the agency guide. New site tests read tests/site_repo/.
+2. M2, one per run, in this order:
+   - Every change that restarts the count goes in together, so it restarts once. Do it now, whatever the count is,
+     because nothing is published before the count is met on the code that ships. It holds: the browser checks, the build
+     step and V9 in the daily workflow (web/README.md, items 1 and 4), and two faults the testers found that today's file
+     does not show. A contract row printed in two parts with a page break between them is published as two contracts:
+     drop a row with no department, contract number and bid name, and check it in the verifier. A staff name that
+     runs past its cell is read into the bid name: fail a row where a letter of a never-read column stands within 3 points
+     of a letter of a read one (the smallest gap today is 8.6). Spec first, a fixture for each.
+   - Once B7 is done, test GitHub Pages on this SHA-256 repo with one static page that is not a record page (R-9).
+   - Then JSON-LD and the agency guide (web/README.md, items 2 and 3). New site tests read tests/site_repo/.
 3. Nothing is published before 3 straight daily runs pass on the merged code and gate G2 closes: every page
    passes V6, V8, V10 and V11, and a site review returns PASS. Do not ask for the site review before the pages
    are final. Carry these review notes into M2:
@@ -195,7 +226,7 @@ It does not prove the contract ended, because a renewal may not be in the file y
 |---|---|---|---|
 | G0 | closed, passed, 2026-12-27 | 0 | 9 sources stored in runs/2026-12-27T0648Z/manifest.json and 9 in runs/2026-12-27T0637Z/manifest.json. Counts below. |
 | G1 | closed, passed, 2026-12-29 | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Fix: commits 1cf593a, 27dbd79, 29001fa, then 872b617 and fb792bb after the Builder's sweep. Second review, 2026-12-29: PASS WITH NOTES, reviews/2026-12-29.md, 0 wrong of 333. Runs on code fb792bb: 2026-12-29T0042Z (by hand), 0312Z (schedule), 1847Z (schedule, real request, HTTP 200). All pass V1 to V5 with 333 verified records. Open from the review, for M2: F3 and notes N13 to N18. |
-| G2 | open | 0 | M2 began 2026-12-29. Pages and five page checks are on main since 2026-12-29, 555 tests pass. Not deployed. Waits on 3 daily runs on the merged code, final pages and a site review. |
+| G2 | open | 0 | M2 began 2026-12-29. Pages and five page checks are on main since 2026-12-29, the clippings since 2026-12-30, 594 tests pass. Not deployed. Waits on 3 daily runs on the merged code (2 passed), GitHub Pages (B7), final pages and a site review. |
 | G3 | not started | 0 | |
 | G4 | not started | 0 | |
 | G5 | not started | 0 | |
@@ -235,6 +266,7 @@ Each item is reported to Makai once. "Reported" holds the date it was reported.
 | B4 | M5 | Create the email service account and enter its key in the repo's secret store. | not yet due |
 | B5 | M6 | Open the payment account, enter its key, supply a business mailing address, and get a short legal read of the terms and disclaimer page. | not yet due |
 | B6 | Done 2026-12-27 | A scheduled task here runs on the project's model. To put the Driver on Opus 5.6, set the project's model to Opus 5.6. This also changes new chats in the project. Done: the Driver run of 2026-12-27 was on it. | 2026-12-26 |
+| B7 | The Pages test (R-9) and later the staging site | Open https://github.com/makailma/rebid-radar/settings/pages. Under "Build and deployment", set Source to "GitHub Actions". Nothing goes live from that alone. | 2026-12-30 |
 
 ## Questions put to Makai
 
@@ -281,6 +313,8 @@ Makai's own accounts. Subscriber data never enters the repo. Everything fetched 
 
 | Date | Choice | Taken | Why |
 |---|---|---|---|
+| 2026-12-30 | Where the clippings show | Under every row of the agency page and the trade pages, not on the rebid calendar. | Hard rule 2 asks for the proof beside the value. Each calendar row is on its agency's page. Cost: 14 MB of images, loaded as the reader comes near. Cheap to undo. |
+| 2026-12-30 | How a clipping names its columns | In words beside each one, not once above the table. | The table's own headings stay on the screen and name other columns. |
 | 2026-12-29 | How the page checks work (branch m2-site) | The verifier holds its own copy of the approved wording and writes each page again. New copy goes in two places, web/ and verify/pages.py. | Rules about numbers alone let a right count stand under a wrong label. Cost: each change of wording is made twice. |
 | 2026-12-29 | Style sheet, script and fonts (branch m2-site) | Each is held to one approved SHA-256. A new one is approved after the browser checks pass. | Rules that read CSS as text missed nearly every damaging edit the testers tried. One comparison replaced about 60 lines. |
 | 2026-12-29 | One page check fails | The whole new site is held and the last good one stays up. | Shared pages count every agency's rows, so one wrong list makes them wrong too. |
@@ -374,8 +408,8 @@ Read from GitHub's docs on 2026-12-26.
   daily run commits every day, which counts. If runs stop, check Actions first.
 - R-12. The Arlington parser stops on any header or table change. That is by design. When Arlington changes
   the file's layout the source holds at its last good records until the parser is updated.
-- R-13. The test step now takes about 90 seconds in every workflow run, because the fixtures run the real file. On
-  branch m2-site the page tests add about 5 minutes. Before the merge, keep them out of the daily run or split them.
+- R-13. Test time in the daily run. The step took 5 minutes 26 seconds on GitHub on 2026-12-29. With the clippings it takes
+  about 15 minutes of processor time here. The job stops at 30. Past 20, split the page tests off the daily run.
 - R-14. One more FAIL at G1 stops the gate until the Reviewer writes a fix plan. The second review will read
   every wrapped field and try its own damage again.
 - R-15. Known limits of the verifier are in SPEC.md V-D10. It trusts the drawn grid of the PDF. A list without
@@ -396,8 +430,9 @@ Read from GitHub's docs on 2026-12-26.
 
 - R-18. Closed on 2026-12-29. At 20 hours between requests, a late run one day made the next morning's run
   skip its request. The wait is 12 hours now and SPEC.md S3a says so.
-- R-19. The verifier is only as good as the damage tried against it. Three sweeps so far: the first Reviewer's
-  ten cases, the Builder's 80, and the second Reviewer's 143, which found 8 more of 5 kinds (F3). Before each review, run a new sweep on a private copy and turn every gap into a fixture.
+- R-19. The verifier is only as good as the damage tried against it. Its sweeps so far: the first Reviewer's
+  ten cases, the Builder's 80, and the second Reviewer's 143, which found 8 more of 5 kinds (F3). The page checks had two on
+  2026-12-29, about 2,000 ways, and one on 2026-12-30, about 21,000. Before each review, run a new sweep on a private copy and turn every gap into a fixture.
   The page checks on branch m2-site had two sweeps on 2026-12-29, about 2,000 cases. A third is due before the G2 review.
 
 ## Model plan

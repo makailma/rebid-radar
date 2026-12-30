@@ -2,6 +2,31 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-30, written 15:02 UTC: a clipping under every contract row (Driver)
+
+Failed
+- 24 faults found by five fresh testers on private copies. 7 showed on today's pages. 20 are fixed. 2 sit in the pipeline
+  and the verifier, and 2 wait for a second agency's list. STATE.md and web/README.md name them.
+- The browser checks were too weak: they passed 28 of 31 style sheets and 9 of 9 scripts that hid or changed a clipping.
+  Now they fail all but 2 sheets, which act only under a pointer or a finger (SPEC V-D13).
+- GitHub Pages could not be tested. It is off for the repo, and the workspace may not reach that setting.
+
+Passed
+- All 333 contract rows show their printed row from the stored file, amount marked, on the agency page and five trade
+  pages. V11 draws each one again with a second PDF reader and compares the pixels.
+- The live site, built from run 2026-12-30T0138Z: 14 pages, V6, V7, V8, V10 and V11 pass. 594 tests pass.
+- Run 2026-12-30T0138Z, from the schedule: 339 rows in, 333 verified, 6 dropped, V1 to V5 pass, no record changed. 2 of 3
+  on the merged code.
+
+Changed
+- SPEC W18, W21, V11, V-D10 and V-D13, before the code. Each clipping names its own columns beside it. A clipping is the
+  row the record names, no longer the one row that matches.
+- One fixture was mended: it put a part with a wrong sum into an image file, so the file could not be read at all. The
+  part is well formed now, and the check still fails it.
+
+Blocked on Makai
+- B7: turn on GitHub Pages for the repo. Steps in STATE.md.
+
 ## 2026-12-29, written 23:37 UTC: first daily run on the merged code passed (Builder)
 
 Failed
