@@ -160,7 +160,7 @@ tests/test_verify_site.py.
 | V8 Site rules | Non-government notice first on every page. No emails or phone numbers. robots.txt and sitemap valid and complete. Pages read with scripts off: every tag and attribute is on a short list, and nothing but the filter form is hidden. The style sheet, the script, the fonts and their licenses are the approved files, by the SHA-256 in verify/pages.py (V-D13). Every link leads somewhere. The review banner follows reviews/status.json (W12). No page speaks of alerts or their price (A4). | A page with the notice removed, and a page holding a phone number. Also a row hidden, a second script, a dead link, a robots.txt that closes a page, a page missing from the sitemap, and a style sheet or script that is not the approved one. |
 | V9 Log complete | Every step has a start and an end event. The manifest's commit is the code that ran. | An events file with one end event removed. |
 | V10 Style lint | No banned word or pattern from the Website section in page copy. Copy is all text a page shows, its title, image texts and labels, and llms.txt. A record quote is exempt only when it is a quote of a published record. No em dashes, emoji, title-case headings or italics for emphasis. At most one bold figure per page. No gradient, blur, shadow or motion in the style sheet. A lint is a floor: V6 holds each page to wording that was read and approved, and this check stops a banned word from being approved by mistake. | One page per banned pattern. |
-| V11 Image provenance | Every image traces to a stored record. Two kinds are accepted: a clipping and a term bar. An image from Makai's upload folder is refused until that folder and its rule are built. A clipping is drawn again from the stored file with PDFium and must match pixel for pixel, with nothing in the file but the picture, down to its bytes. Its crop is one row of the record it names, takes in no column that is never read, and holds no email or phone number. A term bar is worked out again from its record's two dates. The home page shows a clipping whenever its table has a row with an amount. | An image with no provenance entry. Also a clipping of another row, one changed pixel block, a crop that takes in a staff column, a clipping turned by its own metadata, and a term bar drawn too long. |
+| V11 Image provenance | Every image traces to a stored record. Two kinds are accepted: a clipping and a term bar. An image from Makai's upload folder is refused until that folder and its rule are built. A clipping is drawn again from the stored file with PDFium and must match pixel for pixel, with nothing in the file but the picture, down to its bytes. Its crop is one row of the record it names, takes in no column that is never read, and holds no email or phone number. Its amount is marked, and nothing is when the record has none. Every published record of a contract list has one clipping, no more, and it sits under its row on the agency's page and on each trade page that shows the row (W21). A term bar is worked out again from its record's two dates. The home page shows a clipping whenever its table has a row with an amount. | An image with no provenance entry. Also a clipping of another row, one changed pixel block, a crop that takes in a staff column, a clipping turned by its own metadata, and a term bar drawn too long. Also a row with no clipping under it, two clippings changed over, and a mark on a row that has no amount. |
 
 Verifier design:
 
@@ -277,12 +277,17 @@ and `/alerts/` once M5 starts.
 - W16. Type is Source Serif 4 for text and IBM Plex Mono for amounts, dates and contract numbers, served from
   the site with their SIL Open Font License 1.1 texts beside them. No page asks another site for a font, a
   script, a style or an image.
-- W18. A clipping is one rectangle of one page of a stored file, drawn by the build, with one cell marked in
-  yellow. It is one row of the list. It never takes in a column the register marks as never read, so no staff
-  name reaches an image. It is made only when exactly one row on the page prints the record's quotes, field
-  for field. Each clipping is listed in site-manifest.json with its record, file hash, page, rectangle, marked
-  cell and its own hash, so check V11 can draw it again. The home page shows one clipping of a row of its table. The
-  build takes the first row with an amount that it can pin. The caption says which columns the crop leaves out on its left.
+- W18. A clipping is one rectangle of one page of a stored file, drawn by the build. It is one row of the list, with
+  its amount marked in yellow. A row with no amount read has no mark. It never takes in a column the register marks as
+  never read, so no staff name reaches an image. It is made only when exactly one row on the page prints the record's
+  quotes, field for field. A cell that holds only a dash mark is an empty cell here too (R10). Every published record of
+  a contract list has one. Each is listed in site-manifest.json with its record, file hash, page, rectangle, marked cell
+  and its own hash, so check V11 can draw it again. The home page shows the clipping of the first row of its table that
+  has an amount. Its caption says which columns the crop leaves out on its left.
+- W21. On a question page (W2) and a trade page (W3) the clipping of each contract row sits right under that row and moves
+  and hides with it when a filter is used. The words above the table say what it is and name its columns as the list
+  heads them. The image loads when a reader comes near it. With scripts off a browser loads them all. The rebid calendar
+  has none: each of its rows is on its agency's page.
 - W19. Every page that shows an agency's rows gives the file's own date, or says the agency's site gives none. When
   the file is older than its update_cycle_days (S9), the page says how many days old it was at the last run and
   what the limit is. Numbers of rows read, shown and left out are counts like any other, and V6 checks them.
