@@ -40,6 +40,12 @@ DAMAGED = {
     "hidden rows shown": replaced("  .read { display: block; }\n", "  table.ledger tr { display: block !important; }\n"),
     "the form with scripts off": replaced("[hidden] { display: none !important; }", ""),
     "yellow that is blue": replaced("--mark: #ffe85c", "--mark: #bfe3ff"),
+    "clippings hidden": CSS + "tr.printed img { visibility: hidden; }",
+    "clippings too small to read": replaced("max-width: 60rem; height: auto;", "max-width: 20rem; height: auto;"),
+    "clippings out of shape": replaced("max-width: 60rem; height: auto;", "max-width: 60rem; height: 1rem;"),
+    "clippings cut on a phone": replaced("padding: 0; overflow-x: auto; }", "padding: 0; overflow-x: hidden; }"),
+    "clippings off their rows": replaced("table.ledger tr.printed td { padding: 0 0 0.75rem; }", "table.ledger tr.printed td { padding: 5rem 0 0.75rem; }"),
+    "clippings in other colors": CSS + "tr.printed img { filter: invert(1); }",
     "a list with words for numbers": CSS + 'ol { list-style-type: "Audited. "; }',
 }
 

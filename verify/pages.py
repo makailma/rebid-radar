@@ -29,8 +29,8 @@ CHECK_COLUMNS = {"check": "Check", "what": "What it checks", "result": "Result"}
 # SPEC V-D13. The files that change what a reader sees and cannot be judged as text, each by its SHA-256. An edit to one
 # goes in here once tests/browser/look.js and tests/browser/filters.js pass on it. `sha256sum web/style.css` gives the hash.
 APPROVED = {
-    "style.css": "1af6335ccfb4618fffd6c26f7cb8080c6eb11e0fda241d074e889552a859603c",
-    "filter.js": "bbe6ef83d1f48161fbc3b342c5b89bb7046b941511c898fd0f1bb978998843e5",
+    "style.css": "092bde68f1f28708e20c92bf7845db0998724e87b428ba21ed0c404b6de15131",
+    "filter.js": "f83146faed2560758938ddec5c54a8bd07a826bd2c4466d1b2fe5cec7de02516",
     "fonts/LICENSE-ibm-plex-mono.txt": "37784b44044a4ffd9256702b7c0982c37e5c8887ba90c6dca0479aea93dc898d",
     "fonts/LICENSE-source-serif-4.txt": "5f94c3fd3a23131a417ab5a0c8452de57e70c3cfb9f604d88241f7065ebf9fd9",
     "fonts/ibm-plex-mono-latin-400-normal.woff2": "8e78b2a9c6e08d97f5a6b1a8a3d1fd6859ee314e52eb23e5097e108e41128dbc",
@@ -161,7 +161,14 @@ def row(truth, record: dict, agency: dict, with_agency: bool) -> str:
         plain("renewals_left"), cell("source", f'<a href="{escape(record["source_url"])}#page={page}">page {page}</a>'), "</tr>"))
 
 
-def table(truth, want: dict, caption: str) -> str:
+def under_row(record: dict, clip: dict, columns: int) -> str:
+    """SPEC W21. The row as the file prints it, under its row."""
+    return (f'<tr class="printed"><td colspan="{columns}"><img src="/clips/{escape(record["record_id"])}.png" width="{clip["width"]}" height="{clip["height"]}" '
+            f'loading="lazy" alt="The row above as the file prints it, cropped from page {record["row"]["page"]} of the stored file."></td></tr>')
+
+
+def table(truth, want: dict, caption: str, clips: dict[str, dict] | None = None) -> str:
+    """clips holds each clipping by its record's ID, on a page that shows one under each row."""
     if not want["rows"]:
         return ""
     with_agency = want["kind"] != "agency"
@@ -170,13 +177,20 @@ def table(truth, want: dict, caption: str) -> str:
     heads = {name: f"<th>{head}</th>" for name, head in COLUMNS.items() if with_agency or name != "agency"}
     heads["amount"] = '<th class="num">Amount, as listed</th>'
     heads["bar"] = f'<th class="bar">Term <span class="years mono">{years}</span></th>'
+    about_clips = ""
+    if clips is not None:
+        about_clips = " Under each row is the same row cropped from the stored file. Yellow there marks the amount." + "".join(
+            f' The {escape(agency["name"])} list heads its columns there, left to right: '
+            f'{escape(", ".join(column["name"] for column in truth.crop(agency["source_id"])))}.' for agency in want["agencies"])
     return (f'<table class="ledger" data-scale="{year - 1}-01-01 {year + 3}-12-31"><caption>{escape(caption)} <span class="legend">On a row whose '
             "end date has not passed, yellow marks the amount and the end date as the record prints them. The grey date under a printed date is "
             "that date as read. Each bar draws a term from its "
             f"begin date to its end date on one scale, {year - 1} to {year + 3}. The red line is the as-of date. A bar that touches an edge "
-            "starts or ends there, or runs past it.</span></caption>"
+            f"starts or ends there, or runs past it.{about_clips}</span></caption>"
             f'<thead><tr>{"".join(heads.values())}</tr></thead><tbody>'
-            + "".join(row(truth, record, agency, with_agency) for record, agency in want["rows"]) + "</tbody></table>")
+            + "".join(row(truth, record, agency, with_agency)
+                      + (under_row(record, clips[record["record_id"]], len(heads)) if record["record_id"] in (clips or {}) else "")
+                      for record, agency in want["rows"]) + "</tbody></table>")
 
 
 def filters(truth, want: dict, first_order: str) -> str:
@@ -218,13 +232,14 @@ def plain_table(caption: str, columns: dict, rows: list[tuple]) -> str:
 
 # -- the pages ------------------------------------------------------------------------------------
 
-def home(truth, want: dict, images: list[dict]) -> tuple[str, str]:
+def home(truth, want: dict, clips: dict[str, dict]) -> tuple[str, str]:
     n, checked = want["counts"], truth.checks["checked_at"]
     clip = ""
-    for image in images:
-        record, agency = truth.of[image["record_id"]]
+    first = next((pair for pair in want["rows"] if pair[0].get("amount")), None)  # SPEC W18
+    if first and first[0]["record_id"] in clips:
+        (record, agency), image = first, clips[first[0]["record_id"]]
         page, name = record["row"]["page"], escape(agency["name"])
-        starts_later = truth.registers[agency["source_id"]]["columns"][0].get("field") != image["columns"][0]
+        starts_later = truth.registers[agency["source_id"]]["columns"][0] != truth.crop(agency["source_id"])[0]
         clip = (f'<h2>A row as the file prints it</h2><figure class="clip"><img src="/clips/{record["record_id"]}.png" width="{image["width"]}" '
                 f'height="{image["height"]}" alt="One row of the {name} contract list, cropped from page {page} of the stored file.">'
                 f'<figcaption>Cropped from page {page} of the <a href="{escape(record["source_url"])}#page={page}">{name} contract list</a>, '
@@ -249,7 +264,7 @@ def home(truth, want: dict, images: list[dict]) -> tuple[str, str]:
         "<p>None. This site does not read council agendas yet.</p>")
 
 
-def agency(truth, want: dict) -> tuple[str, str]:
+def agency(truth, want: dict, clips: dict[str, dict]) -> tuple[str, str]:
     (own,), n, name = want["agencies"], want["counts"], escape(want["title"])
     question = f"Who holds {want['title']} contracts, and when do they end?"
     answer = (f'As of {long_date(own["as_of"])}, the {name} contract list shows {count("contracts", n["contracts"])} contracts on this site. '
@@ -263,10 +278,10 @@ def agency(truth, want: dict) -> tuple[str, str]:
     missing = (f'<p>The list has {count("rows_in", n["rows_in"])} contract rows. {count("dropped", n["dropped"])} are not shown here. '
                '<a href="/method/">The method page says why</a>.</p>') if "dropped" in n else ""
     return question, (f'<h1>{escape(question)}</h1><p class="answer">{answer}</p>{missing}{stamp(own)}{filters(truth, want, "As printed in the list")}'
-                      + table(truth, want, f"{want['title']} contract list, every row read."))
+                      + table(truth, want, f"{want['title']} contract list, every row read.", clips))
 
 
-def trade(truth, want: dict) -> tuple[str, str]:
+def trade(truth, want: dict, clips: dict[str, dict]) -> tuple[str, str]:
     n, name = want["counts"], want["title"]
     question = f"Who holds {lower_first(name)} contracts with Dallas-Fort Worth cities, and when do they end?"
     words = next(", ".join(t["match"]) for t in truth.trades if t["name"] == name)
@@ -277,7 +292,7 @@ def trade(truth, want: dict) -> tuple[str, str]:
         f'date on or after that day. Agencies read so far: {escape(read)}.</p><p>A row is on this page when its bid name holds one of these words: '
         f'<span class="words">{escape(words)}</span>. The label is computed from the bid name. It does not say what the contract is. Supply '
         f'contracts are included.</p>{"".join(map(stamp, want["agencies"]))}{filters(truth, want, "By end date, as listed here")}'
-        + table(truth, want, f"{name}: every matching row."))
+        + table(truth, want, f"{name}: every matching row.", clips))
 
 
 def rebids(truth, want: dict) -> tuple[str, str]:
@@ -361,13 +376,13 @@ def about(truth, want: dict) -> tuple[str, str]:
 TEXT = {"/agencies/": agencies, "/trades/": trades, "/method/": method, "/proof/": proof, "/about/": about, "/corrections/": corrections}
 
 
-def page(truth, path: str, images: list[dict]) -> tuple[str, str]:
-    """(title, the whole page) for one path of the site."""
+def page(truth, path: str, clips: dict[str, dict]) -> tuple[str, str]:
+    """(title, the whole page) for one path of the site. clips: what site-manifest.json says of each clipping, by record ID."""
     want = truth.pages[path]
-    if want["kind"] == "home":
-        title, body = home(truth, want, images)
+    if want["kind"] in ("home", "agency", "trade"):
+        title, body = {"home": home, "agency": agency, "trade": trade}[want["kind"]](truth, want, clips)
     else:
-        title, body = {"agency": agency, "trade": trade, "rebids": rebids, "text": TEXT.get(path)}[want["kind"]](truth, want)
+        title, body = (rebids if want["kind"] == "rebids" else TEXT[path])(truth, want)
     return title, frame(truth, path, title, body)
 
 

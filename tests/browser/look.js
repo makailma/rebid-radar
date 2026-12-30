@@ -52,7 +52,7 @@ const look = ({ phone, LABELS }) => {
     const s = css(el);
     for (const part of ['::before', '::after']) {
       const text = css(el, part).content;
-      const label = phone && part === '::before' && el.closest('td') === el ? `"${el.className === 'bar' ? 'Term' : LABELS[el.dataset.field]}"` : 'none';
+      const label = phone && part === '::before' && el.matches('tr:not(.printed) > td') ? `"${el.className === 'bar' ? 'Term' : LABELS[el.dataset.field]}"` : 'none';
       if (text !== label && !(label === 'none' && ['none', 'normal', '""'].includes(text))) say(el, `has ${text} where ${label} belongs`);
     }
     if (el.tagName === 'LI' && !['none', 'decimal'].includes(s.listStyleType)) say(el, 'has words for a marker');
@@ -79,7 +79,7 @@ const look = ({ phone, LABELS }) => {
   }
 
   for (const table of document.querySelectorAll('table.ledger')) {
-    const rows = Array.from(table.tBodies[0].rows), some = [rows[0], rows[rows.length >> 1], rows[rows.length - 1]], heads = Array.from(table.tHead.rows[0].cells);
+    const rows = Array.from(table.tBodies[0].rows).filter(tr => !tr.matches('.printed')), some = [rows[0], rows[rows.length >> 1], rows[rows.length - 1]], heads = Array.from(table.tHead.rows[0].cells);
     if (table.tHead.checkVisibility() === phone) say(table, 'shows its headings on a phone, or not at a desk');
     for (const tr of some) for (const [i, td] of Array.from(tr.cells).entries()) {
       if (!td.textContent.trim()) continue;
@@ -87,6 +87,13 @@ const look = ({ phone, LABELS }) => {
       if (!phone && !(near(box(td).left, box(heads[i]).left) && near(box(td).width, box(heads[i]).width))) say(td, 'is not under its heading');
       const words = document.createRange(); words.selectNodeContents(td);
       if (phone && words.getBoundingClientRect().left - box(td).left < 60) say(td, 'does not leave room for its label');
+    }
+    for (const line of table.querySelectorAll('tr.printed')) {  // a clipping: under its row, whole, and wide enough to read
+      const img = line.querySelector('img'), at = box(img), above = box(line.previousElementSibling), [wide, high] = ['width', 'height'].map(name => Number(img.getAttribute(name)));
+      if (!img.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || at.width < 900 || !near(at.height, at.width * high / wide)) say(line, 'shows its clipping too small or out of shape');
+      if (at.top < above.bottom - 1 || at.top > above.bottom + 16 || !near(at.left, above.left) || at.bottom > box(line).bottom + 1) say(line, 'is not right under its row');
+      if (at.right > innerWidth && !['auto', 'scroll'].includes(css(img.parentElement).overflowX)) say(line, 'cuts its clipping');
+      if (css(img).filter !== 'none' || css(img).objectFit !== 'fill' || css(img).transform !== 'none' || css(img).clipPath !== 'none') say(line, 'changes its clipping');
     }
     const years = table.querySelector('.years');
     if (years && !phone) Array.from(years.children).forEach((y, i) => { if (!near(box(y).left, box(years).left + 36 * i)) say(y, 'is not over its year'); });
@@ -120,7 +127,7 @@ async function wrong(browser, base) {
     await live.goto(base + '/agencies/arlington/?end=30', { waitUntil: 'load' });
     const [said, seen] = await live.evaluate(() => [document.querySelector('[data-shown]').textContent,
       Array.from(document.querySelectorAll('tbody tr')).filter(tr => tr.checkVisibility()).length]);
-    if (said !== String(seen)) out.push(`a filter at ${width}: the page says ${said} rows and shows ${seen}`);
+    if (Number(said) * 2 !== seen) out.push(`a filter at ${width}: the page says ${said} rows and shows ${seen} lines, a row and its clipping each`);
     await live.close();
   }
   return out;

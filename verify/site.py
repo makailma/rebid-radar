@@ -31,7 +31,7 @@ from PIL import Image, ImageChops, ImageDraw
 from verify import gridread, htmlread, style
 from verify import pages as wording
 from verify.pages import APPROVED, HOME_ROWS, NOTICE, REBID_DAYS, REPO, SITE, TRADE_MIN
-from verify.verify import trade_slugs
+from verify.verify import EMPTY_CELL_MARKS, trade_slugs
 
 CHECKS = {"V6": "Page fidelity", "V7": "Freshness", "V8": "Site rules", "V10": "Style lint", "V11": "Image provenance"}
 LISTED = 50  # failures listed per check. The count is always exact.
@@ -42,8 +42,8 @@ ATTRIBUTES = {  # V8. The only tags a page is made of, and the only attributes e
     "html": "lang", "head": "", "meta": "charset name content", "title": "", "link": "rel href", "script": "src defer", "body": "",
     "header": "", "main": "", "footer": "", "section": "", "nav": "aria-label", "div": "", "p": "aria-live", "span":
     "data-q data-count data-count-of data-shown", "a": "href aria-current", "b": "", "br": "", "time": "datetime", "h1": "", "h2": "",
-    "ul": "", "ol": "", "li": "", "dl": "", "dt": "", "dd": "", "figure": "", "figcaption": "", "img": "src width height alt",
-    "table": "data-scale", "caption": "", "thead": "", "tbody": "", "th": "", "td": "data-field",
+    "ul": "", "ol": "", "li": "", "dl": "", "dt": "", "dd": "", "figure": "", "figcaption": "", "img": "src width height alt loading",
+    "table": "data-scale", "caption": "", "thead": "", "tbody": "", "th": "", "td": "data-field colspan",
     "tr": "data-record data-days data-amount data-trades data-agency", "form": "hidden role aria-label", "label": "",
     "input": "type name autocomplete placeholder", "select": "name", "option": "value", "button": "type",
     "svg": "viewbox width height role aria-label data-start data-end", "path": "d", "rect": "x y width height",
@@ -171,6 +171,16 @@ class Truth:
             ((record["trade"]["value"], record["trade"]["matched"]) != (found, matched), "the trade labels are not the ones config/trades.yaml gives now"),
             ((record.get("amount") or {}).get("basis", "as listed") != "as listed", "the heading says the amount is as listed and the record gives another basis"),
         ) if broken]
+
+    def crop(self, source_id: str) -> list[dict]:
+        """The columns a clipping shows: the amount's, and each one beside it up to a column that is never read (SPEC W18)."""
+        columns = self.registers[source_id]["columns"]
+        first = last = next(i for i, column in enumerate(columns) if column.get("field") == "amount")
+        while first and columns[first - 1].get("field"):
+            first -= 1
+        while last + 1 < len(columns) and columns[last + 1].get("field"):
+            last += 1
+        return columns[first:last + 1]
 
     def days(self, record: dict, agency: dict) -> int | None:
         end = (record.get("term_end") or {}).get("value")
@@ -540,7 +550,23 @@ def check_bar(tr_cell, record: dict, as_of: str) -> str | None:
     return None
 
 
-def check_clip(truth: Truth, entry: dict, data: bytes | None) -> str | None:
+class StoredPage:
+    """One page of a stored file, read by the verifier's own reader and drawn once for every clipping made from it."""
+
+    def __init__(self, path: Path, number: int, spans: tuple[int, ...], resolution: int) -> None:
+        self.document = pdfium.PdfDocument(str(path))
+        self.document.init_forms()
+        self.page = self.document[number - 1]
+        self.height, (self.xs, self.ys) = self.page.get_size()[1], gridread.grid_lines(self.page)
+        self.rows = {}  # row number to (its place in the grid, its cells), by the numbering of SPEC R14: no header, no section row
+        for index, cells in enumerate(gridread.read_page(self.page, list(spans))):
+            if index and any(cells[1:]):
+                self.rows[len(self.rows) + 1] = (index, [[] if " ".join(cell) in EMPTY_CELL_MARKS else cell for cell in cells])
+        self.words = self.page.get_textpage()
+        self.picture = self.page.render(scale=resolution / 72).to_pil().convert("RGB")
+
+
+def check_clip(truth: Truth, entry: dict, data: bytes | None, open_page) -> str | None:
     """None when the clipping is the record's row, drawn from the stored file. Otherwise the reason."""
     record, agency = truth.of.get(entry.get("record_id"), (None, None))
     if data is None or hashlib.sha256(data).hexdigest() != entry.get("sha256"):
@@ -557,55 +583,39 @@ def check_clip(truth: Truth, entry: dict, data: bytes | None) -> str | None:
     columns = truth.registers[agency["source_id"]]["columns"]
     spans = [int(column.get("grid_columns", 1)) for column in columns]
     names = [column.get("field") for column in columns]
-    document = pdfium.PdfDocument(str(stored))
-    try:
-        document.init_forms()
-        page = document[record["row"]["page"] - 1]
-        height, (xs, ys) = page.get_size()[1], gridread.grid_lines(page)
-        number, at = 0, None
-        for index, cells in enumerate(gridread.read_page(page, spans)):
-            if index and any(cells[1:]):  # the numbering of SPEC R14: no header, no section row
-                number += 1
-                if number == record["row"]["row"]:
-                    at = index
-                    printed = dict(zip(names, cells))
-        if at is None or any(name and (record[name]["quote"].split("\n") if record.get(name) else []) != printed[name] for name in names):
-            return "the file's row does not print the record's quotes"
-        marked = (entry.get("marked") or {}).get("field")
-        if marked != "amount" or marked not in record:
-            return "the mark is not on the amount"
-        lefts = [sum(spans[:i]) for i in range(len(spans) + 1)]
-        first = last = names.index(marked)
-        while first and names[first - 1]:
-            first -= 1
-        while last + 1 < len(names) and names[last + 1]:
-            last += 1
-        if entry.get("columns") != names[first:last + 1] or set(entry["marked"]) != {"field", "box"}:
-            return "the entry does not name the columns the image shows"
-        top, bottom = height - ys[at], height - ys[at + 1]
-        crop = (xs[lefts[first]], top, xs[lefts[last + 1]], bottom)
-        cell = (xs[lefts[names.index(marked)]], top, xs[lefts[names.index(marked) + 1]], bottom)
-        box, mark = entry.get("box"), entry["marked"].get("box")
-        for said, want in ((box, crop), (mark, cell)):
-            if not isinstance(said, list) or len(said) != 4 or not all(abs(a - b) <= 0.7 for a, b in zip(said, want)):
-                return "the crop is not the record's row, or takes in a column that is never read"
-        inside = page.get_textpage().get_text_bounded(left=box[0], bottom=height - box[3], right=box[2], top=height - box[1])
-        if contacts(inside):
-            return f"the crop holds {contacts(inside)}"
-        scale = entry.get("resolution", 0) / 72
-        if not 300 <= entry.get("resolution", 0) <= 600:
-            return "the image is not drawn at 300 to 600 dots an inch"
-        whole = page.render(scale=scale).to_pil().convert("RGB")
-    finally:
-        document.close()
+    if not 300 <= entry.get("resolution", 0) <= 600:
+        return "the image is not drawn at 300 to 600 dots an inch"
+    page = open_page(stored, record["row"]["page"], tuple(spans), entry["resolution"])
+    at, cells = page.rows.get(record["row"]["row"], (None, []))
+    printed = dict(zip(names, cells))
+    if at is None or any(name and (record[name]["quote"].split("\n") if record.get(name) else []) != printed[name] for name in names):
+        return "the file's row does not print the record's quotes"
+    marked = entry.get("marked")
+    if (marked or {}).get("field") != ("amount" if record.get("amount") else None) or (marked is not None and set(marked) != {"field", "box"}):
+        return "the mark is not on the amount, or the record has no amount to mark"
+    fields = [column["field"] for column in truth.crop(agency["source_id"])]
+    if entry.get("columns") != fields:
+        return "the entry does not name the columns the image shows"
+    height, scale = page.height, entry["resolution"] / 72
+
+    def across(first: str, last: str) -> tuple[float, float, float, float]:
+        """The part of the row from one column to another, in points from the page's top left corner."""
+        left, right = names.index(first), names.index(last) + 1
+        return page.xs[sum(spans[:left])], height - page.ys[at], page.xs[sum(spans[:right])], height - page.ys[at + 1]
+
+    box, mark = entry.get("box"), marked["box"] if marked else None
+    for said, want in ((box, across(fields[0], fields[-1])), *([(mark, across("amount", "amount"))] if marked else [])):
+        if not isinstance(said, list) or len(said) != 4 or not all(abs(a - b) <= 0.7 for a, b in zip(said, want)):
+            return "the crop is not the record's row, or takes in a column that is never read"
+    inside = page.words.get_text_bounded(left=box[0], bottom=height - box[3], right=box[2], top=height - box[1])
+    if contacts(inside):
+        return f"the crop holds {contacts(inside)}"
     parts, at = [], 8  # a PNG is an 8-byte signature, then parts: a 4-byte length, a 4-byte name, the data and a 4-byte sum
     while at < len(data):
         parts.append(data[at + 4:at + 8])
         at += 12 + int.from_bytes(data[at:at + 4], "big")
     if parts[:1] != [b"IHDR"] or parts[-1:] != [b"IEND"] or set(parts[1:-1]) != {b"IDAT"} or at != len(data):
         return "the image file holds more than the picture"
-    corner = [round((mark[0] - box[0]) * scale) + INSET, round((mark[1] - box[1]) * scale) + INSET,
-              round((mark[2] - box[0]) * scale) - INSET, round((mark[3] - box[1]) * scale) - INSET]
     try:
         shown = Image.open(io.BytesIO(data))
         if shown.format != "PNG" or getattr(shown, "n_frames", 1) != 1 or shown.mode != "RGB" or shown.info:
@@ -614,8 +624,10 @@ def check_clip(truth: Truth, entry: dict, data: bytes | None) -> str | None:
         if shown.size != (entry.get("width"), entry.get("height")) or any(abs(a - b) > 1 for a, b in zip(shown.size, sides)):
             return "the image is not the size of its crop"
         left, up = int(box[0] * scale), int(box[1] * scale)
-        want, ink = whole.crop((left, up, left + shown.size[0], up + shown.size[1])), Image.new("RGB", shown.size, "white")
-        ImageDraw.Draw(ink).rectangle(corner, fill=MARK)
+        want, ink = page.picture.crop((left, up, left + shown.size[0], up + shown.size[1])), Image.new("RGB", shown.size, "white")
+        if mark:
+            ImageDraw.Draw(ink).rectangle([round((mark[0] - box[0]) * scale) + INSET, round((mark[1] - box[1]) * scale) + INSET,
+                                           round((mark[2] - box[0]) * scale) - INSET, round((mark[3] - box[1]) * scale) - INSET], fill=MARK)
         if ImageChops.difference(shown, ImageChops.multiply(want, ink)).point(lambda v: 255 if v > 2 else 0).getbbox():
             return "the image is not what the stored file shows there"
     except Exception as exc:
@@ -624,22 +636,43 @@ def check_clip(truth: Truth, entry: dict, data: bytes | None) -> str | None:
 
 
 def check_images(report: Report, truth: Truth, files: dict[str, bytes], pages: dict, images: list[dict]) -> None:
+    opened: dict[tuple, StoredPage] = {}
+
+    def open_page(*key) -> StoredPage:  # the entries run page by page, so the last page is the only one worth keeping
+        if key not in opened:
+            opened.clear()
+            opened[key] = StoredPage(*key)
+        return opened[key]
+
     listed = [str(entry.get("path")) for entry in images]
     used = {image.attrs.get("src") for page in pages.values() for image in page.find("img")}
     for entry in images:
         try:
-            why = check_clip(truth, entry, files.get(str(entry.get("path")).lstrip("/")))
+            why = check_clip(truth, entry, files.get(str(entry.get("path")).lstrip("/")), open_page)
         except Exception as exc:  # a value of the wrong kind, or a page the file does not have
             why = f"the image cannot be checked: {type(exc).__name__}"
         if why:
             report.fail("V11", str(entry.get("path")), why, entry.get("record_id"))
-    if len(set(listed)) != len(listed) or (
-            any("amount" in record for record, _ in truth.pages["/"]["rows"]) and len(listed) != 1):
-        report.fail("V11", "/", f"the home page shows one clipping of a row of its table, and {len(listed)} are listed")
+    if len(set(listed)) != len(listed):
+        report.fail("V11", "site-manifest.json", "a clipping is listed twice")
+    for rid in truth.of:  # SPEC W18
+        if f"/clips/{rid}.png" not in listed:
+            report.fail("V11", "site-manifest.json", "a published row has no clipping", rid)
     for src in used - set(listed):
         report.fail("V11", str(src), "an image with no provenance entry")
     for path, page in pages.items():
-        if any(image.under("figure") is None for image in page.find("img")):
+        want, shown = truth.pages[path], [image.attrs.get("src") for image in page.find("img")]
+        due = [f"/clips/{record['record_id']}.png" for record, _ in want["rows"]] if want["kind"] in ("agency", "trade") else []
+        if want["kind"] == "home":  # SPEC W18. The first row of its table that has an amount
+            due = [f"/clips/{record['record_id']}.png" for record, _ in want["rows"] if record.get("amount")][:1]
+        if shown != due:
+            report.fail("V11", path, "the page does not show the clipping of each row that should have one, in order")
+        lines = page.find("tr")
+        for above, line in zip([None, *lines], lines):
+            for image in line.find("img"):
+                if above is None or image.attrs.get("src") != f"/clips/{above.attrs.get('data-record')}.png":
+                    report.fail("V11", path, "a clipping that is not under its own row", above.attrs.get("data-record") if above else None)
+        if any(image.under("figure") is None and image.under("tr") is None for image in page.find("img")):
             report.fail("V11", path, "an image with no caption")
         drawn = 0
         for tr in page.find("tr", data_record=True):
@@ -682,11 +715,11 @@ def check_site(root: Path, folder: Path) -> dict:
         images = []
         report.fail("V6", "site-manifest.json", "missing, or not a list of pages and images")
 
-    read, due, titles = {}, {}, {}
+    read, due, titles, clips = {}, {}, {}, {str(entry.get("record_id")): entry for entry in images}
     for path in truth.pages:
         name = f"{path.strip('/')}/index.html".lstrip("/")
         try:
-            titles[path], page = wording.page(truth, path, [entry for entry in images if str(entry.get("record_id")) in truth.of])
+            titles[path], page = wording.page(truth, path, clips)
         except Exception as exc:  # an entry in site-manifest.json or a file of the repo lacks what the page must say
             report.fail("V6", path, f"the page cannot be written from the repo's files. {type(exc).__name__}: {exc}")
             titles[path], page = "", ""

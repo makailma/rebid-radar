@@ -63,9 +63,11 @@ def test_every_page_carries_the_notice_and_asks_no_other_site_for_anything(built
         assert scripts == (['<script src="/filter.js" defer>'] if '<form class="filters"' in html else []), path
         assert html.count("<form") == html.count('<form class="filters" hidden '), path  # hidden until the script runs
         assert "<iframe" not in html and " style=" not in html, path
-        # hard rule 9. An image is on a page only when the manifest lists it, and only the home page has one.
-        assert re.findall(r'<img src="([^"]+)"', html) == ([i["path"] for i in manifest["images"]] if path == "/" else []), path
-        assert html.count("<img") == (len(manifest["images"]) if path == "/" else 0), path
+        # hard rule 9. An image is on a page only when the manifest lists it. W18, W21: one on the home page, one under each
+        # row of an agency's page and a trade page, none anywhere else.
+        shown, (page,) = re.findall(r'<img src="([^"]+)"', html), [p for p in manifest["pages"] if p["path"] == path]
+        assert set(shown) <= {i["path"] for i in manifest["images"]} and html.count("<img") == len(shown), path
+        assert shown == [f"/clips/{rid}.png" for rid in page["records"][:1 if path == "/" else None] if page["kind"] in ("home", "agency", "trade")], path
         assert re.findall(r'<link rel="(\w+)" href="([^"]+)">', html) == [
             ("canonical", site.SITE_URL + path), ("stylesheet", "/style.css")], path
         assert len(re.findall(r"<h1>", html)) == 1, path
@@ -224,51 +226,73 @@ def test_each_filter_choice_names_the_number_of_rows_it_shows(built):
     assert "<form" not in pages["/"] and "<form" not in pages["/trades/hvac/"]  # 10 rows or fewer: no filters
 
 
-def test_the_clipping_is_the_record_row_without_the_columns_never_read(built):
-    """SPEC W18 and hard rule 4. Read back from the stored file with the test's own steps."""
+def test_every_clipping_is_its_record_row_without_the_columns_never_read(built):
+    """SPEC W18, W21 and hard rule 4. Read back from the stored file with the test's own steps, for every record."""
     out, manifest, pages = built
-    (image,) = manifest["images"]
-    record = next(r for r in records() if r["record_id"] == image["record_id"])
-    assert image["record_id"] == rows(pages["/"])[0][0]  # the first row of the home table
-    stored = out / image["path"].strip("/")
-    assert hashlib.sha256(stored.read_bytes()).hexdigest() == image["sha256"]
-    assert stored.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
-    assert int.from_bytes(stored.read_bytes()[16:20], "big") == image["width"]
+    recs, images = {r["record_id"]: r for r in records()}, manifest["images"]
+    assert [i["record_id"] for i in images] == list(recs)
+    columns = yaml.safe_load((REPO / "config" / "registers.yaml").read_text("utf-8"))["registers"][0]["columns"]
+    fields = [c.get("field") for c in columns for _ in range(c.get("grid_columns", 1))]
+    unread = [i for i, field in enumerate(fields) if not field]
+    assert len(unread) == 2 and len({r["source_path"] for r in recs.values()}) == 1
+    with pdfplumber.open(REPO / images[0]["source_path"]) as pdf:
+        tables = {n: pdf.pages[n - 1].find_tables()[0] for n in {i["page"] for i in images}}
+        texts = {n: table.extract() for n, table in tables.items()}
+        for image in images:
+            record, stored = recs[image["record_id"]], out / image["path"].strip("/")
+            assert hashlib.sha256(stored.read_bytes()).hexdigest() == image["sha256"]
+            assert int.from_bytes(stored.read_bytes()[16:20], "big") == image["width"]
+            assert image["source_sha256"] == record["source_sha256"] and image["page"] == record["row"]["page"]
+            x0, top, x1, bottom = image["box"]
+            (at,) = [i for i, row in enumerate(tables[image["page"]].rows) if abs(row.bbox[1] - top) < 1 and abs(row.bbox[3] - bottom) < 1]
+            row, printed = tables[image["page"]].rows[at], texts[image["page"]][at]  # one row, not its neighbors
+            for name in ("bid_name", "vendor", "amount", "renewals_left"):
+                text = printed[fields.index(name)] or ""
+                assert (record[name]["quote"] if name in record else "") == ("" if text in ("-", "$-", "(-)") else text), (image["record_id"], name)
+            for i in unread:  # a staff column lies wholly outside the crop
+                assert row.cells[i][2] <= x0 + 0.01 or row.cells[i][0] >= x1 - 0.01  # the box is stored to a thousandth of a point
+            cell = row.cells[fields.index("amount")]
+            assert (image["marked"] is None) == ("amount" not in record)
+            if image["marked"]:
+                assert image["marked"]["field"] == "amount" and all(abs(a - b) < 0.01 for a, b in zip(image["marked"]["box"], cell))
+            assert image["columns"] == ["bid_name", "vendor", "vendor_state", "amount", "origin_date", "term_start", "term_end", "renewals_left"]
+        image = next(i for i in images if i["record_id"] == rows(pages["/"])[0][0])  # the first row of the home table, read whole
+        page, record = pdf.pages[image["page"] - 1], recs[image["record_id"]]
+        inside = page.crop(image["box"]).extract_text()
+        assert all(record[name]["quote"] in inside for name in ("bid_name", "vendor", "amount", "renewals_left"))
+        (staff,) = [t for t in texts[image["page"]] if t[1] == record["contract_number"]["quote"]]
+        assert all(staff[i] and staff[i] not in inside for i in unread)
+    assert sum(i["marked"] is None for i in images) == 4
     assert f'<a href="#{record["record_id"]}">this row of the table below</a>' in pages["/"]
-    assert image["source_sha256"] == record["source_sha256"] and image["page"] == record["row"]["page"]
-    x0, top, x1, bottom = image["box"]
-    with pdfplumber.open(REPO / record["source_path"]) as pdf:
-        page = pdf.pages[image["page"] - 1]
-        inside = page.crop((x0, top, x1, bottom)).extract_text()
-        for name in ("bid_name", "vendor", "amount", "renewals_left"):
-            assert record[name]["quote"].replace("\n", " ") in inside.replace("\n", " "), name
-        assert page.crop(image["marked"]["box"]).extract_text().strip() == record["amount"]["quote"]
-        table = page.find_tables()[0]
-        (at,) = [i for i, texts in enumerate(table.extract()) if texts[1] == record["contract_number"]["quote"]]
-        columns = yaml.safe_load((REPO / "config" / "registers.yaml").read_text("utf-8"))["registers"][0]["columns"]
-        fields = [c.get("field") for c in columns for _ in range(c.get("grid_columns", 1))]
-        unread = [(cell, text) for cell, text, field in zip(table.rows[at].cells, table.extract()[at], fields) if not field]
-        assert len(unread) == 2
-        for cell, text in unread:  # a staff column lies wholly outside the crop, and its text is not in the crop
-            assert cell[2] <= x0 + 0.01 or cell[0] >= x1 - 0.01  # the box is stored to a thousandth of a point
-            assert text and text not in inside
-        assert table.rows[at].bbox[1] - 1 <= top and bottom <= table.rows[at].bbox[3] + 1  # one row, not its neighbors
-    assert image["columns"] == ["bid_name", "vendor", "vendor_state", "amount", "origin_date", "term_start", "term_end",
-                                "renewals_left"]
+
+
+def test_each_clipping_sits_under_its_row_and_the_words_above_name_its_columns(built):
+    """SPEC W21."""
+    _, manifest, pages = built
+    for page in manifest["pages"]:
+        html, count = pages[page["path"]], page["kind"] in ("agency", "trade")
+        under = re.findall(r'<tr id="([^"]+)" data-record=(?:(?!</tr>).)*</tr>\n<tr class="printed"><td colspan="(\d+)"><img src="/clips/([^"]+)\.png"', html, flags=re.S)
+        assert [(a, b) for a, _, b in under] == [(rid, rid) for rid in page["records"] if count], page["path"]
+        heads = len(re.findall("<th[ >]", html))
+        assert {int(n) for _, n, _ in under} == ({heads} if count else set()), page["path"]
+        said = "heads its columns there, left to right: Bid Name, Supplier Name, State, Contract Amt., Contract Origin Date, BEGIN, END, Renewals Remaining."
+        assert (said in html) == count, page["path"]
 
 
 def test_no_clipping_is_made_when_the_row_does_not_print_the_records_quotes(tmp_path):
     """The check that must fail: a record changed after verifying gets no image."""
     record = records()[0]
     columns = yaml.safe_load((REPO / "config" / "registers.yaml").read_text("utf-8"))["registers"][0]["columns"]
-    stored = REPO / record["source_path"]
-    assert clip.clip(stored, record, columns, "amount", tmp_path / "good.png") and (tmp_path / "good.png").is_file()
+    page = clip.open_page(REPO / record["source_path"], record["row"]["page"])
+    assert clip.clip(page, record, columns, tmp_path / "good.png") and (tmp_path / "good.png").is_file()
     for name, quote in (("amount", "$95,000.01"), ("vendor", "Some Other Company"), ("term_end", "9 30 27")):
         changed = {**record, name: {**record[name], "quote": quote}}
-        assert clip.clip(stored, changed, columns, "amount", tmp_path / f"{name}.png") is None
+        assert clip.clip(page, changed, columns, tmp_path / f"{name}.png") is None
         assert not (tmp_path / f"{name}.png").exists()
+    left_out = {name: field for name, field in record.items() if name != "amount"}  # the row prints one, and the record has none
+    assert clip.clip(page, left_out, columns, tmp_path / "none.png") is None
     other_page = {**record, "row": {**record["row"], "page": record["row"]["page"] + 1}}
-    assert clip.clip(stored, other_page, columns, "amount", tmp_path / "page.png") is None
+    assert clip.clip(page, other_page, columns, tmp_path / "page.png") is None
 
 
 def test_robots_sitemap_and_llms_files(built):

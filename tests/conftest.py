@@ -5,6 +5,8 @@ so it is a stable fixture.
 """
 from __future__ import annotations
 
+import copy
+import hashlib
 import json
 import shutil
 import threading
@@ -25,6 +27,51 @@ ARLINGTON_SHA = "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b650
 ARLINGTON_PDF = REPO / "raw" / ARLINGTON_ID / f"{ARLINGTON_SHA}.pdf"
 ARLINGTON_TEXT = REPO / "text" / ARLINGTON_ID / ARLINGTON_SHA
 BASE_RUN = "2026-01-01T0000Z"
+
+
+@pytest.fixture(scope="session", autouse=True)
+def each_clipping_drawn_once():
+    """A built site holds a clipping of all 333 rows, and hundreds of tests build or check one. Each distinct clipping is
+    drawn once and checked once here, by the real code. The same work asked for again gets the same answer."""
+    from verify import site as checks
+    from web import clip
+
+    made, opened, checked = {}, {}, {}
+    real_open, real_clip, real_check = clip.open_page, clip.clip, checks.check_clip
+
+    def of(path) -> tuple:
+        path = Path(path).resolve()
+        return str(path), path.stat().st_mtime_ns, path.stat().st_size
+
+    def clip_once(page, record, columns, out_path):
+        key = (page["of"], page["number"], json.dumps([record, columns], sort_keys=True))
+        if key not in made:
+            if key[:2] not in opened:
+                opened.clear()
+                opened[key[:2]] = real_open(page["path"], page["number"])
+            told = real_clip(opened[key[:2]], record, columns, out_path)
+            made[key] = told, out_path.read_bytes() if told else b""
+        told, drawn = made[key]
+        if told:
+            out_path.write_bytes(drawn)
+        return copy.deepcopy(told)
+
+    def check_once(truth, entry, data, open_page):
+        record, agency = truth.of.get(entry.get("record_id"), (None, None))
+        stored = record and truth.root / record["source_path"]
+        if not stored or not stored.is_file() or data is None:
+            return real_check(truth, entry, data, open_page)
+        key = (of(stored), hashlib.sha256(data).digest(), checks.PHONE.pattern,
+               json.dumps([entry, record, agency["name"], truth.registers[agency["source_id"]]["columns"]], sort_keys=True))
+        if key not in checked:
+            checked[key] = real_check(truth, entry, data, open_page)
+        return checked[key]
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(clip, "open_page", lambda path, number: {"of": of(path), "path": path, "number": number})
+        patch.setattr(clip, "clip", clip_once)
+        patch.setattr(checks, "check_clip", check_once)
+        yield
 
 
 class _Site(BaseHTTPRequestHandler):

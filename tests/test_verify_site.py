@@ -4,6 +4,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import os
 import re
 import shutil
 from pathlib import Path
@@ -12,7 +13,7 @@ import pytest
 import yaml
 from PIL import Image
 
-from tests.conftest import REPO as CODE, SITE_REPO as REPO
+from tests.conftest import ARLINGTON_PDF, REPO as CODE, SITE_REPO as REPO
 from verify import htmlread, style
 from verify import site as checks
 from verify.verify import trade_slugs
@@ -26,7 +27,7 @@ class Case:
 
     def __init__(self, tmp: Path, built: Path):
         self.out, self.root = tmp / "public", tmp / "repo"
-        shutil.copytree(built, self.out)
+        shutil.copytree(built, self.out, copy_function=lambda one, two: os.link(one, two) if one.endswith(".png") else shutil.copy2(one, two))
         self.root.mkdir()
         for name in ("config", "data", "raw", "reviews", "runs"):
             (self.root / name).symlink_to(REPO / name)
@@ -680,8 +681,13 @@ def picture_no_page_shows(case):
 def entry_removed(case):
     case.manifest(lambda m: m["images"].clear())
 
-def clip_path(case) -> Path:
-    return next((case.out / "clips").glob("*.png"))
+def clip_path(case, at: int = 0) -> Path:
+    """The file of one listed clipping, as a private copy. A case shares its other clippings with the built site."""
+    path = case.out / json.loads(case.read("site-manifest.json"))["images"][at]["path"].strip("/")
+    data = path.read_bytes()
+    path.unlink()
+    path.write_bytes(data)
+    return path
 
 def relist(case, change=lambda entry: None) -> None:
     """Lists the image as it now is, so only the drawing itself can give it away."""
@@ -693,7 +699,7 @@ def relist(case, change=lambda entry: None) -> None:
 def digit_painted_over(case):
     path = clip_path(case)
     image = Image.open(path).convert("RGB")
-    image.paste((255, 255, 255), (700, 10, 716, 40))
+    image.paste((255, 255, 255), (700, 35, 716, 65))
     image.save(path)
     relist(case)
 
@@ -702,7 +708,7 @@ def clipping_of_another_row(case):
     path = clip_path(case)
     other = next(r for rid, r in records.items() if rid != path.stem and r["row"]["page"] == records[path.stem]["row"]["page"] and "amount" in r)
     columns = checks.Truth(REPO).registers["arlington-contract-list"]["columns"]
-    made = clip.clip(REPO / other["source_path"], other, columns, "amount", path)
+    made = clip.clip(clip.open_page(REPO / other["source_path"], other["row"]["page"]), other, columns, path)
     relist(case, lambda entry: entry.update(box=made["box"], marked=made["marked"]))
 
 def crop_takes_in_a_staff_column(case):
@@ -760,8 +766,77 @@ def picture_turned_by_its_metadata(case):
 def home_page_without_a_clipping(case):
     text = case.read("/")
     case.edit("/", re.search(r"<h2>A row as the file prints it</h2>\n<figure.*?</figure>\n", text, flags=re.S).group(0), "")
-    shutil.rmtree(case.out / "clips")
-    case.manifest(lambda m: m["images"].clear())
+
+def under(html: str, rid: str) -> str:
+    """The line that holds the clipping under a row."""
+    return re.search(rf'<tr class="printed"><td colspan="\d+"><img src="/clips/{rid}\.png".*?</tr>', html).group(0)
+
+def row_with_no_clipping(case, at: int = 0):
+    """Left out everywhere at once: the page, the list of images and the file."""
+    rid = json.loads(case.read("site-manifest.json"))["images"][at]["record_id"]
+    for path in case.out.rglob("index.html"):
+        text = path.read_text(encoding="utf-8")
+        path.write_text(re.sub(rf'\n<tr class="printed"><td colspan="\d+"><img src="/clips/{rid}\.png".*?</tr>', "", text), encoding="utf-8")
+    (case.out / "clips" / f"{rid}.png").unlink()
+    case.manifest(lambda m: m["images"].pop(at))
+
+def clippings_changed_over(case):
+    text, listed = case.read(ARLINGTON), json.loads(case.read("site-manifest.json"))["images"]
+    case.swap(ARLINGTON, *(under(text, entry["record_id"]) for entry in listed[:2]))
+
+def clipping_files_changed_over(case):
+    """Each entry lists the hash and the size of the file it now has."""
+    one, two = clip_path(case, 0), clip_path(case, 1)
+    first, second = one.read_bytes(), two.read_bytes()
+    one.write_bytes(second)
+    two.write_bytes(first)
+    def change(m):
+        a, b = m["images"][:2]
+        for name in ("sha256", "width", "height"):
+            a[name], b[name] = b[name], a[name]
+    case.manifest(change)
+
+def clipping_of_another_height(case):
+    path = clip_path(case)
+    image = Image.open(path).convert("RGB")
+    image.crop((0, 0, image.size[0], image.size[1] - 8)).save(path)
+    relist(case)
+
+def clipping_above_its_row(case):
+    text = case.read(ARLINGTON)
+    line, one = under(text, rows(text)[0].split('id="')[1].split('"')[0]), rows(text)[0]
+    case.edit(ARLINGTON, one + "\n" + line, line + "\n" + one)
+
+def no_amount(case) -> int:
+    """The place in the list of a clipping whose record has no amount."""
+    have = {r["record_id"] for r in checks.jsonl(REPO / "data" / "records" / "arlington-contract-list.jsonl") if "amount" in r}
+    return next(i for i, entry in enumerate(json.loads(case.read("site-manifest.json"))["images"]) if entry["record_id"] not in have)
+
+def paint(case, at: int, color, box) -> None:
+    path = clip_path(case, at)
+    image = Image.open(path).convert("RGB")
+    image.paste(color, box)
+    image.save(path)
+    case.manifest(lambda m: m["images"][at].update(sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+
+def mark_where_there_is_no_amount(case):
+    at = no_amount(case)
+    paint(case, at, (255, 232, 92), (1800, 5, 1850, 15))
+    case.manifest(lambda m: m["images"][at].update(marked={"field": "amount", "box": m["images"][at]["box"]}))
+
+def yellow_no_entry_names(case):
+    paint(case, no_amount(case), (255, 232, 92), (1800, 5, 1850, 15))
+
+def mark_left_out(case):
+    """The amount is not marked, and the entry says so."""
+    page = clip.open_page(ARLINGTON_PDF, 1)
+    record = checks.jsonl(REPO / "data" / "records" / "arlington-contract-list.jsonl")[0]
+    columns = checks.Truth(REPO).registers["arlington-contract-list"]["columns"]
+    path = clip_path(case)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(clip, "MARK", (255, 255, 255))
+        clip.clip(page, {**record, "action": "another key for the drawing"}, columns, path)
+    relist(case, lambda entry: entry.update(marked=None))
 
 def entry_names_a_staff_column(case):
     case.manifest(lambda m: m["images"][0].update(columns=["agent", "contract_administrator"]))
@@ -814,7 +889,8 @@ FIXTURES = {
     "V11": [picture_with_no_entry, picture_no_page_shows, entry_removed, digit_painted_over, clipping_of_another_row,
             crop_takes_in_a_staff_column, mark_on_another_cell, bar_too_long, bar_with_other_dates, bar_missing, scale_years_wrong,
             drawing_that_is_no_bar, years_wrong_and_no_scale_named, bar_with_no_size, as_of_line_under_the_bar, picture_turned_by_its_metadata,
-            home_page_without_a_clipping, entry_names_a_staff_column, entry_of_another_kind, entry_with_no_resolution,
+            home_page_without_a_clipping, row_with_no_clipping, clippings_changed_over, clipping_files_changed_over, clipping_above_its_row,
+            mark_where_there_is_no_amount, yellow_no_entry_names, mark_left_out, entry_names_a_staff_column, entry_of_another_kind, entry_with_no_resolution,
             clipping_shows_what_the_record_lacks, stored_file_changed],
 }
 
@@ -925,14 +1001,28 @@ REASONS = [  # (check, words in the reason it must give, the damage). One line p
     ("V11", "names no published record", entry(record_id="arlington-none")),
     ("V11", "is not the size of its crop", entry(width=100)),
     ("V11", "300 to 600 dots", entry(resolution=200)),
-    ("V11", "does not name the columns", lambda case: case.manifest(lambda m: m["images"][0]["marked"].update(quote="$9,999,999.00"))),
+    ("V11", "does not name the columns", entry(columns=["bid_name", "vendor"])),
+    ("V11", "the mark is not on the amount", lambda case: case.manifest(lambda m: m["images"][0]["marked"].update(quote="$9,999,999.00"))),
+    ("V11", "the mark is not on the amount", mark_left_out),
+    ("V11", "a published row has no clipping", row_with_no_clipping),
+    ("V11", "the file's row does not print", clipping_shows_what_the_record_lacks),
+    ("V11", "does not show the clipping of each row", clippings_changed_over),
+    ("V11", "does not show the clipping of each row", home_page_without_a_clipping),
+    ("V11", "is not under its own row", clippings_changed_over),
+    ("V11", "is not under its own row", clipping_above_its_row),
+    ("V11", "is not what the stored file shows there", yellow_no_entry_names),
+    ("V11", "is not the size of its crop", clipping_of_another_height),
+    ("V6", "The row above as the file prints it", lambda case: case.edit(ARLINGTON, "The row above as the file prints it", "The amount paid")),
+    ("V6", "loading", lambda case: case.edit(ARLINGTON, ' loading="lazy"', "")),
+    ("V6", "Yellow there marks the amount", lambda case: case.edit("/trades/hvac/", "Yellow there marks the amount.", "Yellow there marks the end date.")),
+    ("V6", "Contract Origin Date", lambda case: case.edit("/trades/hvac/", "Contract Origin Date, BEGIN", "BEGIN, Contract Origin Date")),
     ("V11", "the crop is not the record's row", lambda case: case.manifest(lambda m: m["images"][0]["marked"].update(box=[0, 0, 9, 9]))),
-    ("V11", "2 are listed", lambda case: case.manifest(lambda m: m["images"].append(m["images"][0]))),
+    ("V11", "a clipping is listed twice", lambda case: case.manifest(lambda m: m["images"].append(m["images"][0]))),
     ("V11", "holds more than the picture", image_bytes(lambda data: data + b"Contract administrator: 817-459-6300")),
     ("V11", "holds more than the picture", image_bytes(lambda data: data[:33] + CHUNK + data[33:])),
     ("V11", "is not one plain PNG", grey_image),
     ("V11", "an image with no caption", edit("/", '<figure class="clip">', '<div class="clip">')),
-    ("V11", "an image file no page shows", in_file("index.html", lambda text: re.sub("<img [^>]*>", "", text))),
+    ("V11", "an image file no page shows", in_file("agencies/arlington/index.html", lambda text: re.sub("<img [^>]*>", "", text, count=1))),
 ]
 
 
@@ -1116,7 +1206,13 @@ def amount_that_reads_as_no_number(case):
                                     flag('{"status": "clear", "verdict": "FAIL", "since": "2026-13-29"}', "Under review. A review of this site's records did not pass.", "flag_with_a_date_that_is_none"),
                                     agency_with_no_row_in_the_trade, list_of_one_row, correction_with_little_said, file_the_server_never_dates,
                                     amount_that_reads_as_no_number], ids=lambda f: f.__name__)
-def test_a_right_site_on_changed_data_passes(case, change):
+def test_a_right_site_on_changed_data_passes(case, change, monkeypatch):
+    """The stored file does not print a quote changed here. So a changed row keeps the clipping of the row as it was, and the
+    one reason that names that is let by. Every other reason still fails the site."""
+    was = {r["record_id"]: r for r in checks.jsonl(REPO / "data" / "records" / "arlington-contract-list.jsonl")}
+    draw, check = clip.clip, checks.check_clip
+    monkeypatch.setattr(clip, "clip", lambda page, r, columns, out: draw(page, r, columns, out) or draw(page, was[r["record_id"]], columns, out))
+    monkeypatch.setattr(checks, "check_clip", lambda *of: None if (why := check(*of)) == "the file's row does not print the record's quotes" else why)
     path, says = change(case)
     case.rebuild()
     assert says in case.read(path)

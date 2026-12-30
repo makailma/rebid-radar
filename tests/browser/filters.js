@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 
 const root = path.resolve(process.argv[2]);
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png' };
 const failures = [];
 const check = (ok, what) => { if (!ok) failures.push(what); };
 
@@ -22,11 +22,13 @@ const server = http.createServer((req, res) => {
 const read = page => page.evaluate(() => ({
   shown: document.querySelector('[data-shown]').textContent,
   formVisible: document.querySelector('form.filters').offsetParent !== null,
-  rows: Array.from(document.querySelectorAll('table.ledger tbody tr')).map(tr => ({
+  rows: Array.from(document.querySelectorAll('table.ledger tbody tr[data-record]')).map(tr => ({
     id: tr.id, visible: tr.offsetParent !== null, days: tr.dataset.days, amount: tr.dataset.amount,
     trades: tr.dataset.trades, text: tr.textContent.toLowerCase(),
     vendor: tr.querySelector('[data-q="vendor"]').textContent.toLowerCase(), markup: tr.innerHTML,
+    clip: (at => at && at.matches('.printed') && (at.offsetParent !== null) === (tr.offsetParent !== null) && at.querySelector('img').getAttribute('src'))(tr.nextElementSibling),
   })),
+  lines: document.querySelectorAll('table.ledger tbody tr').length,
   options: Object.fromEntries(Array.from(document.querySelectorAll('form.filters select')).map(s => [s.name,
     Array.from(s.options).map(o => ({ value: o.value, n: (o.textContent.match(/\((\d+)\)$/) || [])[1] }))])),
 }));
@@ -62,6 +64,7 @@ async function agencyPage(browser, base) {
     check(visible.length === want.length && new Set(visible.map(r => r.id)).size === want.length
       && want.every(r => visible.some(v => v.id === r.id)), what + ': shows ' + visible.length + ' rows, should show ' + want.length);
     check(now.shown === String(want.length), what + ': the count line says ' + now.shown + ', should say ' + want.length);
+    check(now.lines === 2 * total && now.rows.every(r => r.clip === `/clips/${r.id}.png`), what + ': a clipping is not under its row, or shows when its row does not');
     check(now.rows.length === total && now.rows.every(r => markup[r.id] === r.markup), what + ': a row was changed or lost');
     if (sorted) check(sorted(visible), what + ': rows are out of order');
     return visible;
@@ -121,8 +124,8 @@ async function scriptsOff(browser, base, total) {
   const page = await context.newPage();
   await page.goto(base + '/agencies/arlington/?end=90', { waitUntil: 'networkidle' });
   check(await page.locator('form.filters').isHidden(), 'scripts off: the form does not show');
-  check(await page.locator('table.ledger tbody tr').count() === total, 'scripts off: every row is on the page');
-  check(await page.locator('table.ledger tbody tr:visible').count() === total, 'scripts off: every row shows');
+  check(await page.locator('table.ledger tbody tr[data-record]').count() === total, 'scripts off: every row is on the page');
+  check(await page.locator('table.ledger tbody tr:visible').count() === 2 * total, 'scripts off: every row and its clipping shows');
   await context.close();
 }
 

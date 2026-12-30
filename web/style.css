@@ -88,6 +88,10 @@ table.ledger th { position: sticky; top: 0; z-index: 1; background: var(--paper)
   padding: 0.4rem 0.9rem 0.4rem 0; border-top: 1px solid var(--ink); border-bottom: 1.5px solid var(--ink);
   font-size: 0.78rem; font-weight: 600; line-height: 1.25; }
 table.ledger td { vertical-align: top; padding: 0.55rem 0.9rem 0.55rem 0; border-bottom: 1px solid var(--rule); }
+/* The row as the file prints it, under its row. On a phone it scrolls sideways like the clipping on the home page. */
+table.ledger tr:has(+ tr.printed) td { border-bottom: 0; }
+table.ledger tr.printed td { padding: 0 0 0.75rem; }
+tr.printed img { display: block; width: 100%; max-width: 60rem; height: auto; }
 table.plain { max-width: 56rem; }
 table.ledger th:last-child, table.ledger td:last-child { padding-right: 0; }
 table.ledger tbody tr:hover td { background: var(--tint); }
@@ -149,6 +153,9 @@ form.filters .shown { margin: 0 0 0.4rem auto; font-size: 0.92rem; }
   td[data-field="days_left"]::before { content: "To end date"; }
   td.bar::before { content: "Term"; }
   td.bar:empty { display: none; }
+  table.ledger tr.printed { padding: 0 0 0.9rem; border-top: 0; }
+  table.ledger tr.printed td { display: block; padding: 0; overflow-x: auto; }
+  tr.printed img { width: 60rem; max-width: none; }
   td[data-field="renewals_left"]::before { content: "Renewals left"; }
   td[data-field="source"]::before { content: "Source"; }
   td[data-field="logged_at"]::before { content: "Logged"; }

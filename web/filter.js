@@ -4,7 +4,7 @@
   var form = document.querySelector("form.filters");
   var body = document.querySelector("table.ledger tbody");
   if (!form || !body) return;
-  var rows = Array.prototype.slice.call(body.rows);
+  var rows = Array.prototype.slice.call(body.querySelectorAll("tr[data-record]"));
   var shown = form.querySelector("[data-shown]");
 
   function number(tr, name) {
@@ -14,6 +14,7 @@
   rows.forEach(function (tr, i) {
     var vendor = tr.querySelector('[data-q="vendor"]');
     tr.at = i;
+    tr.under = tr.nextElementSibling && tr.nextElementSibling.className === "printed" ? tr.nextElementSibling : null;
     tr.text = tr.textContent.toLowerCase();
     tr.vendor = vendor ? vendor.textContent.toLowerCase() : "";
     tr.days = number(tr, "days");
@@ -58,6 +59,10 @@
       tr.hidden = !keeps(tr, f);
       if (!tr.hidden) count += 1;
       body.appendChild(tr);
+      if (tr.under) {  // the row as the file prints it stays under its row
+        tr.under.hidden = tr.hidden;
+        body.appendChild(tr.under);
+      }
     });
     shown.textContent = count;
     var query = ["q", "end", "trade", "agency", "order"].filter(value).map(function (name) {

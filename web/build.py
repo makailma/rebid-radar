@@ -242,7 +242,16 @@ def row(record: dict, agency: dict, with_agency: bool, scale: tuple[date, date])
             + f'<td data-field="source"><a href="{esc(record["source_url"])}#page={page}">page {page}</a></td></tr>')
 
 
-def table(pairs: list[tuple[dict, dict]], with_agency: bool, caption: str) -> str:
+def strip(image: dict | None, columns: int) -> str:
+    """W21. The row under a contract row: the same row as the file prints it."""
+    if not image:
+        return ""
+    return (f'\n<tr class="printed"><td colspan="{columns}"><img src="{esc(image["path"])}" width="{image["width"]}" height="{image["height"]}" '
+            f'loading="lazy" alt="The row above as the file prints it, cropped from page {image["page"]} of the stored file."></td></tr>')
+
+
+def table(pairs: list[tuple[dict, dict]], with_agency: bool, caption: str, clips: dict[str, dict] | None = None) -> str:
+    """clips holds the clipping of each row by record ID, on a page that shows them."""
     if not pairs:
         return ""
     scale = scale_for(max(agency["as_of"] for _, agency in pairs))
@@ -254,7 +263,14 @@ def table(pairs: list[tuple[dict, dict]], with_agency: bool, caption: str) -> st
     legend = (f'On a row whose end date has not passed, yellow marks the amount and the end date as the record prints them. The grey '
               f'date under a printed date is that date as read. Each bar draws a term from its begin date to its end date on one scale, {scale[0].year} to '
               f'{scale[1].year}. The red line is the as-of date. A bar that touches an edge starts or ends there, or runs past it.')
-    body = "\n".join(row(record, agency, with_agency, scale) for record, agency in pairs)
+    if clips:  # W21
+        legend += " Under each row is the same row cropped from the stored file. Yellow there marks the amount."
+        for agency in {a["source_id"]: a for _, a in pairs}.values():
+            shown = next((clips[r["record_id"]]["columns"] for r, a in pairs if a is agency and r["record_id"] in clips), [])
+            names = ", ".join(c["name"] for c in agency["columns"] if c.get("field") in shown)
+            legend += f' The {esc(agency["name"])} list heads its columns there, left to right: {esc(names)}.'
+    wide = 10 if with_agency else 9
+    body = "\n".join(row(record, agency, with_agency, scale) + strip((clips or {}).get(record["record_id"]), wide) for record, agency in pairs)
     return (f'<table class="ledger" data-scale="{scale[0]} {scale[1]}"><caption>{esc(caption)} <span class="legend">{legend}</span>'
             f'</caption>\n<thead><tr>{head}</tr></thead>\n<tbody>\n{body}\n</tbody></table>')
 
@@ -394,7 +410,7 @@ def trade_rows(data: dict, slug: str) -> list[tuple[dict, dict]]:
     return sorted(pairs, key=lambda pair: ((pair[0].get("term_end") or {}).get("value") or "9999", pair[0]["record_id"]))
 
 
-def agency_page(data: dict, agency: dict) -> dict:
+def agency_page(data: dict, agency: dict, clips: dict[str, dict]) -> dict:
     records, still_open = agency["records"], open_rows(agency)
     answer = (f'As of {long_date(agency["as_of"])}, the {esc(agency["name"])} contract list shows '
               f'{count("contracts", len(records))} contracts on this site. {count("open", len(still_open))} have an end '
@@ -412,14 +428,14 @@ def agency_page(data: dict, agency: dict) -> dict:
                    f'<a href="/method/">The method page says why</a>.</p>')
     body = (f'<h1>Who holds {esc(agency["name"])} contracts, and when do they end?</h1>\n<p class="answer">{answer}</p>\n'
             f'{missing}{stamp(agency)}\n' + filters(data, [(r, agency) for r in records], True, "As printed in the list")
-            + table([(r, agency) for r in records], False, f'{agency["name"]} contract list, every row read.'))
+            + table([(r, agency) for r in records], False, f'{agency["name"]} contract list, every row read.', clips))
     return page(data, f'/agencies/{agency["slug"]}/', f'Who holds {agency["name"]} contracts, and when do they end?', body,
                 {"kind": "agency", "records": [r["record_id"] for r in records],
                  "counts": {"contracts": len(records), "open": len(still_open)}, "as_of": agency["as_of"],
                  "run_id": agency["fetch_run"]})
 
 
-def trade_page(data: dict, trade: dict, pairs: list[tuple[dict, dict]]) -> dict:
+def trade_page(data: dict, trade: dict, pairs: list[tuple[dict, dict]], clips: dict[str, dict]) -> dict:
     name = trade["name"]
     read = ", ".join(sorted({a["name"] for a in data["agencies"]}))
     still_open = [r for r, a in pairs if is_open(r, a["as_of"])]
@@ -434,7 +450,7 @@ def trade_page(data: dict, trade: dict, pairs: list[tuple[dict, dict]]) -> dict:
             f'<p>A row is on this page when its bid name holds one of these words: <span class="words">{esc(words)}</span>. The label is computed '
             f'from the bid name. It does not say what the contract is. Supply contracts are included.</p>\n'
             + "".join(stamp(a) for a in {a["source_id"]: a for _, a in pairs}.values()) + "\n"
-            + filters(data, pairs, False, "By end date, as listed here") + table(pairs, True, f"{name}: every matching row."))
+            + filters(data, pairs, False, "By end date, as listed here") + table(pairs, True, f"{name}: every matching row.", clips))
     return page(data, f'/trades/{trade["slug"]}/', question,
                 body, {"kind": "trade", "records": [r["record_id"] for r, _ in pairs],
                        "counts": {"contracts": len(pairs), "open": len(still_open)}, "as_of": as_of,
@@ -462,17 +478,22 @@ def lookup(items: list[tuple[str, str, int]]) -> str:
         for href, text, n in items) + "</ul>"
 
 
-def clippings(root: Path, rebids: list[tuple[dict, dict]], scratch: Path) -> list[dict]:
-    """W18. One clipping for the home page: the first of its ten rows that can be pinned to one row of the file."""
-    for record, agency in rebids[:10]:
-        stored = root / record["source_path"]
-        if not stored.is_file():
-            raise BuildError(f"the stored file behind {record['record_id']} is missing")
-        made = clip.clip(stored, record, agency["columns"], "amount", scratch / f"{record['record_id']}.png")
-        if made:
-            return [dict(made, path=f"/clips/{record['record_id']}.png", agency=agency["name"],
-                         source_url=record["source_url"], fetched_at=record["fetched_at"])]
-    return []
+def clippings(root: Path, agencies: list[dict], scratch: Path) -> list[dict]:
+    """W18. One clipping for each record that can be pinned to one row of the file."""
+    out = []
+    for agency in agencies:
+        page = {"number": None}
+        for record in agency["records"]:
+            stored = root / record["source_path"]
+            if not stored.is_file():
+                raise BuildError(f"the stored file behind {record['record_id']} is missing")
+            if page["number"] != record["row"]["page"]:
+                page = clip.open_page(stored, record["row"]["page"])
+            made = clip.clip(page, record, agency["columns"], scratch / f"{record['record_id']}.png")
+            if made:
+                out.append(dict(made, path=f"/clips/{record['record_id']}.png", agency=agency["name"],
+                                source_url=record["source_url"], fetched_at=record["fetched_at"]))
+    return out
 
 
 def figure(image: dict, agency: dict) -> str:
@@ -487,11 +508,12 @@ def figure(image: dict, agency: dict) -> str:
             f'<a href="#{esc(image["record_id"])}">this row of the table below</a>. Yellow marks the amount.{left_out}</figcaption></figure>\n')
 
 
-def home_page(data: dict, trade_pages: list[dict], rebids: list[tuple[dict, dict]], images: list[dict]) -> dict:
+def home_page(data: dict, trade_pages: list[dict], rebids: list[tuple[dict, dict]], clips: dict[str, dict]) -> dict:
     total = sum(len(a["records"]) for a in data["agencies"])
     checks, covered = data["checks"], len({a["name"] for a in data["agencies"]})
     stamps = "".join(stamp(a) for a in data["agencies"]) + "\n"  # the counts above are of every agency's rows
     waiting = f'<p class="note">No rows shown yet: {esc(", ".join(data["waiting"]))}.</p>\n' if data["waiting"] else ""
+    first = next(((clips[r["record_id"]], a) for r, a in rebids[:10] if r.get("amount") and r["record_id"] in clips), None)
     body = (f'<h1>{WORKING_LINE}</h1>\n'
             f'<p class="answer">Free to read. Made for trade contractors who bid on city and county work. Each row is '
             f'quoted from the agency\'s own published contract list and links to the page it came from.</p>\n'
@@ -507,8 +529,7 @@ def home_page(data: dict, trade_pages: list[dict], rebids: list[tuple[dict, dict
               f'<div class="stamp"><p class="date mono">Last checked <time datetime="{esc(checks["checked_at"])}">'
               f'{long_date(checks["checked_at"])}</time>. Run {esc(checks["run_id"])}. Result: {esc(checks["result"])}.</p>\n'
               f'<p><a href="/proof/">What was checked</a>. <a href="/method/">How the records are read</a>.</p></div>\n'
-              f'</section>\n</div>\n' + "".join(
-                  figure(image, next(a for r, a in rebids if r["record_id"] == image["record_id"])) for image in images)
+              f'</section>\n</div>\n' + (figure(*first) if first else "")
             + (f'<h2>Next contracts by end date</h2>\n{stamps}' + table(rebids[:10], True, "")
                + '\n<p><a href="/rebids/">The full rebid calendar</a></p>\n' if rebids else stamps)
             + '<h2>Awards and renewals found this week</h2>\n<p>None. This site does not read council agendas yet.</p>')
@@ -586,17 +607,18 @@ def text_pages(data: dict) -> list[dict]:
 def build(root: Path, out: Path) -> dict:
     data = load(root)
     rebids = rebid_rows(data)
-    trade_pages = []
-    for trade in data["trades"]:
-        pairs = trade_rows(data, trade["slug"])
-        if len(pairs) >= TRADE_MIN_ROWS:
-            trade_pages.append(dict(trade_page(data, trade, pairs), name=trade["name"]))
-    trades_index = page(data, "/trades/", "Trades", "<h1>Trades</h1>\n" + lookup([(p["path"], p["name"], p["counts"]["contracts"]) for p in trade_pages])
-                        + f"<p>A trade has a page once {TRADE_MIN_ROWS} rows match it.</p>",
-                        {"kind": "text", "records": [], "counts": {}, "as_of": None, "run_id": None})
     with tempfile.TemporaryDirectory() as scratch:
-        images = clippings(root, rebids, Path(scratch))
-        pages = ([home_page(data, trade_pages, rebids, images)] + [agency_page(data, a) for a in data["agencies"]]
+        images = clippings(root, data["agencies"], Path(scratch))
+        clips = {image["record_id"]: image for image in images}
+        trade_pages = []
+        for trade in data["trades"]:
+            pairs = trade_rows(data, trade["slug"])
+            if len(pairs) >= TRADE_MIN_ROWS:
+                trade_pages.append(dict(trade_page(data, trade, pairs, clips), name=trade["name"]))
+        trades_index = page(data, "/trades/", "Trades", "<h1>Trades</h1>\n" + lookup([(p["path"], p["name"], p["counts"]["contracts"]) for p in trade_pages])
+                           + f"<p>A trade has a page once {TRADE_MIN_ROWS} rows match it.</p>",
+                           {"kind": "text", "records": [], "counts": {}, "as_of": None, "run_id": None})
+        pages = ([home_page(data, trade_pages, rebids, clips)] + [agency_page(data, a, clips) for a in data["agencies"]]
                  + trade_pages + [trades_index, rebid_page(data, rebids)] + text_pages(data))
         if out.exists():
             shutil.rmtree(out)
