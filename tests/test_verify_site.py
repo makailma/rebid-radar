@@ -7,8 +7,11 @@ import json
 import os
 import re
 import shutil
+import zlib
 from pathlib import Path
 
+import pypdfium2 as pdfium
+import pypdfium2.raw as pdfium_raw
 import pytest
 import yaml
 from PIL import Image
@@ -20,6 +23,7 @@ from verify.verify import trade_slugs
 from web import build, clip
 
 ARLINGTON = "/agencies/arlington/"
+SPANS = (1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 1)  # the drawn columns under each heading of the Arlington list
 
 
 class Case:
@@ -824,6 +828,24 @@ def mark_where_there_is_no_amount(case):
     paint(case, at, (255, 232, 92), (1800, 5, 1850, 15))
     case.manifest(lambda m: m["images"][at].update(marked={"field": "amount", "box": m["images"][at]["box"]}))
 
+def mark_that_names_no_field(case):
+    at = no_amount(case)
+    paint(case, at, (255, 232, 92), (1800, 5, 1850, 15))
+    case.manifest(lambda m: m["images"][at].update(marked={"field": None, "box": m["images"][at]["box"]}))
+
+def faint_block(case):
+    paint(case, 0, (250, 250, 250), (60, 5, 300, 15))
+
+def trade_page_with_no_clippings(case):
+    text = case.read("/trades/hvac/")
+    case.file("/trades/hvac/").write_text(re.sub(r'\n<tr class="printed">.*?</tr>', "", text), encoding="utf-8")
+
+def headings_changed_over(case):
+    """The names of two columns, in config/registers.yaml. The site says what that file says."""
+    path = case.own("config") / "registers.yaml"
+    path.write_text(path.read_text(encoding="utf-8").replace("name: BEGIN", "name: X").replace("name: END", "name: BEGIN").replace("name: X", "name: END"),
+                    encoding="utf-8")
+
 def yellow_no_entry_names(case):
     paint(case, no_amount(case), (255, 232, 92), (1800, 5, 1850, 15))
 
@@ -927,6 +949,10 @@ def image_bytes(change):
         case.manifest(lambda m: m["images"][0].update(sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
     return damage
 
+def part(name: bytes, body: bytes) -> bytes:
+    """One part of a PNG: its length, its name, what it holds and its sum."""
+    return len(body).to_bytes(4, "big") + name + body + zlib.crc32(name + body).to_bytes(4, "big")
+
 def grey_image(case):
     path = clip_path(case)
     Image.open(path).convert("L").save(path)
@@ -946,7 +972,7 @@ def in_file(name: str, change):
 
 
 BANNER, NOT_FLAGGED = '<p class="banner">', "reviews/status.json is not clear and the page does not say"
-SITEMAP, CHUNK = "does not list every page once", b"\0\0\0\7tIME\7\xea\x0c\x1d\0\0\0\0\0\0\0"
+SITEMAP, TIME = "does not list every page once", part(b"tIME", b"\7\xea\x0c\x1d\0\0\0")
 REASONS = [  # (check, words in the reason it must give, the damage). One line per condition no fixture above proves.
     ("V6", "a contract on the hold-back list is published", swap_in("registers.yaml", "    withhold:\n", '    withhold:\n      - {contract_number: "23-0197R2", reason: "x"}\n')),
     ("V6", "a column the list is not read for", swap_in("registers.yaml", "{name: Department, field: department}", "{name: Department}")),
@@ -1014,12 +1040,27 @@ REASONS = [  # (check, words in the reason it must give, the damage). One line p
     ("V11", "is not the size of its crop", clipping_of_another_height),
     ("V6", "The row above as the file prints it", lambda case: case.edit(ARLINGTON, "The row above as the file prints it", "The amount paid")),
     ("V6", "loading", lambda case: case.edit(ARLINGTON, ' loading="lazy"', "")),
-    ("V6", "Yellow there marks the amount", lambda case: case.edit("/trades/hvac/", "Yellow there marks the amount.", "Yellow there marks the end date.")),
+    ("V6", "Yellow on the amount there is this", lambda case: case.edit("/trades/hvac/", "Yellow on the amount there is this", "Yellow on the end date there is this")),
     ("V6", "Contract Origin Date", lambda case: case.edit("/trades/hvac/", "Contract Origin Date, BEGIN", "BEGIN, Contract Origin Date")),
     ("V11", "the crop is not the record's row", lambda case: case.manifest(lambda m: m["images"][0]["marked"].update(box=[0, 0, 9, 9]))),
     ("V11", "a clipping is listed twice", lambda case: case.manifest(lambda m: m["images"].append(m["images"][0]))),
     ("V11", "holds more than the picture", image_bytes(lambda data: data + b"Contract administrator: 817-459-6300")),
-    ("V11", "holds more than the picture", image_bytes(lambda data: data[:33] + CHUNK + data[33:])),
+    ("V11", "holds more than the picture", image_bytes(lambda data: data[:33] + TIME + data[33:])),
+    ("V11", "holds more than the picture", image_bytes(lambda data: data[:-12] + part(b"IEND", b"Contract administrator: 817-459-6300"))),
+    ("V11", "holds more than the picture", image_bytes(lambda data: data[:-12] + part(b"IDAT", b"Contract administrator: 817-459-6300") + data[-12:])),
+    ("V11", "the image cannot be read", image_bytes(lambda data: data[:60] + bytes(30) + data[90:])),
+    ("V11", "the image's source is not its record's", entry(page=2)),
+    ("V11", "the image's source is not its record's", entry(agency="City of Mesquite")),
+    ("V11", "300 to 600 dots", entry(resolution=700)),
+    ("V11", "the crop is not the record's row", lambda case: case.manifest(lambda m: m["images"][0]["box"].__setitem__(0, m["images"][0]["box"][0] - 1))),
+    ("V11", "is not what the stored file shows there", faint_block),
+    ("V11", "the mark is not on the amount", mark_that_names_no_field),
+    ("V11", "does not show the clipping of each row", trade_page_with_no_clippings),
+    ("V11", "does not head its columns as", headings_changed_over),
+    ("V11", "an image file no page shows", lambda case: (case.out / "clips" / "staff.txt").write_text("Contract administrator", encoding="utf-8")),
+    ("V11", "the term bar has no size", first_row(r'(class="gone" x="[^"]+" y="4" width="\d)', r"\1_0")),
+    ("V6", "missing, or not a list of pages and images", in_file("site-manifest.json", lambda text: text.replace("{", '{"images": [], ', 1))),
+    ("V6", "missing, or not a list of pages and images", entry(page=True)),
     ("V11", "is not one plain PNG", grey_image),
     ("V11", "an image with no caption", edit("/", '<figure class="clip">', '<div class="clip">')),
     ("V11", "an image file no page shows", in_file("agencies/arlington/index.html", lambda text: re.sub("<img [^>]*>", "", text, count=1))),
@@ -1364,6 +1405,40 @@ def test_a_clipping_that_shows_a_contact_fails(case, monkeypatch):
     """No stored row holds a phone number, so the pattern is set to words the crop does hold."""
     monkeypatch.setattr(checks, "PHONE", re.compile("Arctic Wolf"))
     assert "the crop holds a phone number" in [f["why"] for f in case.result()["checks"]["V11"]["failed"]]
+
+
+def test_words_the_file_holds_and_does_not_show_fail(built, tmp_path, each_clipping_drawn_once):
+    """A black box over the supplier of the first row. The words are still in the file, and a reader of it cannot see them."""
+    truth = checks.Truth(REPO)
+    one = json.loads((built / "site-manifest.json").read_text(encoding="utf-8"))["images"][0]
+    document = pdfium.PdfDocument(ARLINGTON_PDF)
+    page = document[0]
+    grid = checks.StoredPage(ARLINGTON_PDF, 1, SPANS, 400)
+    at = grid.rows[truth.of[one["record_id"]][0]["row"]["row"]][0]
+    left, right, top, low = grid.xs[6], grid.xs[7], grid.ys[at], grid.ys[at + 1]
+    box = pdfium_raw.FPDFPageObj_CreateNewRect(left, low, right - left, top - low)
+    pdfium_raw.FPDFPath_SetDrawMode(box, pdfium_raw.FPDF_FILLMODE_ALTERNATE, 0)
+    pdfium_raw.FPDFPage_InsertObject(page, box)
+    page.gen_content()
+    document.save(tmp_path / "covered.pdf")
+    covered = checks.StoredPage(tmp_path / "covered.pdf", 1, SPANS, 400)
+    assert grid.unseen == [] and len(covered.unseen) > 10
+    data = (built / one["path"].strip("/")).read_bytes()
+    assert each_clipping_drawn_once.check_clip(truth, one, data, lambda *key: grid) is None
+    assert each_clipping_drawn_once.check_clip(truth, one, data, lambda *key: covered) == "the file does not show a word the record quotes"
+
+
+def test_the_builder_and_the_checker_find_every_row_in_the_same_place(each_clipping_drawn_once):
+    """Two PDF readers, all 339 rows. The file has a row in two parts on page 1 and merged cells on pages 3 and 11."""
+    found = 0
+    for number in range(1, 13):
+        ours, theirs = each_clipping_drawn_once.open_page(ARLINGTON_PDF, number), checks.StoredPage(ARLINGTON_PDF, number, SPANS, 72)
+        assert len(ours["rows"]) == len(theirs.rows) and len(ours["edges"]) == len(theirs.xs)
+        assert all(abs(a - b) < 0.7 for a, b in zip(ours["edges"], theirs.xs))
+        for row, (at, _) in zip(ours["rows"], theirs.rows.values()):
+            assert abs(row["top"] - (theirs.height - theirs.ys[at])) < 0.7 and abs(row["bottom"] - (theirs.height - theirs.ys[at + 1])) < 0.7
+        found += len(ours["rows"])
+    assert found == 339
 
 
 def test_exit_code_follows_the_result(case, capsys):

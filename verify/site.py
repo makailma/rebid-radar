@@ -48,6 +48,7 @@ ATTRIBUTES = {  # V8. The only tags a page is made of, and the only attributes e
     "input": "type name autocomplete placeholder", "select": "name", "option": "value", "button": "type",
     "svg": "viewbox width height role aria-label data-start data-end", "path": "d", "rect": "x y width height",
 }
+CONTRACT_NUMBER = re.compile(r"[\w./-]+")
 BLOCKS = {"title", "p", "h1", "h2", "li", "dt", "dd", "caption", "th", "td", "label", "option", "button", "figcaption", "div", "form",
           "section", "tr", "select", "nav", "ul", "ol", "dl", "table", "thead", "tbody", "figure", "main", "header", "footer", "svg"}
 HEADINGS = {"title", "h1", "h2", "dt", "caption", "th", "label", "button"}
@@ -441,7 +442,7 @@ def check_contacts(report: Report, path: str, page) -> None:
     phones, whatever their digits."""
     def number(node) -> bool:
         return (node.attrs.get("data-q") == "contract_number" or node.attrs.get("data-field") == "record_id") and bool(
-            re.fullmatch(r"[\w./-]+", node.text().replace("\n", "")))
+            CONTRACT_NUMBER.fullmatch(node.text().replace("\n", "")))
 
     texts = [node.text(skip=lambda n: n.tag in BLOCKS or number(n)) for node in page.walk() if not number(node)]
     texts += [value or "" for node in page.walk() for name, value in node.attrs.items() if name in ("alt", "aria-label", "placeholder", "content")]
@@ -484,6 +485,13 @@ def check_site_files(report: Report, truth: Truth, files: dict[str, bytes], titl
         report.fail("V6", "llms.txt", "is not the notice, the working line and every page by its title")
     if contacts(text("llms.txt")):
         fail("llms.txt", f"holds {contacts(text('llms.txt'))}")
+
+
+def once(pairs: list[tuple]) -> dict:
+    """A key given twice says two things, and a reader may see either. Python takes true for 1, and this file holds no true."""
+    if len(dict(pairs)) != len(pairs) or any(isinstance(value, bool) for _, value in pairs):
+        raise ValueError("a key is given twice, or a value is true or false")
+    return dict(pairs)
 
 
 def check_manifest(report: Report, truth: Truth, manifest: dict) -> None:
@@ -531,10 +539,9 @@ def check_bar(tr_cell, record: dict, as_of: str) -> str | None:
         return "the term bar's year lines or as-of line are in the wrong place"
     if [a.get("class") for a in bars] not in (["gone"], ["left"], ["gone", "left"]) or any((a.get("y"), a.get("height")) != ("4", "8") for a in bars):
         return "the term bar is not drawn as the part gone and the part left"
-    try:
-        edges = [(a["class"], float(a["x"]), float(a["x"]) + float(a["width"])) for a in bars]
-    except (KeyError, TypeError, ValueError):
+    if not all(re.fullmatch(r"[0-9]+\.[0-9]", a.get(name) or "") for a in bars for name in ("x", "width")):  # as a browser reads it
         return "the term bar has no size"
+    edges = [(a["class"], float(a["x"]), float(a["x"]) + float(a["width"])) for a in bars]
     if [tag for tag, _ in shapes] != ["path"] * len(ticks) + ["rect"] * len(bars) + ["path"]:
         return "the as-of line is not drawn over the bar"
     if not all(0 <= x0 <= x1 <= 180.05 for _, x0, x1 in edges) or edges[-1][2] - edges[0][1] < 1.4:
@@ -559,11 +566,21 @@ class StoredPage:
         self.page = self.document[number - 1]
         self.height, (self.xs, self.ys) = self.page.get_size()[1], gridread.grid_lines(self.page)
         self.rows = {}  # row number to (its place in the grid, its cells), by the numbering of SPEC R14: no header, no section row
-        for index, cells in enumerate(gridread.read_page(self.page, list(spans))):
+        grid = gridread.read_page(self.page, list(spans))
+        self.heads = ["".join("".join(cell).split()) for cell in grid[0]]
+        for index, cells in enumerate(grid):
             if index and any(cells[1:]):
                 self.rows[len(self.rows) + 1] = (index, [[] if " ".join(cell) in EMPTY_CELL_MARKS else cell for cell in cells])
-        self.words = self.page.get_textpage()
         self.picture = self.page.render(scale=resolution / 72).to_pil().convert("RGB")
+        self.unseen, grey = [], self.picture.convert("L")  # the center of each letter the file holds and does not show
+        words, scale = self.page.get_textpage(), resolution / 72
+        for index in range(words.count_chars()):
+            left, low, right, high = words.get_charbox(index)
+            if right > left and high > low and words.get_text_range(index, 1).strip():
+                dark, light = grey.crop((int(left * scale) - 1, int((self.height - high) * scale) - 1,
+                                         int(right * scale) + 2, int((self.height - low) * scale) + 2)).getextrema()
+                if light - dark < 60:
+                    self.unseen.append(((left + right) / 2, self.height - (low + high) / 2))
 
 
 def check_clip(truth: Truth, entry: dict, data: bytes | None, open_page) -> str | None:
@@ -586,12 +603,14 @@ def check_clip(truth: Truth, entry: dict, data: bytes | None, open_page) -> str 
     if not 300 <= entry.get("resolution", 0) <= 600:
         return "the image is not drawn at 300 to 600 dots an inch"
     page = open_page(stored, record["row"]["page"], tuple(spans), entry["resolution"])
+    if page.heads != ["".join(column["name"].split()) for column in columns]:
+        return "the file does not head its columns as config/registers.yaml says"
     at, cells = page.rows.get(record["row"]["row"], (None, []))
     printed = dict(zip(names, cells))
     if at is None or any(name and (record[name]["quote"].split("\n") if record.get(name) else []) != printed[name] for name in names):
         return "the file's row does not print the record's quotes"
     marked = entry.get("marked")
-    if (marked or {}).get("field") != ("amount" if record.get("amount") else None) or (marked is not None and set(marked) != {"field", "box"}):
+    if marked != ({"field": "amount", "box": (marked or {}).get("box")} if record.get("amount") else None):
         return "the mark is not on the amount, or the record has no amount to mark"
     fields = [column["field"] for column in truth.crop(agency["source_id"])]
     if entry.get("columns") != fields:
@@ -607,19 +626,20 @@ def check_clip(truth: Truth, entry: dict, data: bytes | None, open_page) -> str 
     for said, want in ((box, across(fields[0], fields[-1])), *([(mark, across("amount", "amount"))] if marked else [])):
         if not isinstance(said, list) or len(said) != 4 or not all(abs(a - b) <= 0.7 for a, b in zip(said, want)):
             return "the crop is not the record's row, or takes in a column that is never read"
-    inside = page.words.get_text_bounded(left=box[0], bottom=height - box[3], right=box[2], top=height - box[1])
-    if contacts(inside):
-        return f"the crop holds {contacts(inside)}"
-    parts, at = [], 8  # a PNG is an 8-byte signature, then parts: a 4-byte length, a 4-byte name, the data and a 4-byte sum
-    while at < len(data):
-        parts.append(data[at + 4:at + 8])
-        at += 12 + int.from_bytes(data[at:at + 4], "big")
-    if parts[:1] != [b"IHDR"] or parts[-1:] != [b"IEND"] or set(parts[1:-1]) != {b"IDAT"} or at != len(data):
-        return "the image file holds more than the picture"
+    if any(box[0] < x < box[2] and box[1] < y < box[3] for x, y in page.unseen):
+        return "the file does not show a word the record quotes"
+    found = next((what for what in (contacts("\n".join(printed[name])) for name in fields if not (
+        name == "contract_number" and CONTRACT_NUMBER.fullmatch("".join(printed[name])))) if what), None)
+    if found:
+        return f"the crop holds {found}"
     try:
         shown = Image.open(io.BytesIO(data))
         if shown.format != "PNG" or getattr(shown, "n_frames", 1) != 1 or shown.mode != "RGB" or shown.info:
             return "the image is not one plain PNG"
+        plain = io.BytesIO()  # saved again by the Pillow that requirements.txt pins, the picture alone gives the same bytes
+        shown.save(plain, "PNG")
+        if plain.getvalue() != data:
+            return "the image file holds more than the picture"
         sides = ((box[2] - box[0]) * scale, (box[3] - box[1]) * scale)
         if shown.size != (entry.get("width"), entry.get("height")) or any(abs(a - b) > 1 for a, b in zip(shown.size, sides)):
             return "the image is not the size of its crop"
@@ -708,7 +728,7 @@ def check_site(root: Path, folder: Path) -> dict:
     for wrong in truth.wrong:
         report.fail(*wrong)
     try:
-        manifest = json.loads(files.get("site-manifest.json", b""))
+        manifest = json.loads(files.get("site-manifest.json", b""), object_pairs_hook=once)
         images = [dict(entry) for entry in manifest["images"]]
         check_manifest(report, truth, manifest)
     except Exception:

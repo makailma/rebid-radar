@@ -29,7 +29,7 @@ CHECK_COLUMNS = {"check": "Check", "what": "What it checks", "result": "Result"}
 # SPEC V-D13. The files that change what a reader sees and cannot be judged as text, each by its SHA-256. An edit to one
 # goes in here once tests/browser/look.js and tests/browser/filters.js pass on it. `sha256sum web/style.css` gives the hash.
 APPROVED = {
-    "style.css": "092bde68f1f28708e20c92bf7845db0998724e87b428ba21ed0c404b6de15131",
+    "style.css": "9e606afa7be8146debe58ac6d4896a84d7e9d764b47407000dcef9f99c4dcf74",
     "filter.js": "f83146faed2560758938ddec5c54a8bd07a826bd2c4466d1b2fe5cec7de02516",
     "fonts/LICENSE-ibm-plex-mono.txt": "37784b44044a4ffd9256702b7c0982c37e5c8887ba90c6dca0479aea93dc898d",
     "fonts/LICENSE-source-serif-4.txt": "5f94c3fd3a23131a417ab5a0c8452de57e70c3cfb9f604d88241f7065ebf9fd9",
@@ -161,10 +161,12 @@ def row(truth, record: dict, agency: dict, with_agency: bool) -> str:
         plain("renewals_left"), cell("source", f'<a href="{escape(record["source_url"])}#page={page}">page {page}</a>'), "</tr>"))
 
 
-def under_row(record: dict, clip: dict, columns: int) -> str:
+def under_row(truth, record: dict, agency: dict, clip: dict, columns: int) -> str:
     """SPEC W21. The row as the file prints it, under its row."""
+    names = ", ".join(column["name"] for column in truth.crop(agency["source_id"]))
     return (f'<tr class="printed"><td colspan="{columns}"><img src="/clips/{escape(record["record_id"])}.png" width="{clip["width"]}" height="{clip["height"]}" '
-            f'loading="lazy" alt="The row above as the file prints it, cropped from page {record["row"]["page"]} of the stored file."></td></tr>')
+            f'loading="lazy" alt="The row above as the file prints it, cropped from the stored file. Page {record["row"]["page"]}, contract row '
+            f'{record["row"]["row"]}."><span class="heads">In the file: {escape(names)}</span></td></tr>')
 
 
 def table(truth, want: dict, caption: str, clips: dict[str, dict] | None = None) -> str:
@@ -179,9 +181,8 @@ def table(truth, want: dict, caption: str, clips: dict[str, dict] | None = None)
     heads["bar"] = f'<th class="bar">Term <span class="years mono">{years}</span></th>'
     about_clips = ""
     if clips is not None:
-        about_clips = " Under each row is the same row cropped from the stored file. Yellow there marks the amount." + "".join(
-            f' The {escape(agency["name"])} list heads its columns there, left to right: '
-            f'{escape(", ".join(column["name"] for column in truth.crop(agency["source_id"])))}.' for agency in want["agencies"])
+        about_clips = (" Under each row is the same row cropped from the stored file, with that file's own headings named left to right. Yellow on "
+                       "the amount there is this site's mark. Any other color is the agency's own. On a narrow screen, slide it sideways.")
     return (f'<table class="ledger" data-scale="{year - 1}-01-01 {year + 3}-12-31"><caption>{escape(caption)} <span class="legend">On a row whose '
             "end date has not passed, yellow marks the amount and the end date as the record prints them. The grey date under a printed date is "
             "that date as read. Each bar draws a term from its "
@@ -189,7 +190,7 @@ def table(truth, want: dict, caption: str, clips: dict[str, dict] | None = None)
             f"starts or ends there, or runs past it.{about_clips}</span></caption>"
             f'<thead><tr>{"".join(heads.values())}</tr></thead><tbody>'
             + "".join(row(truth, record, agency, with_agency)
-                      + (under_row(record, clips[record["record_id"]], len(heads)) if record["record_id"] in (clips or {}) else "")
+                      + (under_row(truth, record, agency, clips[record["record_id"]], len(heads)) if record["record_id"] in (clips or {}) else "")
                       for record, agency in want["rows"]) + "</tbody></table>")
 
 
@@ -244,7 +245,7 @@ def home(truth, want: dict, clips: dict[str, dict]) -> tuple[str, str]:
                 f'height="{image["height"]}" alt="One row of the {name} contract list, cropped from page {page} of the stored file.">'
                 f'<figcaption>Cropped from page {page} of the <a href="{escape(record["source_url"])}#page={page}">{name} contract list</a>, '
                 f'fetched {long_date(record["fetched_at"])}. It is <a href="#{record["record_id"]}">this row of the table below</a>. Yellow marks '
-                "the amount." + (" The crop starts after the columns this site never reads, so it leaves out those and the ones before them."
+                "the amount. Any other color is the agency's own." + (" The crop starts after the columns this site never reads, so it leaves out those and the ones before them."
                                  if starts_later else "") + "</figcaption></figure>")
     waiting = f'<p class="note">No rows shown yet: {escape(", ".join(truth.waiting))}.</p>' if truth.waiting else ""
     next_rows = ('<h2>Next contracts by end date</h2>' + "".join(map(stamp, want["agencies"])) + table(truth, want, "")

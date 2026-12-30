@@ -18,7 +18,7 @@ const server = http.createServer((req, res) => {
   res.end(fs.readFileSync(file));
 });
 
-// What the browser shows: each row's ID, whether it is visible, what the filters read, and its whole markup.
+// What the browser shows: each row's ID, whether it is visible, what the filters read, and its whole markup, with its clipping's.
 const read = page => page.evaluate(() => ({
   shown: document.querySelector('[data-shown]').textContent,
   formVisible: document.querySelector('form.filters').offsetParent !== null,
@@ -26,7 +26,8 @@ const read = page => page.evaluate(() => ({
     id: tr.id, visible: tr.offsetParent !== null, days: tr.dataset.days, amount: tr.dataset.amount,
     trades: tr.dataset.trades, text: tr.textContent.toLowerCase(),
     vendor: tr.querySelector('[data-q="vendor"]').textContent.toLowerCase(), markup: tr.innerHTML,
-    clip: (at => at && at.matches('.printed') && (at.offsetParent !== null) === (tr.offsetParent !== null) && at.querySelector('img').getAttribute('src'))(tr.nextElementSibling),
+    under: (at => at && at.matches('.printed') && at.querySelector('img').checkVisibility({ opacityProperty: true, visibilityProperty: true })
+      === (tr.offsetParent !== null) && at.outerHTML.replace(' hidden=""', ''))(tr.nextElementSibling),
   })),
   lines: document.querySelectorAll('table.ledger tbody tr').length,
   options: Object.fromEntries(Array.from(document.querySelectorAll('form.filters select')).map(s => [s.name,
@@ -42,30 +43,31 @@ const endRule = (value, days) => {
 };
 const tradeRule = (value, trades) => value === 'none' ? trades === '' : trades.split(' ').includes(value);
 
-async function agencyPage(browser, base) {
+async function filtered(browser, base, at) {
   const requests = [];
-  const page = await browser.newPage();
+  let page = await browser.newPage();
   page.on('request', r => requests.push(r.url()));
   page.on('pageerror', e => failures.push('script error: ' + e.message));
-  await page.goto(base + '/agencies/arlington/', { waitUntil: 'networkidle' });
+  await page.goto(base + at, { waitUntil: 'networkidle' });
   const first = await read(page);
+  const served = await page.evaluate(async () => Object.fromEntries(Array.from(new DOMParser().parseFromString(await (await fetch(location.href)).text(),
+    'text/html').querySelectorAll('tr[data-record]')).map(tr => [tr.id, [tr.innerHTML, tr.nextElementSibling.outerHTML]])));
   const total = first.rows.length;
   const order = first.rows.map(r => r.id);
-  const markup = Object.fromEntries(first.rows.map(r => [r.id, r.markup]));
-  check(total > 300, 'the agency page has its rows');
   check(first.formVisible, 'the form shows once the script runs');
   check(first.rows.every(r => r.visible) && first.shown === String(total), 'every row shows before any filter');
   check(requests.every(u => u.startsWith(base)), 'no request leaves the site: ' + requests.filter(u => !u.startsWith(base)));
 
-  const expect = async (what, keep, sorted) => {
+  const expect = async (said, keep, sorted) => {
+    const what = at + ' ' + said;
     const now = await read(page);
     const visible = now.rows.filter(r => r.visible);
     const want = first.rows.filter(keep);
     check(visible.length === want.length && new Set(visible.map(r => r.id)).size === want.length
       && want.every(r => visible.some(v => v.id === r.id)), what + ': shows ' + visible.length + ' rows, should show ' + want.length);
     check(now.shown === String(want.length), what + ': the count line says ' + now.shown + ', should say ' + want.length);
-    check(now.lines === 2 * total && now.rows.every(r => r.clip === `/clips/${r.id}.png`), what + ': a clipping is not under its row, or shows when its row does not');
-    check(now.rows.length === total && now.rows.every(r => markup[r.id] === r.markup), what + ': a row was changed or lost');
+    check(now.lines === 2 * total && now.rows.every(r => r.under === served[r.id][1] && r.under.includes(`"/clips/${r.id}.png"`)), what + ': a clipping is not under its row as it was served, or shows when its row does not');
+    check(now.rows.length === total && now.rows.every(r => served[r.id][0] === r.markup), what + ': a row was changed or lost');
     if (sorted) check(sorted(visible), what + ': rows are out of order');
     return visible;
   };
@@ -76,13 +78,13 @@ async function agencyPage(browser, base) {
     check(String(visible.length) === n, 'end date ' + value + ': the choice says ' + n + ' rows');
   }
   await page.selectOption('select[name=end]', '');
-  check(first.options.trade.length > 3, 'the trade choices are there');
-  for (const { value, n } of first.options.trade.filter(o => o.value)) {
+  if (at.startsWith('/agencies/')) check(first.options.trade.length > 3, 'the trade choices are there');
+  for (const { value, n } of (first.options.trade || []).filter(o => o.value)) {
     await page.selectOption('select[name=trade]', value);
     const visible = await expect('trade ' + value, r => tradeRule(value, r.trades));
     check(String(visible.length) === n, 'trade ' + value + ': the choice says ' + n + ' rows');
   }
-  await page.selectOption('select[name=trade]', '');
+  if (first.options.trade) await page.selectOption('select[name=trade]', '');
 
   await page.fill('input[name=q]', 'Grounds  MAINT');
   await expect('search for two words', r => r.text.includes('grounds') && r.text.includes('maint'));
@@ -97,8 +99,8 @@ async function agencyPage(browser, base) {
   check(new URL(page.url()).search === '', 'clear empties the address');
 
   await page.selectOption('select[name=order]', 'amount');
-  await expect('order by amount', () => true, v => v.every((r, i) => i === 0 || (r.amount === ''
-    ? true : v[i - 1].amount !== '' && Number(v[i - 1].amount) >= Number(r.amount))));
+  const byAmount = v => v.every((r, i) => i === 0 || (r.amount === '' ? true : v[i - 1].amount !== '' && Number(v[i - 1].amount) >= Number(r.amount)));
+  await expect('order by amount', () => true, byAmount);
   await page.selectOption('select[name=order]', 'end');
   const rank = r => r.days === '' ? 2 : Number(r.days) < 0 ? 1 : 0;
   await expect('order by end date', () => true, v => v.every((r, i) => i === 0 || rank(v[i - 1]) < rank(r) || (rank(v[i - 1]) === rank(r)
@@ -110,12 +112,11 @@ async function agencyPage(browser, base) {
   await page.close();
 
   // A link can carry a filter.
-  const linked = await browser.newPage();
-  await linked.goto(base + '/agencies/arlington/?end=90&order=amount', { waitUntil: 'networkidle' });
-  const got = await read(linked);
-  check(got.rows.filter(r => r.visible).length === first.rows.filter(r => endRule('90', r.days)).length, 'a link with ?end=90 shows those rows');
-  check(await linked.inputValue('select[name=end]') === '90', 'a link with ?end=90 sets the choice');
-  await linked.close();
+  page = await browser.newPage();
+  await page.goto(base + at + '?end=open&order=amount', { waitUntil: 'networkidle' });
+  await expect('a link with ?end=open&order=amount', r => endRule('open', r.days), byAmount);
+  check(await page.inputValue('select[name=end]') === 'open', at + ': a link with ?end=open sets the choice');
+  await page.close();
   return total;
 }
 
@@ -133,7 +134,9 @@ server.listen(0, '127.0.0.1', async () => {
   const base = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch();
   try {
-    const total = await agencyPage(browser, base);
+    const total = await filtered(browser, base, '/agencies/arlington/');
+    check(total > 300, 'the agency page has its rows');
+    await filtered(browser, base, '/trades/mowing-and-grounds/');
     await scriptsOff(browser, base, total);
   } catch (error) {
     failures.push('stopped: ' + error.message);

@@ -1,6 +1,6 @@
 // What a reader sees (SPEC V-D13). Opens the built site in a real browser at four widths, scripts off.
 // Run: node tests/browser/look.js <built site folder> [sheets.json]. sheets.json holds {name: css}: each sheet is tried in place
-// of the site's own. Prints one line per sheet, "<name>: PASS" or "<name>: FAIL" and why. Exits 1 when any fails.
+// of the site's own, up to the first page that is wrong. Prints one line per sheet, "<name>: PASS" or "<name>: FAIL" and why. Exits 1 when any fails.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 
@@ -17,6 +17,7 @@ let sheet = '';
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
+  if (p === '/blank') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end('<!doctype html><body>'); }
   const file = path.join(root, p);
   if (!file.startsWith(root) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
@@ -73,7 +74,7 @@ const look = ({ phone, LABELS }) => {
     for (let up = el; up; up = up.parentElement) {
       const u = css(up);
       if (u.textDecorationLine.includes('line-through')) say(el, 'is struck out');
-      if (up !== document.documentElement && up !== document.body && !up.matches('figure.clip') && (u.overflowX !== 'visible' || u.overflowY !== 'visible')
+      if (up !== document.documentElement && up !== document.body && !up.matches('figure.clip, tr.printed td') && (u.overflowX !== 'visible' || u.overflowY !== 'visible')
         && (up.scrollHeight > up.clientHeight + 1 || up.scrollWidth > up.clientWidth + 1)) say(up, 'cuts what it holds');
     }
   }
@@ -81,6 +82,7 @@ const look = ({ phone, LABELS }) => {
   for (const table of document.querySelectorAll('table.ledger')) {
     const rows = Array.from(table.tBodies[0].rows).filter(tr => !tr.matches('.printed')), some = [rows[0], rows[rows.length >> 1], rows[rows.length - 1]], heads = Array.from(table.tHead.rows[0].cells);
     if (table.tHead.checkVisibility() === phone) say(table, 'shows its headings on a phone, or not at a desk');
+    if (!phone && heads.some(th => clear(rgb(css(th).backgroundColor)))) say(table, 'lets the rows show through its headings');
     for (const tr of some) for (const [i, td] of Array.from(tr.cells).entries()) {
       if (!td.textContent.trim()) continue;
       if (!onTop(td)) say(td, 'is covered');
@@ -93,7 +95,8 @@ const look = ({ phone, LABELS }) => {
       if (!img.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || at.width < 900 || !near(at.height, at.width * high / wide)) say(line, 'shows its clipping too small or out of shape');
       if (at.top < above.bottom - 1 || at.top > above.bottom + 16 || !near(at.left, above.left) || at.bottom > box(line).bottom + 1) say(line, 'is not right under its row');
       if (at.right > innerWidth && !['auto', 'scroll'].includes(css(img.parentElement).overflowX)) say(line, 'cuts its clipping');
-      if (css(img).filter !== 'none' || css(img).objectFit !== 'fill' || css(img).transform !== 'none' || css(img).clipPath !== 'none') say(line, 'changes its clipping');
+      if ([line, img.parentElement, img].some(el => css(el).position !== 'static')) say(line, 'is pinned to the window');
+      if (css(img).content !== 'normal') say(line, 'shows another picture');
     }
     const years = table.querySelector('.years');
     if (years && !phone) Array.from(years.children).forEach((y, i) => { if (!near(box(y).left, box(years).left + 36 * i)) say(y, 'is not over its year'); });
@@ -113,14 +116,82 @@ const look = ({ phone, LABELS }) => {
   return Array.from(bad);
 };
 
+// Runs inside a blank page. The largest difference between two pictures, by the mean of each block of 8 by 8 pixels, so
+// the edge of a letter drawn a hair to one side does not count.
+const apart = async pictures => {
+  const [a, b] = await Promise.all(pictures.map(async data => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + data; await img.decode();
+    const on = new OffscreenCanvas(img.width, img.height).getContext('2d'), sums = {}; on.drawImage(img, 0, 0);
+    on.getImageData(0, 0, img.width, img.height).data.forEach((v, i) => {
+      const block = [(i >> 2) % img.width >> 3, Math.floor((i >> 2) / img.width) >> 3, i & 3]; sums[block] = (sums[block] || 0) + v / 64;
+    });
+    return sums;
+  }));
+  return Math.max(...Object.keys(a).map(block => Math.abs(a[block] - b[block])));
+};
+
+// Runs inside the page. True when a clipping whose row shows does not show.
+const missing = () => Array.from(document.querySelectorAll('figure.clip img, tr.printed:not([hidden]) img')).some(
+  img => !img.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || img.getBoundingClientRect().width < 600);
+
+// A clipping on the page, against the same file drawn alone at that place and size.
+async function clippings(page, alone) {
+  const out = [], all = page.locator('figure.clip img:visible, tr.printed img:visible'), n = await all.count();
+  for (const i of n ? new Set([0, n >> 1, n - 1]) : []) {
+    const at = await all.nth(i).evaluate(async img => {
+      img.scrollIntoView({ block: 'center' });
+      await img.decode();
+      const r = img.getBoundingClientRect(), hole = img.parentElement.getBoundingClientRect();
+      return { name: img.closest('tr') ? img.closest('tr').previousElementSibling.id : document.querySelector('figcaption a[href^="#"]').hash.slice(1),
+        left: r.left, top: r.top, width: r.width, height: r.height, seen: Math.min(r.right, hole.right, innerWidth) - r.left };
+    });
+    const clip = { x: Math.ceil(at.left), y: Math.ceil(at.top), width: Math.floor(at.seen) - 1, height: Math.floor(at.height) - 1 };
+    await alone.setViewportSize(page.viewportSize());
+    await alone.evaluate(async at => {
+      document.body.innerHTML = `<img src="/clips/${at.name}.png" style="position:fixed;left:${at.left}px;top:${at.top}px;width:${at.width}px;height:${at.height}px">`;
+      await document.querySelector('img').decode();
+    }, at);
+    const pictures = [await page.screenshot({ clip }), await alone.screenshot({ clip })].map(one => one.toString('base64'));
+    if (await alone.evaluate(apart, pictures) > 12) out.push(`${at.name} does not show its clipping as the file holds it`);
+  }
+  return out;
+}
+
 async function wrong(browser, base) {
-  const out = [];
+  const out = [], alone = await browser.newPage();
+  await alone.goto(base + '/blank');
+  const enough = () => process.argv[3] && out.length > 0;
   for (const width of [1400, 1250, 800, 390]) {
-    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 900 } });
+    if (enough()) break;
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 900 }, colorScheme: width === 1250 ? 'dark' : 'light' });
+    context.setDefaultTimeout(5000);  // a link that something covers cannot be clicked
     const page = await context.newPage();
     for (const at of PAGES) {
+      if (enough()) break;
       await page.goto(base + at, { waitUntil: 'load' });
-      out.push(...(await page.evaluate(look, { phone: width <= 1248, LABELS })).map(why => `${at} at ${width}: ${why}`));
+      const why = [...await page.evaluate(look, { phone: width <= 1248, LABELS }), ...await clippings(page, alone)];
+      if (width === 1400) for (const link of await page.locator('main a[href^="#"]').all()) {  // a link to a row shows that row
+        await link.click();
+        if (!await page.evaluate(() => Array.from(document.querySelectorAll(':target [data-q]')).every(el => {
+          const r = el.getClientRects()[0], on = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return on && (el.contains(on) || on.contains(el));
+        }))) why.push('a link to a row leaves it covered');
+      }
+      if (width === 800) {  // on paper: letter size with half-inch margins is 720 pixels wide
+        await page.emulateMedia({ media: 'print' });
+        await page.setViewportSize({ width: 720, height: 900 });
+        if (await page.evaluate(missing) || await page.evaluate(() => Array.from(document.querySelectorAll('.clip img, .printed img')).some(
+          img => img.getBoundingClientRect().right > innerWidth))) why.push('on paper a clipping is cut or missing');
+        await page.emulateMedia({ media: 'screen' });
+        await page.setViewportSize({ width, height: 900 });
+      }
+      if (width === 390) for (const narrow of [360, 320]) {
+        await page.setViewportSize({ width: narrow, height: 900 });
+        if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) why.push(`on a ${narrow} pixel screen the page scrolls sideways`);
+        if (await page.evaluate(missing)) why.push(`on a ${narrow} pixel screen a clipping is missing`);
+        await page.setViewportSize({ width, height: 900 });
+      }
+      out.push(...why.map(one => `${at} at ${width}: ${one}`));
     }
     await context.close();
     const live = await browser.newPage({ viewport: { width, height: 900 } });  // and with scripts on, a hidden row is hidden
@@ -128,8 +199,11 @@ async function wrong(browser, base) {
     const [said, seen] = await live.evaluate(() => [document.querySelector('[data-shown]').textContent,
       Array.from(document.querySelectorAll('tbody tr')).filter(tr => tr.checkVisibility()).length]);
     if (Number(said) * 2 !== seen) out.push(`a filter at ${width}: the page says ${said} rows and shows ${seen} lines, a row and its clipping each`);
+    if (await live.evaluate(missing)) out.push(`a filter at ${width}: a clipping is missing`);
+    out.push(...(await clippings(live, alone).catch(error => [error.message])).map(why => `a filter at ${width}: ${why}`));
     await live.close();
   }
+  await alone.close();
   return out;
 }
 

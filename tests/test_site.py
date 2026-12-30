@@ -266,7 +266,7 @@ def test_every_clipping_is_its_record_row_without_the_columns_never_read(built):
     assert f'<a href="#{record["record_id"]}">this row of the table below</a>' in pages["/"]
 
 
-def test_each_clipping_sits_under_its_row_and_the_words_above_name_its_columns(built):
+def test_each_clipping_sits_under_its_row_and_the_words_beside_it_name_its_columns(built):
     """SPEC W21."""
     _, manifest, pages = built
     for page in manifest["pages"]:
@@ -275,8 +275,9 @@ def test_each_clipping_sits_under_its_row_and_the_words_above_name_its_columns(b
         assert [(a, b) for a, _, b in under] == [(rid, rid) for rid in page["records"] if count], page["path"]
         heads = len(re.findall("<th[ >]", html))
         assert {int(n) for _, n, _ in under} == ({heads} if count else set()), page["path"]
-        said = "heads its columns there, left to right: Bid Name, Supplier Name, State, Contract Amt., Contract Origin Date, BEGIN, END, Renewals Remaining."
-        assert (said in html) == count, page["path"]
+        said = '<span class="heads">In the file: Bid Name, Supplier Name, State, Contract Amt., Contract Origin Date, BEGIN, END, Renewals Remaining</span>'
+        assert html.count(said) == len(under), page["path"]
+        assert ("Yellow on the amount there is this site's mark." in html) == count, page["path"]
 
 
 def test_no_clipping_is_made_when_the_row_does_not_print_the_records_quotes(tmp_path):
@@ -291,6 +292,8 @@ def test_no_clipping_is_made_when_the_row_does_not_print_the_records_quotes(tmp_
         assert not (tmp_path / f"{name}.png").exists()
     left_out = {name: field for name, field in record.items() if name != "amount"}  # the row prints one, and the record has none
     assert clip.clip(page, left_out, columns, tmp_path / "none.png") is None
+    other_row = {**record, "row": {**record["row"], "row": record["row"]["row"] + 1}}  # the row is the one the record names
+    assert clip.clip(page, other_row, columns, tmp_path / "row.png") is None
     other_page = {**record, "row": {**record["row"], "page": record["row"]["page"] + 1}}
     assert clip.clip(page, other_page, columns, tmp_path / "page.png") is None
 

@@ -242,12 +242,14 @@ def row(record: dict, agency: dict, with_agency: bool, scale: tuple[date, date])
             + f'<td data-field="source"><a href="{esc(record["source_url"])}#page={page}">page {page}</a></td></tr>')
 
 
-def strip(image: dict | None, columns: int) -> str:
+def strip(record: dict, agency: dict, image: dict | None, columns: int) -> str:
     """W21. The row under a contract row: the same row as the file prints it."""
     if not image:
         return ""
+    names = ", ".join(c["name"] for c in agency["columns"] if c.get("field") in image["columns"])
     return (f'\n<tr class="printed"><td colspan="{columns}"><img src="{esc(image["path"])}" width="{image["width"]}" height="{image["height"]}" '
-            f'loading="lazy" alt="The row above as the file prints it, cropped from page {image["page"]} of the stored file."></td></tr>')
+            f'loading="lazy" alt="The row above as the file prints it, cropped from the stored file. Page {image["page"]}, contract row {record["row"]["row"]}.">'
+            f'<span class="heads">In the file: {esc(names)}</span></td></tr>')
 
 
 def table(pairs: list[tuple[dict, dict]], with_agency: bool, caption: str, clips: dict[str, dict] | None = None) -> str:
@@ -264,13 +266,10 @@ def table(pairs: list[tuple[dict, dict]], with_agency: bool, caption: str, clips
               f'date under a printed date is that date as read. Each bar draws a term from its begin date to its end date on one scale, {scale[0].year} to '
               f'{scale[1].year}. The red line is the as-of date. A bar that touches an edge starts or ends there, or runs past it.')
     if clips:  # W21
-        legend += " Under each row is the same row cropped from the stored file. Yellow there marks the amount."
-        for agency in {a["source_id"]: a for _, a in pairs}.values():
-            shown = next((clips[r["record_id"]]["columns"] for r, a in pairs if a is agency and r["record_id"] in clips), [])
-            names = ", ".join(c["name"] for c in agency["columns"] if c.get("field") in shown)
-            legend += f' The {esc(agency["name"])} list heads its columns there, left to right: {esc(names)}.'
+        legend += (" Under each row is the same row cropped from the stored file, with that file's own headings named left to right. Yellow on the "
+                   "amount there is this site's mark. Any other color is the agency's own. On a narrow screen, slide it sideways.")
     wide = 10 if with_agency else 9
-    body = "\n".join(row(record, agency, with_agency, scale) + strip((clips or {}).get(record["record_id"]), wide) for record, agency in pairs)
+    body = "\n".join(row(record, agency, with_agency, scale) + strip(record, agency, (clips or {}).get(record["record_id"]), wide) for record, agency in pairs)
     return (f'<table class="ledger" data-scale="{scale[0]} {scale[1]}"><caption>{esc(caption)} <span class="legend">{legend}</span>'
             f'</caption>\n<thead><tr>{head}</tr></thead>\n<tbody>\n{body}\n</tbody></table>')
 
@@ -505,7 +504,7 @@ def figure(image: dict, agency: dict) -> str:
             f'alt="One row of the {esc(image["agency"])} contract list, cropped from page {page} of the stored file.">'
             f'<figcaption>Cropped from page {page} of the <a href="{esc(image["source_url"])}#page={page}">'
             f'{esc(image["agency"])} contract list</a>, fetched {long_date(image["fetched_at"])}. It is '
-            f'<a href="#{esc(image["record_id"])}">this row of the table below</a>. Yellow marks the amount.{left_out}</figcaption></figure>\n')
+            f'<a href="#{esc(image["record_id"])}">this row of the table below</a>. Yellow marks the amount. Any other color is the agency\'s own.{left_out}</figcaption></figure>\n')
 
 
 def home_page(data: dict, trade_pages: list[dict], rebids: list[tuple[dict, dict]], clips: dict[str, dict]) -> dict:

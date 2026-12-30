@@ -1,7 +1,7 @@
 """Clippings (SPEC W18): one row of a stored record, cropped from the PDF, with one cell marked in yellow.
 
 The crop never takes in a column the register config marks as never read, so no staff name reaches an image.
-A clipping is made only when exactly one row on the page prints the record's quotes, field for field.
+A clipping is made only when the row the record names prints the record's quotes, field for field.
 """
 from __future__ import annotations
 
@@ -34,37 +34,43 @@ def open_page(pdf_path: Path, number: int) -> dict:
     with pdfplumber.open(pdf_path) as pdf:
         page = pdf.pages[number - 1]
         tables = page.find_tables()
-        rows = list(zip(tables[0].rows, tables[0].extract())) if len(tables) == 1 else []
-        return {"number": number, "rows": rows, "image": page.to_image(resolution=RESOLUTION, antialias=True).original.convert("RGB")}
+        rows, edges = [], []
+        if len(tables) == 1:
+            edges = sorted({x for x0, _, x1, _ in tables[0].cells for x in (x0, x1)})
+            for row, texts in zip(tables[0].rows, tables[0].extract()):
+                if texts[0] is None and rows:  # it continues the row above it, as the parser reads it
+                    rows[-1]["bottom"] = row.bbox[3]
+                    rows[-1]["texts"] = ["\n".join(filter(None, both)) for both in zip(rows[-1]["texts"], texts)]
+                else:
+                    rows.append({"top": row.bbox[1], "bottom": row.bbox[3], "texts": texts})
+        rows = [row for row in rows[1:] if any(row["texts"][1:])]  # no header and no section row, so row 1 is SPEC R14's row 1
+        return {"number": number, "rows": rows, "edges": edges,
+                "image": page.to_image(resolution=RESOLUTION, antialias=True).original.convert("RGB")}
 
 
 def clip(page: dict, record: dict, columns: list[dict], out_path: Path) -> dict | None:
     """Writes the clipping and returns what check V11 needs to draw it again. None when the row cannot be pinned.
     The amount is marked. A row with no amount read has no mark."""
-    fields = grid_fields(columns)
+    fields, at = grid_fields(columns), record["row"]
     names = [name for name in dict.fromkeys(fields) if name]
-    if record["row"]["page"] != page["number"]:
+    if at["page"] != page["number"] or not 0 < at["row"] <= len(page["rows"]) or len(page["edges"]) != len(fields) + 1:
         return None
-    rows = [row for row, texts in page["rows"] if len(texts) == len(fields) and all(
-        printed(texts, fields, name) == (record[name]["quote"] if name in record else "") for name in names)]
-    if len(rows) != 1:
+    row, edges = page["rows"][at["row"] - 1], page["edges"]
+    if any(printed(row["texts"], fields, name) != (record[name]["quote"] if name in record else "") for name in names):
         return None
-    cells = rows[0].cells
-    first = last = fields.index(MARKED)
+    amount = fields.index(MARKED), len(fields) - fields[::-1].index(MARKED)  # its first column line and its last
+    first, last = amount
     while first > 0 and fields[first - 1]:  # widen over read columns only
         first -= 1
-    while last < len(fields) - 1 and fields[last + 1]:
+    while last < len(fields) and fields[last]:
         last += 1
-    at = cells[fields.index(MARKED)]
-    if cells[first] is None or cells[last] is None or at is None:
-        return None
     # Rounded before the crop, so the numbers written down are the numbers used and check V11 can crop again.
-    box = tuple(round(v, 3) for v in (cells[first][0], rows[0].bbox[1] - EDGE, cells[last][2], rows[0].bbox[3] + EDGE))
+    box = tuple(round(v, 3) for v in (edges[first], row["top"] - EDGE, edges[last], row["bottom"] + EDGE))
     scale = RESOLUTION / 72
     image = page["image"].crop(tuple(int(v * scale) for v in box))
     marked = None
     if MARKED in record:
-        mark = tuple(round(v, 3) for v in at)
+        mark = tuple(round(v, 3) for v in (edges[amount[0]], row["top"], edges[amount[1]], row["bottom"]))
         ink = Image.new("RGB", image.size, "white")  # multiplied in, so the printed text stays as dark as it is
         ImageDraw.Draw(ink).rectangle([round((mark[0] - box[0]) * scale) + 3, round((mark[1] - box[1]) * scale) + 3,
                                        round((mark[2] - box[0]) * scale) - 3, round((mark[3] - box[1]) * scale) - 3], fill=MARK)
@@ -74,5 +80,5 @@ def clip(page: dict, record: dict, columns: list[dict], out_path: Path) -> dict 
     image.save(out_path, format="PNG")
     return {"kind": "clipping", "record_id": record["record_id"], "source_sha256": record["source_sha256"],
             "source_path": record["source_path"], "page": record["row"]["page"], "box": list(box), "marked": marked,
-            "resolution": RESOLUTION, "columns": [name for name in dict.fromkeys(fields[first:last + 1])],
+            "resolution": RESOLUTION, "columns": [name for name in dict.fromkeys(fields[first:last])],
             "width": image.size[0], "height": image.size[1], "sha256": hashlib.sha256(out_path.read_bytes()).hexdigest()}

@@ -27,14 +27,21 @@ def test_the_filters_show_the_rows_their_rules_name_and_change_no_row(tmp_path):
     assert done.returncode == 0 and done.stdout.strip() == "PASS", done.stdout + done.stderr
 
 
+MOVES, HIDES = "body.appendChild(tr.under);", "tr.under.hidden = tr.hidden;"
+
+
 @needs_browser
-def test_the_browser_check_fails_when_the_script_keeps_a_row_it_should_hide(tmp_path):
-    """The check must be able to fail. Here the script is broken so the end-date choice hides nothing."""
+def test_the_browser_check_fails_when_the_script_is_wrong(tmp_path):
+    """The check must be able to fail. Each edit hides less than it should, or parts a clipping from its row."""
     site.build(SITE_REPO, tmp_path / "public")
     script = tmp_path / "public" / "filter.js"
     text = script.read_text(encoding="utf-8")
-    broken = text.replace('if (f.end === "open" && !(tr.days !== null && tr.days >= 0)) return false;', "")
-    assert broken != text
-    script.write_text(broken, encoding="utf-8")
-    done = subprocess.run(["node", str(SCRIPT), str(tmp_path / "public")], capture_output=True, text=True, timeout=240, cwd=REPO)
-    assert done.returncode == 1 and "end date open" in done.stdout, done.stdout + done.stderr
+    for old, new, words in (
+            ('if (f.end === "open" && !(tr.days !== null && tr.days >= 0)) return false;', "", "end date open"),
+            (MOVES, f"if (tr.under.cells[0].colSpan === 9) {MOVES}", "/trades/mowing-and-grounds/ order by amount: a clipping is not under its row"),
+            (MOVES, f"if (tr.under.ready) {MOVES} tr.under.ready = true;", "a link with ?end=open&order=amount: a clipping is not under its row"),
+            (HIDES, HIDES + ' tr.under.querySelector("img").srcset = "/clips/" + rows[0].id + ".png";', "a clipping is not under its row as it was served")):
+        assert text.count(old) == 1, old
+        script.write_text(text.replace(old, new), encoding="utf-8")
+        done = subprocess.run(["node", str(SCRIPT), str(tmp_path / "public")], capture_output=True, text=True, timeout=240, cwd=REPO)
+        assert done.returncode == 1 and words in done.stdout, (new, done.stdout + done.stderr)

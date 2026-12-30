@@ -12,6 +12,7 @@ import shutil
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -32,7 +33,8 @@ BASE_RUN = "2026-01-01T0000Z"
 @pytest.fixture(scope="session", autouse=True)
 def each_clipping_drawn_once():
     """A built site holds a clipping of all 333 rows, and hundreds of tests build or check one. Each distinct clipping is
-    drawn once and checked once here, by the real code. The same work asked for again gets the same answer."""
+    drawn once and checked once here, by the real code. The same work asked for again gets the same answer.
+    Gives the two real functions, for a test that needs one."""
     from verify import site as checks
     from web import clip
 
@@ -71,7 +73,7 @@ def each_clipping_drawn_once():
         patch.setattr(clip, "open_page", lambda path, number: {"of": of(path), "path": path, "number": number})
         patch.setattr(clip, "clip", clip_once)
         patch.setattr(checks, "check_clip", check_once)
-        yield
+        yield SimpleNamespace(open_page=real_open, check_clip=real_check)
 
 
 class _Site(BaseHTTPRequestHandler):
