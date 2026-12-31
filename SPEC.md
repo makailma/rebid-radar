@@ -132,6 +132,17 @@ writes data/records/.
 - R15. record_id is the list's prefix, the contract number, and the first 8 hex digits of the SHA-256 of the
   contract number, vendor and bid name, each with all white space removed, joined by "|". A different wrap of
   the same text gives the same ID.
+- R17. A row a page break cuts in two is not two contracts. config/registers.yaml marks the columns that every contract
+  row of a list fills (always_filled). A row with one of them empty is part of a row. It is dropped with a reason, and so
+  is the row it meets across the page break: the last row of one page and the first of the next, when either is a part.
+  The Arlington list fills the department, the bid name, the supplier and the origin date in all 339 rows, and it prints
+  the origin date on one line in the middle of the row, so only one part can hold it. Found on 2026-12-30 by a tester. It
+  has not happened in a stored file.
+- R18. A row in which the text of one column runs into the next is dropped with a reason. A cell's text can run past its
+  edge, and the letters past the edge are then read into the next cell: a staff name into the bid name, or the end of a
+  supplier's name into the state. The sign of it is two letters on one line, less than 3 points apart, that stand in two
+  columns. The smallest such gap in the Arlington list is 3.27 points and a space is 1.36 wide. Found on 2026-12-30 by a
+  tester. It has not happened in a stored file.
 - R16. config/registers.yaml may name contract numbers to hold back, each with a reason. A held-back row is a
   dropped row. It is counted and never published. The verifier checks both ways: no record carries a held-back
   contract number, and a row logged as held back is on the list by the verifier's own reading of its cell. A
@@ -144,21 +155,21 @@ writes data/records/.
 
 The verifier runs on every run. All eleven checks must pass or nothing publishes. V1 to V5 read the staged records
 (verify/verify.py). Their unit is the source: one failed record holds its whole source at the last good records.
-V6, V7, V8, V10 and V11 read the built pages (verify/site.py). Their unit is the site: one failure on one page and the
-new site is not deployed, so the last good site stays up. The fixtures are in tests/test_verify.py and
-tests/test_verify_site.py.
+V6, V7, V8, V10 and V11 read the built pages and V9 reads the run's log (verify/site.py). Their unit is the site: one
+failure and the new site is not deployed, so the last good site stays up. The fixtures are in tests/test_verify.py,
+tests/test_verify_site.py and, for V9, tests/test_run_log.py.
 
 | Check | What it proves | A fixture that must fail it |
 |---|---|---|
 | V1 Source stored | Each record's source file exists and its hash matches the manifest. The record's link is one that config/sources.yaml lists for its source. | A raw file with one byte changed. Also a link changed in every record and in the run log together. |
-| V2 Quote exists | Each line of each quote is on the stated page of the stored text. The verifier's own reading of the file, cell by cell, shows every read cell of the record's row equal to its quote, line for line, and every cell the record leaves out empty. | A quote with one character changed, and a right quote on the wrong page. Also two rows with their suppliers swapped, a wrapped quote joined into one line, and a first, middle or last cell cut short or left out. |
+| V2 Quote exists | Each line of each quote is on the stated page of the stored text. The verifier's own reading of the file, cell by cell, shows every read cell of the record's row equal to its quote, line for line, and every cell the record leaves out empty. In no published row does the text of one column run into the next (R18). | A quote with one character changed, and a right quote on the wrong page. Also two rows with their suppliers swapped, a wrapped quote joined into one line, and a first, middle or last cell cut short or left out. Also a staff name that runs into the bid name of a published row. |
 | V3 Number matches quote | The stored value equals the quote's digits under the rule set for the column. A text value equals its quote, line breaks kept. | A value off by one cent, and a date off by one day. Also a readable amount with no value, an amount relabeled as text, and a wrapped name joined with spaces. |
 | V4 No bare values | Every published field has a quote, or is labeled computed with its inputs. No field outside the columns the list is read for. The record ID is the one its cells give. Every record carries the trade label, and it is exactly what the match words give for the quoted bid name. No record carries a contract number on the hold-back list. The agency is the one config/sources.yaml gives the source, in the record and in the run log. Only the amount carries a basis. | A field with a value and no quote. Also a computed field with no inputs, a staff column in a record, and an ID that names another contract. Also a trade label left out, a trade label with other inputs, and a held-back contract in a record. Also an agency changed in every record and in the run log together, and a basis on a field that is not the amount. |
-| V5 Rows reconcile | Rows in equal rows staged plus rows dropped, each drop with a reason. Every contract row the verifier finds in the file is one record or one dropped row, and none is used twice. A row logged as held back is on the hold-back list, with the list's reason, and is named by its contract number alone. So is every other dropped row. A dropped row on the list is logged under the list's reason and no other. A drop entry holds its page, row, reason, hint and file hash and no other key. Rows dropped for any other reason number at most dropped_rows_max in config/registers.yaml. | A manifest whose counts are off by one, and a drop with no reason. Also a row left out of every count, and one row published twice while another is lost. Also a row logged as held back that the list does not name, a held-back row logged with more than its number, and more unread rows than the list allows. Also a held-back row logged with an extra key, a held-back row logged under another reason, and a dropped row logged with its supplier's words. |
+| V5 Rows reconcile | Rows in equal rows staged plus rows dropped, each drop with a reason. Every contract row the verifier finds in the file is one record or one dropped row, and none is used twice. No part of a row that a page break cuts in two is a record (R17). A row logged as held back is on the hold-back list, with the list's reason, and is named by its contract number alone. So is every other dropped row. A dropped row on the list is logged under the list's reason and no other. A drop entry holds its page, row, reason, hint and file hash and no other key. Rows dropped for any other reason number at most dropped_rows_max in config/registers.yaml. | A manifest whose counts are off by one, and a drop with no reason. Also a row left out of every count, and one row published twice while another is lost. Also the two parts of one row published as two contracts. Also a row logged as held back that the list does not name, a held-back row logged with more than its number, and more unread rows than the list allows. Also a held-back row logged with an extra key, a held-back row logged under another reason, and a dropped row logged with its supplier's words. |
 | V6 Page fidelity | Each page is, tag by tag and word for word, the page the verifier writes itself from data/records/, config/, runs/, reviews/status.json and the approved wording in verify/pages.py. That covers which records a page shows and their order, each quote line for line, each source link, each count and the words around it, each name, heading, menu, label and filter choice. data/records/ is the file the verifier last published, by the hash in checks.json, and each record still agrees with config/: its agency, its columns, its trade labels, and no contract number on the hold-back list. llms.txt and what site-manifest.json says of each page are worked out the same way. | A page with one row removed, and a row with no link. Also two cells swapped, a right count under the wrong label, another trade's name in a heading, a sentence no one approved, a record changed after it was published, and a published contract put on the hold-back list. |
 | V7 Freshness | Every dated sentence on a page is the one the repo's files give. The as-of date equals the fetch date in raw/index.jsonl, and the run named beside it made that request. The site is built from the last daily run, and that run has a checks file. A file older than its update_cycle_days in config/registers.yaml is flagged on every page that shows its rows, and so is a site that has not answered for a week (S9, S10). | A page dated a day after its fetch. Also a flag left out, a flag with the wrong age, a site built from an older run, a last run with no checks file, and a sitemap with no dates. |
-| V8 Site rules | Non-government notice first on every page. No emails or phone numbers. robots.txt and sitemap valid and complete. Pages read with scripts off: every tag and attribute is on a short list, and nothing but the filter form is hidden. The style sheet, the script, the fonts and their licenses are the approved files, by the SHA-256 in verify/pages.py (V-D13). Every link leads somewhere. The review banner follows reviews/status.json (W12). No page speaks of alerts or their price (A4). | A page with the notice removed, and a page holding a phone number. Also a row hidden, a second script, a dead link, a robots.txt that closes a page, a page missing from the sitemap, and a style sheet or script that is not the approved one. |
-| V9 Log complete | Every step has a start and an end event. The manifest's commit is the code that ran. | An events file with one end event removed. |
+| V8 Site rules | Non-government notice first on every page. No emails or phone numbers. robots.txt and sitemap valid and complete. Pages read with scripts off: every tag and attribute is on a short list, and nothing but the filter form is hidden. The style sheet, the script, the fonts and their licenses are the approved files, by the SHA-256 in verify/pages.py (V-D13). Every link leads somewhere. The review banner follows reviews/status.json (W12). No page speaks of alerts or their price (A4). In the daily run both browser checks of V-D13 pass on that day's site. | A page with the notice removed, and a page holding a phone number. Also a row hidden, a second script, a dead link, a robots.txt that closes a page, a page missing from the sitemap, and a style sheet or script that is not the approved one. Also a daily run whose browser checks cannot start. |
+| V9 Log complete | Every step has a start and an end event, in that order, under the run's own ID. The steps are the ones the manifest says the run took, with verify and build after them, and no others (V-D14). The manifest's commit is the code that ran: it is the commit checked out, the checks file names it too, and no file of code or config differs from it. | An events file with one end event removed. Also a step with both its events removed, a step no run takes, an end before its start, a line of another run, a manifest that names another commit, and a line of code changed after the checkout. |
 | V10 Style lint | No banned word or pattern from the Website section in page copy. Copy is all text a page shows, its title, image texts and labels, and llms.txt. A record quote is exempt only when it is a quote of a published record. No em dashes, emoji, title-case headings or italics for emphasis. At most one bold figure per page. No gradient, blur, shadow or motion in the style sheet. A lint is a floor: V6 holds each page to wording that was read and approved, and this check stops a banned word from being approved by mistake. | One page per banned pattern. |
 | V11 Image provenance | Every image traces to a stored record. Two kinds are accepted: a clipping and a term bar. An image from Makai's upload folder is refused until that folder and its rule are built. A clipping is drawn again from the stored file with PDFium and must match pixel for pixel, with nothing in the file but the picture, down to its bytes. Its crop is the row of the record it names, takes in no column that is never read, and holds no email or phone number. The file's own header row is the one the page names, and the file shows every letter it holds there. Its amount is marked, and nothing is when the record has none. Every published record of a contract list has one clipping, no more, and it sits under its row on the agency's page and on each trade page that shows the row (W21). A term bar is worked out again from its record's two dates. The home page shows a clipping whenever its table has a row with an amount. | An image with no provenance entry. Also a clipping of another row, one changed pixel block, a crop that takes in a staff column, a clipping turned by its own metadata, and a term bar drawn too long. Also a row with no clipping under it, two clippings changed over, a mark on a row that has no amount, a word under a black box, and text put inside the image file. |
 
@@ -177,8 +188,9 @@ Verifier design:
   file. A fail holds the source, so the site keeps its last good pages, and fails the run's job on GitHub.
 - V-D5. V2 compares after one normalization only: runs of spaces inside a line become one space. Line breaks,
   case, punctuation and digits must match exactly.
-- V-D6. Checks arrive with their phase: V1 to V5 in M1, V6 to V11 in M2. A check not yet built is listed in
-  the manifest as not built, never as passed.
+- V-D6. The checks run in two parts. V1 to V5 run on the staged records and write runs/<run_id>/checks.json. The site
+  is then built, and V6 to V11 run on it and write runs/<run_id>/site-checks.json, once. checks.json lists
+  V6 to V11 as "after the build", never as passed.
 - V-D7. The verifier reads the source file itself, cell by cell (verify/gridread.py). It uses PDFium, a reader
   the pipeline does not use. It finds the table from the rules the file draws: each rule that crosses the whole
   table is a row line, and each upright rule is a column line. It reads the characters inside each cell. It
@@ -201,9 +213,10 @@ Verifier design:
   (review 2026-12-29, N17). The page checks prove that a page says what
   was approved, with the right values in it. They cannot judge whether an approved sentence is true or well written.
   The site review does that. They do not draw a page. What a browser makes of it is for V-D13 and the site review.
-  Two more, found on 2026-12-30 and not in today's file, wait for the next change to the pipeline: a contract row in two
-  parts with a page break between them reads as two contracts, and a staff name that runs past its cell can be read
-  into the bid name. V11 does hold the site when a word in a clipping is hidden in the file, by a black box or white ink.
+  A department that wraps at a page break, with nothing else on the second page, reads as a section row, and the row above
+  is published with its department cut short (R17). V11 does hold the site when a word in a clipping is hidden in the
+  file, by a black box or white ink. V9 takes the times in the log as they are. It cannot see that a step was slow or
+  that a clock was wrong, and it does not read the end of its own step, which is written after it.
 - V-D11. Page checks. verify/site.py reads the built folder, data/records/, config/, runs/, raw/ and reviews/status.json.
   It imports nothing from web/ or pipeline/ and works out for itself which pages there should be, which records
   each shows, and every count and date. verify/pages.py holds the approved wording, so a new sentence is written
@@ -220,7 +233,15 @@ Verifier design:
   beside its label, each bar on its year labels, and the colors must be the ones the page names. The first, middle and
   last clipping of each page must look as their files do. On paper no clipping is cut. A link to a row must not leave it
   under the headings. A page must not slide sideways at 360 or 320 pixels. Sheets that act only between the tested
-  widths, or only under a pointer or a finger, are not caught.
+  widths, or only under a pointer or a finger, are not caught. Both files read the pages to open from site-manifest.json.
+  The daily run opens that day's site with them too, because new rows can break a page that the approved files drew
+  right. Playwright's version is pinned in tests/browser/package-lock.json.
+- V-D14. The run's log. V9 works out from the manifest which steps the run took and how often: daily, manifest, verify and
+  build once each, and for each source its own step, then fetch, text, parse, second-reading and stage. A source that
+  failed may stop at any step after its first request. A source with no parser yet has no steps. The step site-checks is
+  the one that reads the log, so it is still open and is left out. The code of a run is pipeline/, verify/, web/, config/,
+  tests/, .github/ and requirements.txt. V9 needs the run it is asked about, so by hand, with no --run-id, it says "not
+  run", and so do the browser checks.
 
 ## 6. Run log (L)
 
@@ -234,10 +255,10 @@ Verifier design:
 - L4. Each run commits under its run ID. Git history is the audit trail.
 - L5. The run ID is the UTC start time to the minute, such as 2026-12-27T1100Z.
 - L6. Each daily run writes runs/<run_id>/checks.json: the result of every check V1 to V11 by source, the
-  verdict for each source, and what was published. A check not yet built says "not built". The page checks run
-  after the build, which comes after this file is written. Until the daily run builds the site, V6 to V11 stay
-  "not built" there, and `python -m verify.site` is run by hand and in the tests.
-- L7. A daily run commits its log whether the verifier passed or not.
+  verdict for each source, and what was published. The page checks run after the build, which comes after this file is
+  written, so V6 to V11 say "after the build" there. Their results are in runs/<run_id>/site-checks.json, with what each
+  browser check said. A run before 2026-12-31 has no such file, and its checks file says "not built".
+- L7. A daily run commits its log whether the checks passed or not, and then fails its job if one did not.
 
 ## 7. Pages (W)
 
@@ -258,7 +279,7 @@ and `/alerts/` once M5 starts.
   ended by the as-of date is not on it.
 - W5. Agency guide: where vendors register and where bids post, each fact sourced.
 - W6. Proof page: last run time, checks passed, last review date and verdict, error rate to date, and links
-  to the raw logs. The error rate is not built: reviews/status.json has no field for it yet.
+  to the raw logs. V6 to V11 run on the finished page, so it says so and links to the folder that holds their result. The error rate is not built: reviews/status.json has no field for it yet.
 - W7. Method page: how records are read and checked. It says plainly that software and AI do the reading.
 - W8. Corrections page: how to report an error, with each correction logged.
 - W9. Every page says it is not a government site. No seals or agency logos.
@@ -352,7 +373,7 @@ The Website section of BUILD_PACK.md is the full rule set. The claims a check en
 
 ## 10. Operations (O)
 
-- O1. Daily, on the runner: fetch, to text, parse registers, verify, build, publish, log. No AI in this path.
+- O1. Daily, on the runner: fetch, to text, parse registers, verify, build, check the site, publish, log. No AI in this path.
 - O2. Weekly: the Extractor reads queued agenda items and award letters from the repo and writes records with
   quotes. It works only from files in the repo and writes only to data/ and extract/.
 - O3. Weekly: the Reviewer follows REVIEWER.md in a session that has not seen the build work. It writes only
