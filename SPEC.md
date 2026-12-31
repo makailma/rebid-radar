@@ -39,7 +39,8 @@ Working line, used once on the home page: Who holds the contract, what it pays, 
   note N9. It was 20 hours until 2026-12-29. At 20, a late run one day made the next morning's run skip its
   request. Test: tests/test_daily.py.
 - S11. An answer that stops part way is a failed fetch. Its address and HTTP status are logged, so S3a counts it as a
-  request. Test: tests/test_daily.py.
+  request. An answer that sends the bot to an address no one can read is a failed fetch too, and its address is logged.
+  Tests: tests/test_daily.py, tests/test_run_log.py.
 - S4. Every fetched file is stored under raw/<source_id>/<sha256>.<ext>, and each fetch appends a line to
   raw/index.jsonl with URL, time, status, bytes and SHA-256. A stored file is never changed or deleted.
 - S5. PDF text is stored page by page under text/<source_id>/<sha256>/page-NNNN.txt. OCR runs only on a page
@@ -129,7 +130,9 @@ writes data/records/.
   reads cells with pdfplumber. pipeline/crossread.py reads the same file with pypdf. A row the second reader
   does not show that way is dropped with a reason. Nothing is repaired.
 - R13. A parser that meets a layout it was not written for stops. The source is held and the run says why. Text above or
-  below the drawn table is such a layout. It can be a row whose last line the file does not draw.
+  below the drawn table is such a layout. It can be a row whose last line the file does not draw. A page number, a print
+  date or a footnote stops the source too, until a person has looked and a rule is written for it. Arlington's file has
+  no text outside its tables.
 - R14. row gives the page and the row's number among the contract rows of that page's table, counted from 1.
   Header rows and section rows are not counted. A rule that does not cross the whole table does not split a
   row.
@@ -137,21 +140,24 @@ writes data/records/.
   contract number, vendor and bid name, each with all white space removed, joined by "|". A different wrap of
   the same text gives the same ID.
 - R17. A row a page break cuts in two is not two contracts. config/registers.yaml marks the columns that every contract
-  row of a list fills (always_filled). A row with one of them empty is part of a row. It is dropped with a reason, and so
-  is the row it meets across the page break: the last row of one page and the first of the next, when either is a part.
-  The Arlington list fills the department, the two staff cells, the bid name, the supplier and the origin date in all 339
-  rows, and it prints the origin date on one line in the middle of the row, so only one part can hold it. The staff cells
-  are read only to see that they are filled. A name that stands in another cell leaves its own empty. A section title that
-  runs into the next cell counts as a part too, and costs the row it meets. Found on 2026-12-30 by a tester. It has not
-  happened in a stored file.
-- R18. A row in which a text runs past the edge of its cell is dropped with a reason. The letters past the edge are
-  read into the next cell, or into none beside the table: a staff name into the bid name, or the end of a supplier's name
+  row of a list fills (always_filled). A row with one of them empty is part of a row. It is dropped with a reason, and
+  so is the row it meets across the page break: the last row of one page and the first of the next, when either is a
+  part. The Arlington list fills the department, the two staff cells, the bid name, the supplier and the origin date in
+  all 339 rows, and it prints the origin date on one line in the middle of the row, so only one part can hold it. The
+  staff cells are read only to see that they are filled. A name that stands in another cell leaves its own empty. A
+  section title that runs into the next cell counts as a part too, and costs the row it meets. A city that leaves the
+  staff cells of more rows blank than dropped_rows_max allows holds the list (V5). RUNBOOK.md says what to do then.
+  Found on 2026-12-30 by a tester. It has not happened in a stored file.
+- R18. A row in which a text runs past the edge of its cell is dropped with a reason. The letters past the edge are read
+  into the next cell, or into none beside the table: a staff name into the bid name, or the end of a supplier's name
   into the state. Letters on one line less than 3 points apart are one text, and no column line of the table may run
-  through it. The three boxes of a date are three columns here. The smallest gap between two columns of the Arlington list
-  is 3.27 points and a space is 1.36 wide. Two cells filled from edge to edge can stand closer, and such a row is dropped
-  too. No row of a stored file does. Found on 2026-12-30 by a tester. It has not happened in a stored file.
-- R19. A date has all of its boxes or none. A row in which one box of a date is empty is dropped with a reason. A lone
-  dash is an empty date (R10).
+  through it. The three boxes of a date are three columns here. The smallest gap between two columns of the Arlington
+  list is 3.27 points and a space is 1.36 wide. Two cells filled from edge to edge can stand closer, and such a row is
+  dropped too. No row of a stored file does. The 3 points fit the list at its print size of today. Printed about 9
+  percent smaller it would lose more rows than dropped_rows_max allows, and be held. Found on 2026-12-30 by a tester. It
+  has not happened in a stored file.
+- R19. A date has all of its boxes or none. A row in which one or two boxes of a date are empty is dropped with a
+  reason. A lone dash is an empty date (R10).
 - R16. config/registers.yaml may name contract numbers to hold back, each with a reason. A held-back row is a dropped
   row. It is counted and never published. The verifier checks both ways: no record carries a held-back contract number,
   and a row logged as held back is on the list by the verifier's own reading of its cell. A dropped row whose cell holds
@@ -178,7 +184,7 @@ tests/test_verify_site.py and, for V9, tests/test_run_log.py.
 | V6 Page fidelity | Each page is, tag by tag and word for word, the page the verifier writes itself from data/records/, config/, runs/, reviews/status.json and the approved wording in verify/pages.py. That covers which records a page shows and their order, each quote line for line, each source link, each count and the words around it, each name, heading, menu, label and filter choice. data/records/ is the file the verifier last published, by the hash in checks.json, and each record still agrees with config/: its agency, its columns, its trade labels, and no contract number on the hold-back list. llms.txt and what site-manifest.json says of each page are worked out the same way. | A page with one row removed, and a row with no link. Also two cells swapped, a right count under the wrong label, another trade's name in a heading, a sentence no one approved, a record changed after it was published, and a published contract put on the hold-back list. |
 | V7 Freshness | Every dated sentence on a page is the one the repo's files give. The as-of date equals the fetch date in raw/index.jsonl, and the run named beside it made that request. The site is built from the last daily run, and that run has a checks file. A file older than its update_cycle_days in config/registers.yaml is flagged on every page that shows its rows, and so is a site that has not answered for a week (S9, S10). | A page dated a day after its fetch. Also a flag left out, a flag with the wrong age, a site built from an older run, a last run with no checks file, and a sitemap with no dates. |
 | V8 Site rules | Non-government notice first on every page. No emails or phone numbers. robots.txt and sitemap valid and complete. Pages read with scripts off: every tag and attribute is on a short list, and nothing but the filter form is hidden. The style sheet, the script, the fonts and their licenses are the approved files, by the SHA-256 in verify/pages.py (V-D13). Every link leads somewhere. The review banner follows reviews/status.json (W12). No page speaks of alerts or their price (A4). In the daily run both browser checks of V-D13 pass on that day's site. | A page with the notice removed, and a page holding a phone number. Also a row hidden, a second script, a dead link, a robots.txt that closes a page, a page missing from the sitemap, and a style sheet or script that is not the approved one. Also a daily run whose browser checks cannot start. |
-| V9 Log complete | Every step has a start and an end event, in that order, under the run's own ID. The steps are the ones the manifest says the run took, with verify and build after them, and no others (V-D14). No step ended in an error that the manifest does not give. The manifest's sources are the launch sources of config/sources.yaml, and each file it lists has the hash it gives. The manifest's commit is the code that ran: it is the commit checked out, the checks file names it too, and nothing in the repo differs from it but what a run writes. | An events file with one end event removed. Also any step left out or taken twice, a step no run takes, an end before its start, a build before the verifier, a staged source whose reading failed, a line of another run, a source the manifest leaves out, a hash that is not the file's, a manifest that names another commit, and a line of code changed after the checkout. |
+| V9 Log complete | Every step has a start and an end event, in that order, under the run's own ID. The steps are the ones the manifest says the run took, with verify and build after them, and no others (V-D14). No step ended in an error that the manifest does not give. The manifest's sources are the launch sources of config/sources.yaml, and each file it lists has the hash it gives. The manifest is the one the verifier read, and the log gives the verifier the result its checks file gives. The manifest's commit is the code that ran: it is the commit checked out, the checks file names it too, and nothing in the repo differs from it but what a run writes. | An events file with one end event removed. Also any step left out or taken twice, a step no run takes, an end before its start, a build before the verifier, a staged source whose reading failed, a line of another run, a source the manifest leaves out, a hash that is not the file's, a manifest changed after the verifier read it, a checks file with another result than the log's, an old log changed, a corrections log cut short, a manifest that names another commit, and a line of code changed after the checkout. |
 | V10 Style lint | No banned word or pattern from the Website section in page copy. Copy is all text a page shows, its title, image texts and labels, and llms.txt. A record quote is exempt only when it is a quote of a published record. No em dashes, emoji, title-case headings or italics for emphasis. At most one bold figure per page. No gradient, blur, shadow or motion in the style sheet. A lint is a floor: V6 holds each page to wording that was read and approved, and this check stops a banned word from being approved by mistake. | One page per banned pattern. |
 | V11 Image provenance | Every image traces to a stored record. Two kinds are accepted: a clipping and a term bar. An image from Makai's upload folder is refused until that folder and its rule are built. A clipping is drawn again from the stored file with PDFium and must match pixel for pixel, with nothing in the file but the picture, down to its bytes. Its crop is the row of the record it names, takes in no column that is never read, and holds no email or phone number. The file's own header row is the one the page names, and the file shows every letter it holds there. Its amount is marked, and nothing is when the record has none. Every published record of a contract list has one clipping, no more, and it sits under its row on the agency's page and on each trade page that shows the row (W21). A term bar is worked out again from its record's two dates. The home page shows a clipping whenever its table has a row with an amount. | An image with no provenance entry. Also a clipping of another row, one changed pixel block, a crop that takes in a staff column, a clipping turned by its own metadata, and a term bar drawn too long. Also a row with no clipping under it, two clippings changed over, a mark on a row that has no amount, a word under a black box, and text put inside the image file. |
 
@@ -245,18 +251,20 @@ Verifier design:
   checks that the notice is at the top and readable, that no text is cut, tiny, struck out or in another case, and that
   no word is broken in two. Each cell must sit under its heading or beside its label, each bar on its year labels, and
   the colors must be the ones the page names. The first, middle and last clipping of each page must look as their files
-  do, the first at its left end and the others at their right, on the screen and on paper. On paper no clipping is cut.
-  A link to a row must not leave it under the headings. A page must not slide sideways at 360 or 320 pixels. Sheets that
-  act only between the tested widths, or only under a pointer or a finger, are not caught. Both files read from
+  do, the first at its left end and the others at their right, on the screen and on paper. A page with one clipping has
+  it looked at from both ends. On paper no clipping is cut, and the notice, the banner and every quote show. A link to a
+  row must not leave it under the headings. A page must not slide sideways at 360 or 320 pixels. Sheets that act only
+  between the tested widths, or only under a pointer or a finger, are not caught. Both files read from
   site-manifest.json which agency and trade pages there are. The daily run opens that day's site with them too, because
   new rows can break a page that the approved files drew right. Playwright's version is pinned in
   tests/browser/package-lock.json.
-- V-D14. The run's log. V9 works out from the manifest which steps the run took and how often: daily, manifest, verify and
-  build once each, and for each source its own step, then fetch, text, parse, second-reading and stage. Each request is in
-  the manifest, so the fetch steps are counted for every source. A source that failed may stop at any later step. A source
-  with no parser yet has no steps. The step site-checks is the one that reads the log, so it is still open and is left out.
-  The code of a run is everything in the repo but raw/, text/, runs/ and data/, which a run writes. V9 needs the run it is
-  asked about, so by hand, with no --run-id, it says "not run", and so do the browser checks.
+- V-D14. The run's log. V9 works out from the manifest which steps the run took and how often: daily, manifest, verify
+  and build once each, and for each source its own step, then fetch, text, parse, second-reading and stage. Each request
+  is in the manifest, so the fetch steps are counted for every source. A source that failed may stop at any later step.
+  A source with no parser yet has no steps. The step site-checks is the one that reads the log, so it is still open and
+  is left out. The code of a run is everything in the repo but what a run writes: raw/index.jsonl, data/staging/,
+  data/records/ and new files under raw/, text/ and runs/. A file there that was committed before must be as it was. V9
+  needs the run it is asked about, so by hand, with no --run-id, it says "not run", and so do the browser checks.
 - V-D15. A run starts from main as it stands when it starts, not as it stood when it was asked for. A run that waited for
   another then reads that run's log, asks no agency twice (S3a) and can commit its own.
 
@@ -340,8 +348,10 @@ and `/alerts/` once M5 starts.
   the file is older than its update_cycle_days (S9), the page says how many days old it was at the last run and
   what the limit is. Numbers of rows read, shown and left out are counts like any other, and V6 checks them.
 - W20. A row with no contract number or department says so beside the bid name (R10).
-- W22. A browser may start a new line after a slash between two words of a quote (a wbr tag). The words are the same. Some
-  names join four words with slashes, and one of them could slide a page sideways on a phone and hold the whole site.
+- W22. A browser may start a new line after a slash or a comma between two words of a quote (a wbr tag). The words are
+  the same. Some names join four words with slashes and some suppliers join names with commas, and one of them could
+  slide a page sideways on a phone and hold the whole site. Long words joined by "&" still could. No name in the list
+  does.
 - W17. Yellow marks a quote. In a table it marks the two figures a bidder reads first, the amount and the end
   date, on each row whose end date has not passed, and the table says so. The stamp color is used for the as-of date, the as-of line on a term bar and
   the under-review banner, and for nothing else.
