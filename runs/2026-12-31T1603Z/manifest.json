@@ -1,0 +1,205 @@
+{
+  "checks": "runs/2026-12-31T1603Z/checks.json",
+  "code_commit": "b5b6f9a3ebc3db908315ad77163120d63a6a3ea6eb8b5fa6063154893934077b",
+  "config": [
+    {
+      "path": "config/sources.yaml",
+      "sha256": "ed2b4bf265fdb5bcc6ec00d1b680814c1b8f15b036cd794e57fb09c40bbdb29d"
+    },
+    {
+      "path": "config/registers.yaml",
+      "sha256": "bd6ddbf9c9b789bbd507cb1cc9d22bcd2a7f2ee0c4a7529d8f50edd97d89e4ef"
+    },
+    {
+      "path": "config/trades.yaml",
+      "sha256": "37c43943798e7cc33c3c8c327583afa8df181f37618c4c2f3e5ec1dddb7126b7"
+    }
+  ],
+  "ended_at": "2026-12-31T16:03:50Z",
+  "kind": "daily",
+  "outputs": [
+    {
+      "bytes": 376285,
+      "path": "raw/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503.pdf",
+      "sha256": "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503"
+    },
+    {
+      "bytes": 8278,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0001.txt",
+      "sha256": "50e5b221a72cfa5f0bc228692a56da55de10da7a457ecfb1a22fbf608eaa1fff"
+    },
+    {
+      "bytes": 8957,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0002.txt",
+      "sha256": "9be484c140a2635ed410139d0992e1ebbb35203b2211672931fee485000b0905"
+    },
+    {
+      "bytes": 8576,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0003.txt",
+      "sha256": "ae146779b758064431bdfe5f7981562913da11cf663ad1520e9902544fe594ed"
+    },
+    {
+      "bytes": 9300,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0004.txt",
+      "sha256": "c6bbf05f672c98f0d67ddd27f97c29b820158f99252b012ff663e7c9f396e12b"
+    },
+    {
+      "bytes": 8959,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0005.txt",
+      "sha256": "69ae997a87ee11c8119b0fd7be02a13014124b53ab552d6c2433ebee9501725b"
+    },
+    {
+      "bytes": 9605,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0006.txt",
+      "sha256": "83627f631c56ae7cc3f203810475ab2b50d0400c8939573dafae7f95a974f9b5"
+    },
+    {
+      "bytes": 10145,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0007.txt",
+      "sha256": "517d40154c81979c76e703de50b9699d0d24faa76043a84607f89ec5f69cc2fd"
+    },
+    {
+      "bytes": 9545,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0008.txt",
+      "sha256": "ce12f8aace8347980b56d49cdefec328258dbc0efacbedd947012366b7cce876"
+    },
+    {
+      "bytes": 9105,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0009.txt",
+      "sha256": "2a7041ad577447a9e1220bea0acdb03856c7dd7480e7b189c884870a7fa21120"
+    },
+    {
+      "bytes": 8991,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0010.txt",
+      "sha256": "57f2f08d876c8559cee6af92c85023e06c5885a822d7a518a5f63670faef5589"
+    },
+    {
+      "bytes": 8970,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0011.txt",
+      "sha256": "aaac2c515542b5c76cd655bc9891867720b030772b87c0b93d179aa826d61ccb"
+    },
+    {
+      "bytes": 5965,
+      "path": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503/page-0012.txt",
+      "sha256": "547ef922d37f56d7480f1a1fda88b2a036243d0fe3bf1bbe5cc5ce4a332f853d"
+    },
+    {
+      "bytes": 606412,
+      "path": "data/staging/arlington-contract-list.jsonl",
+      "sha256": "c869ad22a007ba5bc16d1dcd0212a773e08bd02f2503642042ac9a32ed64c735"
+    }
+  ],
+  "robots": {},
+  "run_id": "2026-12-31T1603Z",
+  "sources": [
+    {
+      "agency": "City of Arlington",
+      "documents": [
+        {
+          "already_stored": true,
+          "bytes": 376285,
+          "contact_patterns": {
+            "emails": 0,
+            "phones": 0
+          },
+          "content_type": "application/pdf",
+          "error": null,
+          "etag": null,
+          "fetched_at": "2026-12-31T16:03:44Z",
+          "final_url": "https://www.arlingtontx.gov/files/assets/city/v/2/finance/documents/purchasing/goods-services-contracts.pdf",
+          "first_fetched_at": "2026-12-27T06:33:37Z",
+          "first_run_id": "2026-12-27T0633Z",
+          "http_status": null,
+          "last_asked_at": "2026-12-31T15:25:07Z",
+          "last_asked_run": "2026-12-31T1525Z",
+          "last_modified": null,
+          "reused": true,
+          "robots": "not_checked",
+          "role": "source",
+          "sha256": "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503",
+          "stored_path": "raw/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503.pdf",
+          "text": {
+            "pages": 12,
+            "pages_without_text": 0,
+            "text_chars": 98248,
+            "text_dir": "text/arlington-contract-list/991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503"
+          },
+          "url": "https://www.arlingtontx.gov/files/assets/city/v/1/finance/documents/purchasing/goods-services-contracts.pdf"
+        }
+      ],
+      "id": "arlington-contract-list",
+      "parser": "arlington_v2",
+      "records_file": "data/staging/arlington-contract-list.jsonl",
+      "records_sha256": "c869ad22a007ba5bc16d1dcd0212a773e08bd02f2503642042ac9a32ed64c735",
+      "rows": {
+        "dropped": 6,
+        "dropped_by_reason": {
+          "a second reading of the file does not show this row's cells in order": 1,
+          "held back: the supplier is printed as a person's name with no business name": 5
+        },
+        "drops": [
+          {
+            "hint": "26-0110",
+            "page": 1,
+            "reason": "held back: the supplier is printed as a person's name with no business name",
+            "row": 22,
+            "source_sha256": "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503"
+          },
+          {
+            "hint": "26-0043",
+            "page": 2,
+            "reason": "held back: the supplier is printed as a person's name with no business name",
+            "row": 18,
+            "source_sha256": "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503"
+          },
+          {
+            "hint": "26-0023",
+            "page": 2,
+            "reason": "held back: the supplier is printed as a person's name with no business name",
+            "row": 20,
+            "source_sha256": "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503"
+          },
+          {
+            "hint": "22-0003AR4",
+            "page": 2,
+            "reason": "held back: the supplier is printed as a person's name with no business name",
+            "row": 24,
+            "source_sha256": "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503"
+          },
+          {
+            "hint": "26-0101",
+            "page": 8,
+            "reason": "held back: the supplier is printed as a person's name with no business name",
+            "row": 20,
+            "source_sha256": "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503"
+          },
+          {
+            "hint": "25-0267",
+            "page": 1,
+            "reason": "a second reading of the file does not show this row's cells in order",
+            "row": 1,
+            "source_sha256": "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503"
+          }
+        ],
+        "emitted": 333,
+        "in": 339,
+        "section_rows": 31
+      },
+      "state": "staged"
+    },
+    {
+      "agency": "City of Dallas",
+      "documents": [],
+      "id": "dallas-par",
+      "state": "no parser yet"
+    },
+    {
+      "agency": "City of Fort Worth",
+      "documents": [],
+      "id": "fort-worth-council-agenda",
+      "state": "no parser yet"
+    }
+  ],
+  "started_at": "2026-12-31T16:03:44Z",
+  "user_agent": "RebidRadarBot/0.1 (+https://makaiacquisitions.com/)"
+}
