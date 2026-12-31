@@ -306,13 +306,17 @@ class Fetcher:
             return result, None
 
         chunks, size = [], 0
-        for chunk in resp.iter_content(chunk_size=1 << 16):
-            size += len(chunk)
-            if size > self.bot.max_bytes:
-                resp.close()
-                result.error = f"too_large_over_{self.bot.max_bytes}_bytes"
-                return result, None
-            chunks.append(chunk)
+        try:
+            for chunk in resp.iter_content(chunk_size=1 << 16):
+                size += len(chunk)
+                if size > self.bot.max_bytes:
+                    resp.close()
+                    result.error = f"too_large_over_{self.bot.max_bytes}_bytes"
+                    return result, None
+                chunks.append(chunk)
+        except requests.RequestException as exc:  # the answer stopped part way (SPEC S11)
+            result.error = f"request_failed: {type(exc).__name__}"
+            return result, None
         resp.close()
         data = b"".join(chunks)
 

@@ -19,7 +19,7 @@ import pypdfium2.raw as pdfium_raw
 RULE_MAX = 1.5      # points. A drawn rule is thinner than this.
 RULE_MIN_LENGTH = 5.0
 SAME_RULE = 1.0     # points. Rules closer than this are one line of the grid.
-CLOSE = 3.0         # points. Letters of two columns closer than this are one text that runs past its cell (SPEC R18).
+CLOSE = 3.0         # points. Letters on one line closer than this are one text (SPEC R18).
 
 
 class GridError(Exception):
@@ -108,10 +108,15 @@ def _cell_lines(chars: list[dict]) -> list[str]:
     return [line for line in out if line]
 
 
-def _runs_over(chars: list[dict]) -> bool:
-    """True when the text of one column of the list runs into the next, in the characters of one row (SPEC R18)."""
-    return any(one["of"] != two["of"] and two["x"] - one["right"] < CLOSE
-               for line in _printed_lines(chars) for one, two in zip(line, line[1:]))
+def _runs_over(chars: list[dict], xs: list[float]) -> bool:
+    """True when a column line runs through a text, in the characters of one row (SPEC R18)."""
+    for line in _printed_lines(chars):
+        for at, char in enumerate(line):
+            if at == 0 or char["x"] - line[at - 1]["right"] >= CLOSE:
+                left = char["x"]  # a new text begins
+            if any(left < x < char["right"] for x in xs):
+                return True
+    return False
 
 
 def read_page(page, spans: list[int]) -> tuple[list[list[list[str]]], set[int]]:
@@ -124,9 +129,8 @@ def read_page(page, spans: list[int]) -> tuple[list[list[list[str]]], set[int]]:
     xs, ys = grid_lines(page)
     if sum(spans) != len(xs) - 1:
         raise GridError(f"the page draws {len(xs) - 1} columns and the layout names {sum(spans)}")
-    owner = [index for index, span in enumerate(spans) for _ in range(span)]  # the list's column by grid column
     textpage = page.get_textpage()
-    cells: dict[tuple[int, int], list[dict]] = {}
+    cells: dict[tuple[int, int | None], list[dict]] = {}  # by row and column. Column None is beside the table
     previous = None
     for index in range(textpage.count_chars()):
         text = textpage.get_text_range(index, 1)
@@ -137,16 +141,15 @@ def read_page(page, spans: list[int]) -> tuple[list[list[list[str]]], set[int]]:
         left, bottom, right, top = textpage.get_charbox(index, loose=True)
         column = _slot(xs, (left + right) / 2)
         row = _slot(ys, (bottom + top) / 2, descending=True)
-        if column is None or row is None:
-            previous = None
-            continue
+        if row is None:
+            raise GridError("text stands above or below the table")
         previous = {"text": text, "x": left, "right": right, "y": (bottom + top) / 2, "height": max(top - bottom, 1.0),
-                    "of": owner[column], "space_after": False}
+                    "space_after": False}
         cells.setdefault((row, column), []).append(previous)
 
     table, over = [], set()
     for row in range(len(ys) - 1):
-        if _runs_over([char for column in range(len(owner)) for char in cells.get((row, column), [])]):
+        if (row, None) in cells or _runs_over([char for (at, _), chars in cells.items() if at == row for char in chars], xs):
             over.add(row)
         out, column = [], 0
         for span in spans:
@@ -156,7 +159,7 @@ def read_page(page, spans: list[int]) -> tuple[list[list[list[str]]], set[int]]:
                 out.append(parts[0])
             else:
                 filled = [part for part in parts if part]
-                if any(len(part) > 1 for part in filled):
+                if any(len(part) > 1 for part in filled) or 1 < len(filled) < span:  # a box wraps, or is empty (R19)
                     out.append(["\n".join(line for part in filled for line in part)])  # never equal to a quote line
                 else:
                     out.append([" ".join(part[0] for part in filled)] if filled else [])

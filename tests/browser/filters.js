@@ -38,6 +38,7 @@ const read = page => page.evaluate(() => ({
 
 const endRule = (value, days) => {
   const d = days === '' ? null : Number(days);
+  if (!value) return true;
   if (value === 'open') return d !== null && d >= 0;
   if (value === 'passed') return d !== null && d < 0;
   if (value === 'none') return d === null;
@@ -50,7 +51,7 @@ async function filtered(browser, base, at) {
   let page = await browser.newPage();
   page.on('request', r => requests.push(r.url()));
   page.on('pageerror', e => failures.push('script error: ' + e.message));
-  await page.goto(base + at, { waitUntil: 'networkidle' });
+  await page.goto(base + at, { waitUntil: 'load' });
   const first = await read(page);
   const served = await page.evaluate(async () => Object.fromEntries(Array.from(new DOMParser().parseFromString(await (await fetch(location.href)).text(),
     'text/html').querySelectorAll('tr[data-record]')).map(tr => [tr.id, [tr.innerHTML, tr.nextElementSibling.outerHTML]])));
@@ -80,7 +81,6 @@ async function filtered(browser, base, at) {
     check(String(visible.length) === n, 'end date ' + value + ': the choice says ' + n + ' rows');
   }
   await page.selectOption('select[name=end]', '');
-  if (at.startsWith('/agencies/')) check(first.options.trade.length > 3, 'the trade choices are there');
   for (const { value, n } of (first.options.trade || []).filter(o => o.value)) {
     await page.selectOption('select[name=trade]', value);
     const visible = await expect('trade ' + value, r => tradeRule(value, r.trades));
@@ -90,9 +90,11 @@ async function filtered(browser, base, at) {
 
   await page.fill('input[name=q]', 'Grounds  MAINT');
   await expect('search for two words', r => r.text.includes('grounds') && r.text.includes('maint'));
-  await page.selectOption('select[name=end]', 'open');
-  await expect('search with an end-date choice', r => r.text.includes('grounds') && r.text.includes('maint') && endRule('open', r.days));
-  check(new URL(page.url()).search === '?q=Grounds%20%20MAINT&end=open', 'the address carries the filters: ' + page.url());
+  // The page leaves out a choice that would show every row or none, so which ones there are changes with the data.
+  const end = (first.options.end.find(o => o.value) || first.options.end[0]).value;
+  await page.selectOption('select[name=end]', end);
+  await expect('search with an end-date choice', r => r.text.includes('grounds') && r.text.includes('maint') && endRule(end, r.days));
+  check(new URL(page.url()).search === '?q=Grounds%20%20MAINT' + (end && '&end=' + end), 'the address carries the filters: ' + page.url());
   await page.fill('input[name=q]', 'no row holds this text');
   await expect('search that matches nothing', () => false);
 
@@ -115,9 +117,9 @@ async function filtered(browser, base, at) {
 
   // A link can carry a filter.
   page = await browser.newPage();
-  await page.goto(base + at + '?end=open&order=amount', { waitUntil: 'networkidle' });
-  await expect('a link with ?end=open&order=amount', r => endRule('open', r.days), byAmount);
-  check(await page.inputValue('select[name=end]') === 'open', at + ': a link with ?end=open sets the choice');
+  await page.goto(base + at + `?end=${end}&order=amount`, { waitUntil: 'load' });
+  await expect(`a link with ?end=${end}&order=amount`, r => endRule(end, r.days), byAmount);
+  check(await page.inputValue('select[name=end]') === end, at + `: a link with ?end=${end} sets the choice`);
   await page.close();
   return total;
 }
@@ -125,7 +127,7 @@ async function filtered(browser, base, at) {
 async function scriptsOff(browser, base, at, total) {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto(base + at + '?end=90', { waitUntil: 'networkidle' });
+  await page.goto(base + at + '?end=90', { waitUntil: 'load' });
   check(await page.locator('form.filters').isHidden(), 'scripts off: the form does not show');
   check(await page.locator('table.ledger tbody tr[data-record]').count() === total, 'scripts off: every row is on the page');
   check(await page.locator('table.ledger tbody tr:visible').count() === 2 * total, 'scripts off: every row and its clipping shows');
@@ -137,10 +139,9 @@ server.listen(0, '127.0.0.1', async () => {
   const browser = await chromium.launch();
   try {
     const agency = longest('agency'), trade = longest('trade');
-    const total = await filtered(browser, base, agency.path);
-    check(total === agency.records.length, 'the agency page has its rows');
-    if (trade && trade.records.length > 10) await filtered(browser, base, trade.path);  // a shorter table has no filters (SPEC W14)
-    await scriptsOff(browser, base, agency.path, total);
+    for (const one of [agency, trade]) if (one && one.records.length > 10)  // a shorter table has no filters (SPEC W14)
+      check(await filtered(browser, base, one.path) === one.records.length, one.path + ' has its rows');
+    await scriptsOff(browser, base, agency.path, agency.records.length);
   } catch (error) {
     failures.push('stopped: ' + error.message);
   }

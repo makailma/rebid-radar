@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from html.parser import HTMLParser
 
-VOID = {"meta", "link", "br", "img", "input", "path", "rect"}  # path and rect close themselves inside an svg
+VOID = {"meta", "link", "br", "wbr", "img", "input", "path", "rect"}  # path and rect close themselves inside an svg
 INLINE_ONLY = {"p", "h1", "h2", "a", "span", "b", "caption", "label", "button"}
 BLOCK = {"p", "h1", "h2", "ul", "ol", "li", "dl", "div", "section", "table", "form", "figure", "nav", "main", "header", "footer"}
 SPACE = re.compile(r"[ \t\r\n\f]+")
@@ -51,7 +51,7 @@ class Node:
         return node
 
     def text(self, skip=lambda node: False) -> str:
-        """The text as a reader sees it: a br is a line break and any other run of white space is one space."""
+        """The text as a reader sees it: a br is a line break, a wbr is nothing, and any other run of white space is one space."""
         parts: list[str] = []
 
         def add(node: Node) -> None:

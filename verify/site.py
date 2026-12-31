@@ -5,7 +5,8 @@ Usage: python -m verify.site --site public [--root .]                  the page 
        python -m verify.site --site public --run-id ID [--root .]      in the daily run, after the build
 With --run-id it also reads that run's log (V9), opens the site in a real browser (V8), and writes the results once, in
 runs/<run_id>/site-checks.json.
-Exit code 0 means every check passed and the site may be deployed. 1 means the last good site stays up.
+Exit code 0 means every check that ran passed. Only with --run-id does it mean the site may be deployed. 1 means the last
+good site stays up.
 
 It imports nothing from web/ or pipeline/. It works out for itself which pages there should be, which records each
 page shows, and every count and date, from data/records/, config/, runs/, raw/ and reviews/status.json. It writes each
@@ -36,11 +37,12 @@ from PIL import Image, ImageChops, ImageDraw
 from verify import gridread, htmlread, style
 from verify import pages as wording
 from verify.pages import APPROVED, HOME_ROWS, NOTICE, REBID_DAYS, REPO, SITE, TRADE_MIN
-from verify.verify import EMPTY_CELL_MARKS, log_event, trade_slugs
+from verify.verify import EMPTY_CELL_MARKS, bare, log_event, trade_slugs
 
 CHECKS = {"V6": "Page fidelity", "V7": "Freshness", "V8": "Site rules", "V9": "Log complete", "V10": "Style lint", "V11": "Image provenance"}
 STEP = "site-checks"  # this file's own step in the run's log. It is still open while V9 reads the log.
-CODE = ("pipeline", "verify", "web", "config", "tests", ".github", "requirements.txt")  # V9. What a commit fixes about a run
+IN_ORDER = ("manifest", "daily", "verify", "build")  # V9. The order these steps end in
+CODE = (".", ":!raw", ":!text", ":!runs", ":!data")  # V9. All that a commit fixes about a run: the repo but for what a run writes
 BROWSER_CHECKS = ("look.js", "filters.js")  # in tests/browser
 LISTED = 50  # failures listed per check. The count is always exact.
 BOTS = ("OAI-SearchBot", "ChatGPT-User", "GPTBot", "Claude-SearchBot", "Claude-User", "ClaudeBot", "PerplexityBot",
@@ -49,7 +51,7 @@ SILENT_DAYS = 7  # SPEC S10. After this many days without an answer from the age
 ATTRIBUTES = {  # V8. The only tags a page is made of, and the only attributes each may carry beside class and id.
     "html": "lang", "head": "", "meta": "charset name content", "title": "", "link": "rel href", "script": "src defer", "body": "",
     "header": "", "main": "", "footer": "", "section": "", "nav": "aria-label", "div": "", "p": "aria-live", "span":
-    "data-q data-count data-count-of data-shown", "a": "href aria-current", "b": "", "br": "", "time": "datetime", "h1": "", "h2": "",
+    "data-q data-count data-count-of data-shown", "a": "href aria-current", "b": "", "br": "", "wbr": "", "time": "datetime", "h1": "", "h2": "",
     "ul": "", "ol": "", "li": "", "dl": "", "dt": "", "dd": "", "figure": "", "figcaption": "", "img": "src width height alt loading",
     "table": "data-scale", "caption": "", "thead": "", "tbody": "", "th": "", "td": "data-field colspan",
     "tr": "data-record data-days data-amount data-trades data-agency", "form": "hidden role aria-label", "label": "",
@@ -172,7 +174,7 @@ class Truth:
         columns = {column.get("field") for column in register["columns"]}
         found, matched = trade_slugs(name["quote"], self.trades) if name else ([], {})
         return [why for broken, why in (
-            ((record.get("contract_number") or {}).get("quote") in {str(one["contract_number"]) for one in register.get("withhold") or []},
+            (bare((record.get("contract_number") or {}).get("quote")) in {bare(one["contract_number"]) for one in register.get("withhold") or []},
              "a contract on the hold-back list is published"),
             (any(isinstance(field, dict) and "quote" in field and key not in columns for key, field in record.items()),
              "the record holds a column the list is not read for"),
@@ -523,12 +525,13 @@ def check_manifest(report: Report, truth: Truth, manifest: dict) -> None:
 
 def steps_of(manifest: dict) -> dict[str, tuple[int, int]]:
     """Each step a run with this manifest takes by the time the site is built, with the fewest and the most times it may."""
-    steps = {name: (1, 1) for name in ("daily", "manifest", "verify", "build")}
+    steps = dict.fromkeys(IN_ORDER, (1, 1))
     for source in manifest["sources"]:
         name, files, staged = source["id"], max(1, len(source["documents"])), source["state"] == "staged"
-        if source["state"] != "no parser yet":  # a source that failed stops at some step after the first request
-            steps.update({f"source:{name}": (1, 1), f"fetch:{name}": (files if staged else 1, files), f"stage:{name}": (int(staged), 1)})
-            steps.update({f"{step}:{name}": (files if staged else 0, files) for step in ("text", "parse", "second-reading")})
+        if source["state"] != "no parser yet":  # a source that failed stops at some step after its last request
+            read = sum("text" in document for document in source["documents"])  # a file whose text was read was then parsed
+            steps.update({f"source:{name}": (1, 1), f"fetch:{name}": (files, files), f"text:{name}": (read, files), f"parse:{name}": (read, read),
+                          f"second-reading:{name}": (read if staged else 0, read), f"stage:{name}": (int(staged), 1)})
     return steps
 
 
@@ -538,7 +541,7 @@ def git(root: Path, *command: str) -> str:
 
 def check_log(root: Path, run_id: str) -> list[str]:
     """What is wrong with the run's log. Empty when each step has a start and then an end, and the manifest's commit is the code here."""
-    folder, wrong, begun, done = root / "runs" / run_id, [], [], []
+    folder, wrong, begun, done, failed = root / "runs" / run_id, [], [], [], []
     manifest, results = (json.loads((folder / name).read_text("utf-8")) for name in ("manifest.json", "checks.json"))
     for event in jsonl(folder / "events.jsonl"):
         step, what = event["step"], event["event"]
@@ -549,6 +552,8 @@ def check_log(root: Path, run_id: str) -> list[str]:
         elif step in begun:
             begun.remove(step)
             done.append(step)
+            if (event.get("detail") or {}).get("status") not in ("ok", "pass", "fail"):  # pass and fail are the verifier's results
+                failed.append(step)
         else:
             wrong.append(f"the step {step} ends and has not started")
     wrong += [f"the step {step} has no end" for step in begun if step != STEP]
@@ -556,6 +561,15 @@ def check_log(root: Path, run_id: str) -> list[str]:
     wrong += [f"the step {step} was taken {done.count(step)} times, and the manifest gives {fewest} to {most}"
               for step, (fewest, most) in steps.items() if not fewest <= done.count(step) <= most]
     wrong += [f"the log holds a step this run does not take: {step}" for step in sorted(set(done) - set(steps))]
+    if [step for step in done if step in IN_ORDER] != list(IN_ORDER):
+        wrong.append("the steps manifest, daily, verify and build did not end once each in that order")
+    held = {source["id"] for source in manifest["sources"] if source["state"] != "staged"}
+    wrong += [f"the step {step} failed, and the manifest does not say so" for step in failed if step.partition(":")[2] not in held]
+    listed = yaml.safe_load((root / "config" / "sources.yaml").read_text("utf-8"))["sources"]
+    if [source["id"] for source in manifest["sources"]] != [source["id"] for source in listed if source.get("status") == "launch"]:
+        wrong.append("the manifest's sources are not the launch sources of config/sources.yaml")
+    wrong += [f"{file['path']} is not the file the manifest lists" for file in manifest["config"] + manifest["outputs"]
+              if hashlib.sha256((root / file["path"]).read_bytes()).hexdigest() != file["sha256"]]
     if (manifest["run_id"], results["run_id"]) != (run_id, run_id):
         wrong.append("the manifest or the checks file is of another run")
     if {manifest["code_commit"], results["code_commit"]} != {git(root, "rev-parse", "HEAD")}:
@@ -873,6 +887,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-id", default=None)
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
+    if args.run_id == "":  # the daily run gave no ID. That is no check by hand
+        parser.error("--run-id is empty")
     if args.run_id:
         out_path = root / "runs" / args.run_id / "site-checks.json"
         if out_path.exists():

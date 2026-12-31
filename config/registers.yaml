@@ -7,7 +7,7 @@
 # rule: how the printed text becomes a value. No rule means TEXT: the text is kept as printed, line for line.
 # grid_columns: how many drawn columns the column covers. 1 when not given.
 # always_filled: every contract row of the list fills this cell. A row that does not is part of a row that a page
-# break cut in two. It is dropped, with the row it meets across the page break (SPEC R17).
+# break cut in two. It is dropped, with the row it meets across the page break (SPEC R17). The parser names the same columns.
 
 registers:
   - source_id: arlington-contract-list
@@ -20,8 +20,9 @@ registers:
       - {name: Department, field: department, always_filled: true}
       - {name: Contract Number, field: contract_number}
       - {name: BID Method, field: bid_method}
-      - {name: Agent}                    # staff initials. Never read.
-      - {name: Contract Administrator}   # staff name. Never read.
+      # Staff initials and a staff name. Never read into a record, only seen to be filled.
+      - {name: Agent, always_filled: true}
+      - {name: Contract Administrator, always_filled: true}
       - {name: Bid Name, field: bid_name, always_filled: true}
       - {name: Supplier Name, field: vendor, always_filled: true}
       - {name: State, field: vendor_state}

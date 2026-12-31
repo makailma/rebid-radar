@@ -17,6 +17,7 @@ import yaml
 from PIL import Image
 
 from tests.conftest import ARLINGTON_PDF, REPO as CODE, SITE_REPO as REPO
+from tests.test_site_filters import needs_browser
 from verify import htmlread, style
 from verify import site as checks
 from verify.verify import trade_slugs
@@ -163,7 +164,7 @@ def one_digit_changed(case):
     in_first_row(case, r"\$95,000\.00", "$96,000.00")
 
 def wrapped_value_joined(case):
-    case.edit(ARLINGTON, "NetSync/E<br>SRI", "NetSync/E SRI")
+    case.edit(ARLINGTON, "NetSync/<wbr>E<br>SRI", "NetSync/<wbr>E SRI")
 
 def headings_swapped(case):
     case.swap(ARLINGTON, "<th>Begins</th>", "<th>Ends</th>")
@@ -1260,6 +1261,24 @@ def test_a_right_site_on_changed_data_passes(case, change, monkeypatch):
     assert says in case.read(path)
     body = case.result()
     assert body["result"] == "pass", json.dumps(body["checks"], indent=1)[:3000]
+
+
+@needs_browser
+@pytest.mark.parametrize("keeps", [lambda records: records[:10], lambda records: [r for r in records if ends_soon(r) and not r["trade"]["value"]][:30]],
+                         ids=["ten_rows_and_no_filters", "no_row_past_and_none_with_a_trade"])
+def test_the_browser_checks_pass_on_a_right_site_of_another_day(case, keeps, monkeypatch):
+    """New rows change which filters and pages there are. A name that joins long words with slashes fits a phone (SPEC W22)."""
+    was = {r["record_id"]: r for r in checks.jsonl(REPO / "data" / "records" / "arlington-contract-list.jsonl")}
+    draw = clip.clip
+    monkeypatch.setattr(clip, "clip", lambda page, r, columns, out: draw(page, was[r["record_id"]], columns, out))
+
+    def change(records):
+        kept = keeps(records)
+        kept[0]["bid_name"].update(dict.fromkeys(("value", "quote"), "Extinguisher Inspection/Testing/Maintenance/Installation"))
+        return kept
+    case.records(change)
+    case.rebuild()
+    assert checks.in_a_browser(CODE, case.out) == dict.fromkeys(checks.BROWSER_CHECKS, "PASS")
 
 
 def test_a_caption_names_only_columns_the_crop_leaves_out():

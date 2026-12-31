@@ -46,6 +46,9 @@ DAMAGED = {
     "clippings cut on a phone": replaced("padding: 0; overflow-x: auto; }", "padding: 0; overflow-x: hidden; }"),
     "clippings off their rows": replaced("table.ledger tr.printed td { padding: 0 0 0.75rem; }", "table.ledger tr.printed td { padding: 5rem 0 0.75rem; }"),
     "clippings in other colors": CSS + "tr.printed img { filter: invert(1); }",
+    "clippings cut at their right end on a phone": CSS + "@media (max-width: 78rem) { tr.printed img { clip-path: inset(0 190px 0 0); } }",
+    "clippings negative on paper": CSS + "@media print { tr.printed img { filter: invert(1); } }",
+    "a supplier hidden far down the agency's page": CSS + 'table.ledger tbody tr:nth-child(n+300) td[data-field="vendor"] { visibility: hidden; }',
     "clippings faded": CSS + "tr.printed img { opacity: 0.03; }",
     "another contract's clipping": CSS + 'tr.printed img[src*="23-0095R2"] { content: url(/clips/arlington-23-0153R2-1ec67221.png); }',
     "a second yellow mark": CSS + "tr.printed td { background: linear-gradient(var(--mark), var(--mark)) 45rem 0 / 4rem 2rem no-repeat; } "

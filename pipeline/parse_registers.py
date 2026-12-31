@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import hashlib
 import re
-from bisect import bisect_right
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -152,18 +151,18 @@ ARLINGTON_HEADER = [
     "Supplier Name", "State", "Contract Amt.", "Contract\nOrigin Date", "BEGIN", None, None, "END", None, None,
     "Renewals\nRemaining",
 ]
-# Columns 3 and 4 hold staff initials and names. They are never read into a record.
+# Columns 3 and 4 hold staff initials and names. They are never read into a record, only seen to be filled.
 ARLINGTON_WRAPPING = {"department": 0, "contract_number": 1, "bid_method": 2, "bid_name": 5, "vendor": 6}
 ARLINGTON_ONE_LINE = {"vendor_state": (7,), "amount": (8,), "origin_date": (9,), "term_start": (10, 11, 12),
                       "term_end": (13, 14, 15), "renewals_left": (16,)}
-# Every contract row fills these: department, bid name, supplier and origin date (always_filled in config/registers.yaml).
-ARLINGTON_FILLED = (0, 5, 6, 9)
+# Every contract row fills these: department, staff, bid name, supplier and origin date (always_filled in config/registers.yaml).
+ARLINGTON_FILLED = (0, 3, 4, 5, 6, 9)
 ARLINGTON_RULES = {"amount": "USD", "origin_date": "M/D/YYYY", "term_start": "M D YY", "term_end": "M D YY"}
 
 
-CLOSE = 3.0  # points. Letters of two columns closer than this are one text that runs past its cell (SPEC R18).
-PART = "a page break cuts this row in two, or it lacks a cell that every row of the list fills"
-RUNS_OVER = "the text of one column runs into the next in this row"
+CLOSE = 3.0  # points. Letters on one line closer than this are one text (SPEC R18).
+PART = "this row, or the row it meets at a page break, lacks a cell that every whole row fills"
+RUNS_OVER = "a text in this row runs past the edge of its cell"
 
 
 def _logical_rows(table: list[list], over: list[bool]) -> list[tuple[list[str], bool]]:
@@ -180,15 +179,16 @@ def _logical_rows(table: list[list], over: list[bool]) -> list[tuple[list[str], 
 
 
 def _runs_over(page, table) -> list[bool]:
-    """For each row of the table: letters of two columns stand together on one line as if they were one text."""
+    """For each row of the table: a column line runs through a text in it, or a text stands beside the table."""
     edges = sorted({x for x0, _, x1, _ in table.cells for x in (x0, x1)})
-    heads = [at for at, name in enumerate(ARLINGTON_HEADER) if name]  # a date's three boxes are one column
     letters = page.filter(lambda one: one["object_type"] != "char" or one["text"].strip())
     crossing = []
-    for run in letters.extract_words(x_tolerance=CLOSE, return_chars=True):
-        columns = {bisect_right(heads, bisect_right(edges, (char["x0"] + char["x1"]) / 2) - 1) for char in run["chars"]}
-        if len(columns) > 1:
-            crossing.append((run["top"] + run["bottom"]) / 2)
+    for run in letters.extract_words(x_tolerance=CLOSE):
+        at = (run["top"] + run["bottom"]) / 2
+        if not table.bbox[1] <= at < table.bbox[3]:
+            raise ParseError(f"page {page.page_number}: text stands above or below the table")
+        if run["x0"] < edges[0] or run["x1"] > edges[-1] or any(run["x0"] < edge < run["x1"] for edge in edges):
+            crossing.append(at)
     return [any(row.bbox[1] <= at < row.bbox[3] for at in crossing) for row in table.rows]
 
 
@@ -231,12 +231,13 @@ def parse_arlington_v2(pdf_path: Path, text_dir: Path, context: dict) -> ParseRe
                 rows.append((page_number, row_number, cells, runs_over))
 
     parts, seen_ids = _parts(rows), set()
+    held = {squash(number): why for number, why in context.get("withhold", {}).items()}
     for at, (page_number, row_number, cells, runs_over) in enumerate(rows):
         result.rows_in += 1
         number = norm(cells[1])
         record, reason = None, ""
-        if number in context.get("withhold", {}):
-            reason = "held back: " + context["withhold"][number]
+        if squash(number) in held:
+            reason = "held back: " + held[squash(number)]
         elif at in parts:
             reason = PART
         elif runs_over:
@@ -275,6 +276,8 @@ def _arlington_row(cells: list[str], page: int, row_number: int, lines: list[str
         quote = " ".join(norm(part) for part in parts)
         if quote in EMPTY_MARKS:
             continue
+        if len(parts) < len(columns):
+            return None, f"a box of the {name.replace('_', ' ')} is empty"
         if not on_page(lines, quote):
             return None, f"the {name.replace('_', ' ')} is not in the stored page text as printed"
         if name in ARLINGTON_RULES:

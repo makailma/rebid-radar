@@ -13,11 +13,13 @@ SCRIPT = REPO / "tests" / "browser" / "filters.js"
 
 
 def have_playwright() -> bool:
+    """True when the browser starts. The package alone is not enough: its browser is a download of its own."""
     return bool(shutil.which("node")) and subprocess.run(
-        ["node", "-e", "require('playwright')"], capture_output=True, cwd=SCRIPT.parent).returncode == 0
+        ["node", "-e", "require('playwright').chromium.launch().then(browser => browser.close())"], capture_output=True,
+        cwd=SCRIPT.parent).returncode == 0
 
 
-needs_browser = pytest.mark.skipif(not have_playwright(), reason="node with the playwright package is not installed here")
+needs_browser = pytest.mark.skipif(not have_playwright(), reason="node with the playwright package and its browser is not installed here")
 
 
 @needs_browser

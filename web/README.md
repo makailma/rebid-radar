@@ -9,7 +9,7 @@ run, and the daily workflow runs the tests before it fetches. A test that named 
 it was written. A new test that names a date, a count or a run ID reads the frozen copy (`SITE_REPO` in tests/conftest.py).
 
 Build: `python -m web.build --out public`. Output is plain files. `public/` is not committed.
-Check: `python -m verify.site --site public`. Exit code 0 means all five page checks passed.
+Check: `python -m verify.site --site public`. Exit code 0 means the page checks passed.
 The daily run builds and checks the site every time, after the verifier, with `--run-id`. That adds V9 and the two browser
 checks, and writes runs/<run_id>/site-checks.json. A laptop gets both browser checks with
 `(cd tests/browser && npm ci && npx playwright install --only-shell chromium)`, then the two `node` commands below.
@@ -22,7 +22,8 @@ checks, and writes runs/<run_id>/site-checks.json. A laptop gets both browser ch
 - `site-manifest.json`: each page with the record IDs it shows, its counts, its as-of date and run ID. The page
   checks prove it like any page and never trust it.
 - Pages come from data/records/ only. One record that does not say verified stops the build.
-- A wrapped value is shown as its lines. A past end date is shown as passed, never as open.
+- A wrapped value is shown as its lines. A narrow screen may start a new line after a slash between two words (SPEC
+  W22). A past end date is shown as passed, never as open.
 - The as-of date is the day the agency's site last answered with the file in use. The file's own date is shown.
 - The "under review" banner shows while reviews/status.json says so.
 - The look (SPEC W16, W17): style.css. Source Serif 4 and IBM Plex Mono, served from web/fonts/ with their
@@ -33,16 +34,18 @@ checks, and writes runs/<run_id>/site-checks.json. A laptop gets both browser ch
   scripts off the form stays hidden and every row shows.
 - tests/browser/filters.js runs the filters in a headless browser and works each rule out again from the row's
   own attributes. tests/test_site_filters.py runs it, and skips with a reason where node with the playwright
-  package is missing. The daily workflow installs it.
+  package or its browser is missing. The daily workflow installs both.
 - Both browser checks take the pages they open from site-manifest.json, so they run on any day's site.
 - Page checks V6, V7, V8, V10 and V11 (verify/site.py, verify/pages.py, verify/style.py, verify/htmlread.py, SPEC
   section 5 and V-D11). They share nothing with web/. verify/pages.py holds the approved wording. It writes each page
   again from the records, and V6 compares that page with the built one, tag by tag and word for word.
-- style.css, filter.js and web/fonts/ are held to one approved SHA-256 each, in verify/pages.py (SPEC V-D13). After an edit,
-  run `node tests/browser/look.js public` and `node tests/browser/filters.js public`, then put the new hash there. look.js
-  opens the pages in a real browser at four widths and reads what shows: the notice, each cell under its heading, each term
-  bar on its years, no text cut, broken, tiny or struck out. It compares three clippings a page with the file they come
-  from, drawn both ways a browser can draw a box that scrolls, prints the page to letter width, follows each link to a row, and tries 360 and 320 pixels for a sideways scroll.
+- style.css, filter.js and web/fonts/ are held to one approved SHA-256 each, in verify/pages.py (SPEC V-D13). After an
+  edit, run `node tests/browser/look.js public` and `node tests/browser/filters.js public`, then put the new hash there.
+  look.js opens the home page, each agency's page, the shortest trade page and three text pages in a real browser at
+  four widths and reads what shows: the notice, each cell under its heading, each term bar on its years, no text cut,
+  broken, tiny or struck out. It compares three clippings a page with the file they come from, drawn both ways a browser
+  can draw a box that scrolls, prints the page to letter width, follows each link to a row, and tries 360 and 320 pixels
+  for a sideways scroll.
 - **New copy goes in two places: web/ and verify/pages.py.** That is on purpose. A change made in one of them alone
   fails V6, so no page ships wording that was not approved.
 - An agency's file is flagged on every page with its rows once it is older than update_cycle_days (W19). The Arlington
@@ -57,7 +60,7 @@ checks, and writes runs/<run_id>/site-checks.json. A laptop gets both browser ch
   check V11. A published row with no clipping fails V11. Pillow is pinned in requirements.txt for it.
 - The clippings are 14 MB on disk for 333 rows, about 41 KB each. A browser loads one when a reader comes near it. With
   scripts off it loads them all. A build takes about 10 seconds and the page checks about 5.
-- tests/conftest.py draws and checks each distinct clipping once per test run, by the real code. Without that every test
+- tests/conftest.py draws and checks each distinct clipping once per test process, by the real code. Without that every test
   that builds or checks a site would draw all 333.
 - No page states an alert price or says an alert exists (SPEC A4, Makai 2026-12-29).
 

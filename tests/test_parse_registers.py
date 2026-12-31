@@ -10,10 +10,12 @@ import yaml
 from pipeline import crossread, parse_registers
 from pipeline.parse_registers import (ParseError, match_trades, on_line, parse_arlington_v2, read_m_d_yy, read_mdy4,
                                       read_usd, record_id)
-from tests.conftest import ARLINGTON_ID, ARLINGTON_PDF, ARLINGTON_SHA, ARLINGTON_TEXT, REPO
+from tests.conftest import (ARLINGTON_ID, ARLINGTON_PDF, ARLINGTON_SHA, ARLINGTON_TEXT, REPO, edited_list, staff_name_past_its_cell,
+                            text_below_the_table)
 
 TRADES = yaml.safe_load((REPO / "config" / "trades.yaml").read_text(encoding="utf-8"))["trades"]
-REGISTER = yaml.safe_load((REPO / "config" / "registers.yaml").read_text(encoding="utf-8"))["registers"][0]
+REGISTERS = yaml.safe_load((REPO / "config" / "registers.yaml").read_text(encoding="utf-8"))["registers"]
+REGISTER = REGISTERS[0]
 CONTEXT = {
     "source_id": ARLINGTON_ID, "agency": "City of Arlington", "action": REGISTER["action"],
     "amount_basis": REGISTER["amount_basis"], "record_prefix": REGISTER["record_prefix"],
@@ -89,6 +91,43 @@ def test_record_id_ignores_where_the_text_wraps():
 def test_a_row_with_no_first_cell_continues_the_row_above():
     rows = parse_registers._logical_rows([["Dept", "1", "Name"], [None, None, "second line"], ["Dept", "2", ""]], [False, True, False])
     assert rows == [(["Dept", "1", "Name\nsecond line"], True), (["Dept", "2", ""], False)]
+    assert parse_registers._logical_rows([["Dept"], [None]], [True, False])[0][1] is True
+
+
+def test_the_filled_columns_are_the_config_s_and_both_programs_find_the_same_parts():
+    """SPEC R17. Each filled column alone shows a part, and so does a dash. A part takes the row across the page break with it."""
+    from verify.verify import parts_of_rows
+
+    assert all(any(column.get("always_filled") for column in register["columns"]) for register in REGISTERS)
+    filled = [at for at, column in enumerate(REGISTER["columns"]) if column.get("always_filled")]
+    heads = [at for at, name in enumerate(parse_registers.ARLINGTON_HEADER) if name]
+    assert tuple(heads[at] for at in filled) == parse_registers.ARLINGTON_FILLED and filled == [0, 3, 4, 5, 6, 9]
+    whole = ["x"] * len(parse_registers.ARLINGTON_HEADER)
+    for at in filled:
+        for mark in ("", "-"):
+            part = [mark if i == at else "x" for i in range(len(whole))]
+            for order, parts in (([(1, whole), (1, part), (1, whole), (2, whole)], {1}), ([(1, whole), (1, part), (2, whole)], {1, 2}),
+                                 ([(1, whole), (2, part), (2, whole)], {0, 1}), ([(1, whole), (1, whole), (2, part)], {1, 2})):
+                assert parse_registers._parts([(page, n, cells, False) for n, (page, cells) in enumerate(order)]) == parts
+                rows = {(page, n): [[cell] if cell else [] for cell in cells] for n, (page, cells) in enumerate(order)}
+                assert {n for _, n in parts_of_rows(rows, filled)} == parts
+
+
+def test_a_held_back_row_is_held_back_whatever_else_is_wrong_with_it(tmp_path, monkeypatch):
+    """SPEC R16. The list's reason comes first, and a number that wraps in its cell is the same number."""
+    (tmp_path / "a.pdf").write_bytes(edited_list(staff_name_past_its_cell))
+    read = parse_registers._logical_rows
+    monkeypatch.setattr(parse_registers, "_logical_rows", lambda table, over: [
+        ([cell.replace("24-0172R1", "24-\n0172R1") for cell in cells], runs_over) for cells, runs_over in read(table, over)])
+    held = parse_arlington_v2(tmp_path / "a.pdf", ARLINGTON_TEXT, {**CONTEXT, "withhold": {"25-0321": "why", "24-0172R1": "why"}})
+    assert {(d["page"], d["row"]): d["reason"] for d in held.dropped} == {(2, 2): "held back: why", (2, 22): "held back: why"}
+
+
+def test_text_below_the_table_stops_the_parser(tmp_path):
+    """SPEC R13. It can be a row whose last line the file does not draw. The last good records stay up."""
+    (tmp_path / "a.pdf").write_bytes(edited_list(text_below_the_table))
+    with pytest.raises(ParseError, match="page 2: text stands above or below the table"):
+        parse_arlington_v2(tmp_path / "a.pdf", ARLINGTON_TEXT, CONTEXT)
 
 
 # -- the stored Arlington file ----------------------------------------------------------

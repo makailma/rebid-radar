@@ -6,8 +6,9 @@ import json
 import pytest
 
 from pipeline import daily, parse_registers
-from tests.conftest import (ARLINGTON_ID, ARLINGTON_SHA, BASE_RUN, edited_list, second_part_of_a_row,
-                            staff_name_past_its_cell, write_config)
+from tests.conftest import (ARLINGTON_ID, ARLINGTON_PDF, ARLINGTON_SHA, BASE_RUN, department_over_the_number, edited_list,
+                            first_part_of_a_row, four_texts_out_of_their_cells, second_part_of_a_row, staff_name_past_its_cell,
+                            write_config)
 from tests.test_probe import make_pdf
 
 
@@ -119,7 +120,7 @@ def test_a_run_soon_after_reads_the_stored_file_and_asks_the_site_nothing(case, 
 def test_an_address_that_refused_is_not_asked_again_by_a_later_run(case, site):
     """SPEC S1: a 401, 403 or 429 is recorded and never retried. Note N9: a later run asked again."""
     site.files["/closed.pdf"] = (403, "text/plain", b"no")
-    write_config(case.root, site.url, path="/closed.pdf")
+    write_config(case.root, site.url, "/closed.pdf")
     asked = site.hits.count("/closed.pdf")
     daily.run(case.root, run_id="2026-01-02T0000Z")
     source = arlington(case.root, "2026-01-02T0000Z")
@@ -140,7 +141,7 @@ def test_a_failed_fetch_holds_the_source(case, site):
     case.verify()
     good = case.published.read_bytes()
     staged = case.staged.read_bytes()
-    write_config(case.root, site.url, path="/gone.pdf")
+    write_config(case.root, site.url, "/gone.pdf")
     daily.run(case.root, run_id="2026-01-02T0000Z")
     source = next(s for s in load(case.root / "runs" / "2026-01-02T0000Z" / "manifest.json")["sources"]
                   if s["id"] == ARLINGTON_ID)
@@ -158,7 +159,7 @@ def test_a_file_in_another_layout_stops_the_parser_and_holds_the_source(case, si
     case.verify()
     good = case.published.read_bytes()
     site.files["/other.pdf"] = (200, "application/pdf", make_pdf(["CONTRACT 24-0001 MOWING", "Example Lawn Co. $80,000.00"]))
-    write_config(case.root, site.url, path="/other.pdf")
+    write_config(case.root, site.url, "/other.pdf")
     daily.run(case.root, run_id="2026-01-02T0000Z")
     source = next(s for s in load(case.root / "runs" / "2026-01-02T0000Z" / "manifest.json")["sources"]
                   if s["id"] == ARLINGTON_ID)
@@ -187,7 +188,7 @@ def test_a_changed_file_in_the_same_layout_is_stored_read_and_published_anew(cas
     shorter = io.BytesIO()
     writer.write(shorter)
     site.files["/shorter.pdf"] = (200, "application/pdf", shorter.getvalue())
-    write_config(case.root, site.url, path="/shorter.pdf")
+    write_config(case.root, site.url, "/shorter.pdf")
     daily.run(case.root, run_id="2026-01-02T0000Z")
 
     source = arlington(case.root, "2026-01-02T0000Z")
@@ -206,28 +207,44 @@ def test_a_changed_file_in_the_same_layout_is_stored_read_and_published_anew(cas
         assert record["source_url"] == site.url + "/shorter.pdf" and record["verified"] is True
 
 
-@pytest.mark.parametrize("change, reason, places", [
-    (second_part_of_a_row, parse_registers.PART, [(1, "last"), (2, 1)]),
-    (staff_name_past_its_cell, parse_registers.RUNS_OVER, [(2, 2)]),
+PART, RUNS_OVER = parse_registers.PART, parse_registers.RUNS_OVER
+
+
+@pytest.mark.parametrize("change, places", [
+    (second_part_of_a_row, {(1, 25): PART, (2, 1): PART}),
+    (first_part_of_a_row, {(2, 27): PART, (3, 1): PART}),
+    (staff_name_past_its_cell, {(2, 2): RUNS_OVER}),
+    (four_texts_out_of_their_cells, {(2, 1): "a box of the term end is empty", (2, 2): PART, (2, 11): RUNS_OVER, (2, 22): RUNS_OVER}),
+    (department_over_the_number, {(2, 1): RUNS_OVER}),
 ], ids=lambda v: getattr(v, "__name__", ""))
-def test_a_row_that_cannot_be_read_whole_is_dropped_and_the_rest_is_published(case, site, change, reason, places):
-    """SPEC R17 and R18. Found on 2026-12-30: both files passed every check, one with a row published as two contracts and
-    one with the end of a staff name in a bid name."""
+def test_a_row_that_cannot_be_read_whole_is_dropped_and_the_rest_is_published(case, site, change, places):
+    """SPEC R17, R18 and R19. Found on 2026-12-30 and 2026-12-31: each file passed every check with a wrong row on it, but
+    the last. There the two readers put a space in different places in the number they log."""
     from verify import verify
 
     case.verify()
     before = [json.loads(line) for line in case.published.read_text(encoding="utf-8").splitlines()]
-    last = max(r["row"]["row"] for r in before if r["row"]["page"] == 1)
-    places = {(page, last if row == "last" else row) for page, row in places}
+    old = {(d["page"], d["row"]) for d in arlington(case.root, BASE_RUN)["rows"]["drops"]}
     site.files["/edited.pdf"] = (200, "application/pdf", edited_list(change))
-    write_config(case.root, site.url, path="/edited.pdf")
+    write_config(case.root, site.url, "/edited.pdf")
     daily.run(case.root, run_id="2026-01-02T0000Z")
     drops = arlington(case.root, "2026-01-02T0000Z")["rows"]["drops"]
-    assert {(d["page"], d["row"]) for d in drops if d["reason"] == reason} == places
+    assert {(d["page"], d["row"]): d["reason"] for d in drops if (d["page"], d["row"]) not in old} == places
     assert verify.verify_run(case.root, "2026-01-02T0000Z")["result"] == "pass"
     after = [json.loads(line) for line in case.published.read_text(encoding="utf-8").splitlines()]
     kept = [r for r in before if (r["row"]["page"], r["row"]["row"]) not in places]
     assert [r["record_id"] for r in after] == [r["record_id"] for r in kept] and len(before) - len(after) == len(places)
+
+
+def test_an_answer_cut_off_part_way_is_a_logged_request(case, site):
+    """SPEC S11. The log holds its address and status, so the next run does not ask again inside 12 hours."""
+    site.files["/cut.pdf"], asked = (200, "application/pdf", ARLINGTON_PDF.read_bytes()[:100000], 376285), site.hits.count("/cut.pdf")
+    write_config(case.root, site.url, "/cut.pdf", gap_hours=12)
+    for run_id, error in (("2026-01-02T0000Z", "request_failed: ChunkedEncodingError"), ("2026-01-03T0000Z", "not_asked: asked in run 2026-01-02T0000Z")):
+        daily.run(case.root, run_id=run_id)
+        source = arlington(case.root, run_id)
+        assert source["state"] == "fetch failed" and source["documents"][0]["error"].startswith(error)
+    assert arlington(case.root, "2026-01-02T0000Z")["documents"][0]["http_status"] == 200 and site.hits.count("/cut.pdf") == asked + 1
 
 
 def test_the_contact_count_of_a_pdf_comes_from_its_page_text(baseline):

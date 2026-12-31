@@ -18,10 +18,11 @@ This is not a government site, and this repository is not run by any agency.
 | RUNBOOK.md | How to add an agency, handle a FAIL, rotate a key |
 | CHANGELOG.md | What changed, newest first |
 | config/ | Sources and trades |
-| pipeline/ | Fetch, to text, parse, build |
-| verify/ | The verifier. It shares no code with pipeline/ |
+| pipeline/ | Fetch, to text, parse, stage |
+| verify/ | The verifier and the page checks. They share no code with pipeline/ or web/ |
+| web/ | The site builder |
 | raw/, text/ | Stored sources and their page text, by SHA-256 |
-| runs/ | One folder per run: manifest.json and events.jsonl |
+| runs/ | One folder per run: its manifest, its events and the results of its checks |
 | reviews/ | One file per review |
 | tests/ | Tests |
 

@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import re
 import shutil
 import tempfile
 from datetime import date, timedelta
@@ -51,8 +52,10 @@ def esc(text) -> str:
 
 
 def lines(text) -> str:
-    """A quote as printed: one line of the page per line of the cell. A correction may log a number, or nothing."""
-    return "<br>".join(esc(line) for line in ("not stated" if text in (None, "") else str(text)).split("\n"))
+    """A quote as printed: one line of the page per line of the cell. A correction may log a number, or nothing.
+    A narrow screen may start a new line after a slash between two words (SPEC W22)."""
+    shown = "<br>".join(esc(line) for line in ("not stated" if text in (None, "") else str(text)).split("\n"))
+    return re.sub(r"(?<=[A-Za-z])/(?=[A-Za-z])", "/<wbr>", shown)
 
 
 def long_date(iso: str) -> str:
@@ -552,15 +555,15 @@ def text_pages(data: dict) -> list[dict]:
         parts.append(f'verdict {status.get("verdict") or status.get("status")}')
         review = (f'Last review: {esc(", ".join(parts))}. '
                   f'<a href="{REPO_URL}/blob/main/{esc(status.get("review") or "reviews")}">Read the review</a>.')
-    proof = (f'<h1>What was checked, and when</h1>\n<p>Last run: <span class="mono">{esc(run["run_id"])}</span>, checked '
+    proof = (f'<h1>What was checked, and when</h1>\n<p>This site was built from run <span class="mono">{esc(run["run_id"])}</span>, checked '
              f'{esc(checks["checked_at"])}, result {esc(checks["result"])}. '
              f'<a href="{REPO_URL}/blob/main/runs/{esc(run["run_id"])}/checks.json">The checks file</a>. '
              f'<a href="{REPO_URL}/blob/main/runs/{esc(run["run_id"])}/manifest.json">The run log</a>. '
              f'<a href="{REPO_URL}/tree/main/raw">The stored source files</a>.</p>\n'
-             f'<table class="ledger plain"><caption>Checks in the last run</caption><thead><tr><th>Check</th><th>What it checks</th>'
+             f'<table class="ledger plain"><caption>Checks of the records in that run</caption><thead><tr><th>Check</th><th>What it checks</th>'
              f'<th>Result</th></tr></thead><tbody>{rows}</tbody></table>\n<p>V6 to V11 run on the finished pages and on the run\'s '
              f'log, so this page cannot show their result. The pages go up only when all six pass. The result is in '
-             f'site-checks.json in <a href="{REPO_URL}/tree/main/runs">the folder of each run</a>.</p>\n<p>{review}</p>')
+             f'site-checks.json in <a href="{REPO_URL}/tree/main/runs/{esc(run["run_id"])}">the folder of that run</a>.</p>\n<p>{review}</p>')
     shown = "".join(
         f'<p>{esc(a["name"])}: the list has {count("rows_in:" + a["slug"], a["rows"]["in"])} contract rows, '
         f'{count("shown:" + a["slug"], len(a["records"]))} are shown and {count("dropped:" + a["slug"], a["rows"]["dropped"])} are not. '
@@ -580,7 +583,7 @@ def text_pages(data: dict) -> list[dict]:
               "<li>A second program, the verifier, reads the same file with a different PDF reader. It checks each "
               "field against the cell of its own row, each number against its quote, and each row against the count. "
               "If one check fails, the agency's pages stay at their last good records.</li>"
-              "<li>Staff names in the list are never read. A row whose supplier is printed as a person's name with no "
+              "<li>No staff name in the list is read into a record. A row whose supplier is printed as a person's name with no "
               "business name is held back. A row the readers do not agree on is dropped and counted.</li></ol>\n" + shown
               + "<p>A trade label is computed from words in the bid name. An end date is the one printed in the list. "
                 "This site reports records. It does not say what to bid.</p>")

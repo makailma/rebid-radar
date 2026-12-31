@@ -8,6 +8,7 @@ of this file is what a reviewer reads to approve it.
 from __future__ import annotations
 
 import datetime
+import re
 from html import escape
 
 SITE = "https://makaiacquisitions.com"
@@ -53,7 +54,8 @@ def review_day(review: dict) -> str:
 
 
 def printed(text) -> str:
-    return "<br>".join(escape(line) for line in ("not stated" if text in (None, "") else str(text)).split("\n"))
+    shown = "<br>".join(escape(line) for line in ("not stated" if text in (None, "") else str(text)).split("\n"))
+    return re.sub("([a-zA-Z]/)(?=[a-zA-Z])", r"\1<wbr>", shown)
 
 
 def quote(record: dict, name: str, look: str = "") -> str:
@@ -328,11 +330,11 @@ def proof(truth, want: dict) -> tuple[str, str]:
         last = (f'Last review: {escape(", ".join(filter(None, parts)))}. '
                 f'<a href="{REPO}/blob/main/{escape(review.get("review") or "reviews")}">Read the review</a>.')
     return "What was checked, and when", (
-        f'<h1>What was checked, and when</h1><p>Last run: <span class="mono">{run}</span>, checked {checks["checked_at"]}, result {checks["result"]}. '
+        f'<h1>What was checked, and when</h1><p>This site was built from run <span class="mono">{run}</span>, checked {checks["checked_at"]}, result {checks["result"]}. '
         f'<a href="{REPO}/blob/main/runs/{run}/checks.json">The checks file</a>. <a href="{REPO}/blob/main/runs/{run}/manifest.json">The run log</a>. '
-        f'<a href="{REPO}/tree/main/raw">The stored source files</a>.</p>{plain_table("Checks in the last run", CHECK_COLUMNS, rows)}<p>V6 to V11 run on '
+        f'<a href="{REPO}/tree/main/raw">The stored source files</a>.</p>{plain_table("Checks of the records in that run", CHECK_COLUMNS, rows)}<p>V6 to V11 run on '
         "the finished pages and on the run's log, so this page cannot show their result. The pages go up only when all six pass. The result is in "
-        f'site-checks.json in <a href="{REPO}/tree/main/runs">the folder of each run</a>.</p><p>{last}</p>')
+        f'site-checks.json in <a href="{REPO}/tree/main/runs/{run}">the folder of that run</a>.</p><p>{last}</p>')
 
 
 def method(truth, want: dict) -> tuple[str, str]:
@@ -352,7 +354,7 @@ def method(truth, want: dict) -> tuple[str, str]:
         "A cell that is empty, or holds only a dash with or without a dollar sign or brackets, gives no value. The page then says none read. "
         "It does not say the list states zero.</li><li>A second program, the verifier, reads the same file with a different "
         "PDF reader. It checks each field against the cell of its own row, each number against its quote, and each row against the count. If one "
-        "check fails, the agency's pages stay at their last good records.</li><li>Staff names in the list are never read. A row whose supplier is "
+        "check fails, the agency's pages stay at their last good records.</li><li>No staff name in the list is read into a record. A row whose supplier is "
         "printed as a person's name with no business name is held back. A row the readers do not agree on is dropped and counted.</li></ol>"
         f"{shown}<p>A trade label is computed from words in the bid name. An end date is the one printed in the list. This site reports records. "
         "It does not say what to bid.</p>")

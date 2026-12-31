@@ -8,6 +8,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 import shutil
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -28,12 +29,14 @@ ARLINGTON_SHA = "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b650
 ARLINGTON_PDF = REPO / "raw" / ARLINGTON_ID / f"{ARLINGTON_SHA}.pdf"
 ARLINGTON_TEXT = REPO / "text" / ARLINGTON_ID / ARLINGTON_SHA
 BASE_RUN = "2026-01-01T0000Z"
+for name in ("GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY"):  # on the runner a test's own runs must not write to the job's page
+    os.environ.pop(name, None)
 
 
 @pytest.fixture(scope="session", autouse=True)
 def each_clipping_drawn_once():
     """A built site holds a clipping of all 333 rows, and hundreds of tests build or check one. Each distinct clipping is
-    drawn once and checked once here, by the real code. The same work asked for again gets the same answer.
+    drawn once and checked once here in each test process, by the real code. The same work asked for again gets the same answer.
     Gives the two real functions, for a test that needs one."""
     from verify import site as checks
     from web import clip
@@ -85,10 +88,10 @@ class _Site(BaseHTTPRequestHandler):
 
     def do_GET(self):
         self.hits.append(self.path)
-        status, content_type, body = self.files.get(self.path, (404, "text/plain", b"not found"))
+        status, content_type, body, *said = self.files.get(self.path, (404, "text/plain", b"not found"))
         self.send_response(status)
         self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Length", str(said[0] if said else len(body)))  # a longer length than the body is an answer cut off
         self.end_headers()
         self.wfile.write(body)
 
@@ -115,7 +118,7 @@ def site():
 def edited_list(change) -> bytes:
     """The stored Arlington list with the texts of its second page changed, as the city could print it one day.
     change(row, column) gets a text's row (0 is the header) and drawn column. It gives None to keep the text where it is,
-    False to take it off the page, or a number of points to move it to the right."""
+    False to take it off the page, or how many points to move it to the right and up."""
     import io
 
     import pypdfium2 as pdfium
@@ -131,7 +134,7 @@ def edited_list(change) -> bytes:
         if told is False:
             page.remove_obj(text)
         elif told is not None:
-            raw.FPDFPageObj_Transform(text, 1, 0, 0, 1, told, 0)
+            raw.FPDFPageObj_Transform(text, 1, 0, 0, 1, *told)
     page.gen_content()
     out = io.BytesIO()
     document.save(out)
@@ -143,12 +146,42 @@ def second_part_of_a_row(row: int, column: int):
     return False if row == 1 and column not in (5, 6) else None
 
 
+def first_part_of_a_row(row: int, column: int):
+    """The last row of the page has nothing right of its supplier, as if a page break had cut it above that line."""
+    return False if row == 31 and column == 9 else None
+
+
 def staff_name_past_its_cell(row: int, column: int):
     """The staff name of the second row is printed 23.8 points to the right, so its last word stands in the bid name's cell."""
-    return 23.8 if row == 2 and column == 4 else None
+    return (23.8, 0) if row == 2 and column == 4 else None
 
 
-def write_config(root: Path, base_url: str, path: str = "/list.pdf", gap_hours: float = 0) -> None:
+def last_cell_past_the_table(row: int, column: int):
+    """The renewals of contract 24-0172R1 are printed 15 points to the right, so their last word stands outside the table."""
+    return (15, 0) if row == 26 and column == 16 else None
+
+
+def digit_in_the_next_box(row: int, column: int):
+    """The end month of the first row is printed 8 points to the left, so it stands alone in the last box of the begin date."""
+    return (-8, 0) if row == 1 and column == 13 else None
+
+
+def four_texts_out_of_their_cells(row: int, column: int):
+    """The two faults above, a staff name that stands whole in the bid name's cell, and a supplier that ends in the state's."""
+    return last_cell_past_the_table(row, column) or digit_in_the_next_box(row, column) or {(2, 4): (45, 0), (12, 6): (20, 0)}.get((row, column))
+
+
+def department_over_the_number(row: int, column: int):
+    """The department of the first row is printed 40 points to the right, over its contract number."""
+    return (40, 0) if row == 1 and column == 0 else None
+
+
+def text_below_the_table(row: int, column: int):
+    """The supplier of the last row is printed 25 points lower, under the table's last line."""
+    return (0, -25) if row == 31 and column == 6 else None
+
+
+def write_config(root: Path, base_url: str, *paths: str, gap_hours: float = 0) -> None:
     (root / "config").mkdir(parents=True, exist_ok=True)
     for name in ("registers.yaml", "trades.yaml"):
         shutil.copy(REPO / "config" / name, root / "config" / name)
@@ -158,7 +191,7 @@ def write_config(root: Path, base_url: str, path: str = "/list.pdf", gap_hours: 
                 "min_hours_between_asks": gap_hours},
         "sources": [
             {"id": ARLINGTON_ID, "agency": "City of Arlington", "kind": "register", "status": "launch",
-             "urls": [base_url + path]},
+             "urls": [base_url + path for path in paths or ("/list.pdf",)]},
             {"id": "dallas-par", "agency": "City of Dallas", "kind": "report", "status": "launch",
              "urls": [base_url + "/never-fetched.pdf"]},
             {"id": "paused-list", "agency": "Example County", "kind": "register", "status": "paused",

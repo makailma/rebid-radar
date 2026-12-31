@@ -27,7 +27,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30 # the tests take about 6 minutes in four parts at once
     steps:
+      # The branch as it stands now. A run that waited for another then sees that run's log (SPEC V-D15).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -40,6 +43,7 @@ jobs:
       # Without it the browser tests skip and the site check fails (V8). The records are still read, verified and logged.
       - name: Install the browser
         continue-on-error: true
+        timeout-minutes: 5
         working-directory: tests/browser
         run: npm ci && npx playwright install --only-shell chromium
 

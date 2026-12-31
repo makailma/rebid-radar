@@ -86,6 +86,11 @@ def squeeze(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def bare(text) -> str:
+    """The text with all white space removed."""
+    return "".join(str(text).split())
+
+
 def is_int(value) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
@@ -207,13 +212,13 @@ def is_quoted(field) -> bool:
 def expected_id(prefix: str, record: dict) -> str:
     """This file's own record ID: prefix, contract number, and a hash of number, vendor and bid name with all
     white space removed."""
-    def bare(name: str) -> str:
+    def printed(name: str) -> str:
         field = record.get(name)
-        return re.sub(r"\s+", "", field["quote"]) if is_quoted(field) and isinstance(field["quote"], str) else ""
+        return bare(field["quote"]) if is_quoted(field) and isinstance(field["quote"], str) else ""
 
-    number = bare("contract_number")
+    number = printed("contract_number")
     slug = "-".join(part for part in re.split(r"[^A-Za-z0-9]+", number) if part) or "none"
-    digest = hashlib.sha256(f"{number}|{bare('vendor')}|{bare('bid_name')}".encode("utf-8")).hexdigest()[:8]
+    digest = hashlib.sha256(f"{number}|{printed('vendor')}|{printed('bid_name')}".encode("utf-8")).hexdigest()[:8]
     return f"{prefix}-{slug}-{digest}"
 
 
@@ -240,7 +245,7 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict],
     names = [column["name"] for column in columns]
     spans = [int(column.get("grid_columns", 1)) for column in columns]
     field_rules = {c["field"]: c.get("rule", "TEXT") for c in columns if c.get("field")}
-    held = {str(item["contract_number"]): str(item["reason"]) for item in register.get("withhold") or []}
+    held = {bare(item["contract_number"]): str(item["reason"]) for item in register.get("withhold") or []}
     number_at = next((i for i, c in enumerate(columns) if c.get("field") == "contract_number"), None)
     filled = [i for i, c in enumerate(columns) if c.get("always_filled")]
 
@@ -366,7 +371,7 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict],
             if record.get("trade") != label:
                 report.fail("V4", "the trade label is not what the match words give for the quoted bid name", rid, "trade")
         number = record.get("contract_number")
-        if is_quoted(number) and isinstance(number["quote"], str) and squeeze(number["quote"]) in held:
+        if is_quoted(number) and isinstance(number["quote"], str) and bare(number["quote"]) in held:
             report.fail("V4", "the record carries a contract number on the hold-back list", rid, "contract_number")
         if rid != expected_id(str(register.get("record_prefix")), record):
             report.fail("V4", "the record ID is not the one its contract number, vendor and bid name give", rid,
@@ -420,7 +425,7 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict],
                 if place[1:] in parts[sha]:
                     report.fail("V5", "the row is part of a contract row that a page break cuts in two", rid)
                 if place[1:] in grid["runs_over"]:
-                    report.fail("V2", "the text of one column runs into the next in this row", rid)
+                    report.fail("V2", "a text in this row runs past the edge of its cell", rid)
                 for column, cell in zip(columns, cells):
                     name = column.get("field")
                     if name is None:
@@ -480,10 +485,10 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict],
                 if set(drop) != DROP_KEYS:
                     report.fail("V5", "a dropped row is logged with a key the checks do not cover, or without one")
                 reason = drop.get("reason") if isinstance(drop.get("reason"), str) else ""
-                # The row's contract number, as this file reads the cell.
+                # The row's contract number, as this file reads the cell. Two readers can put a space in different places.
                 cells = grids[place[0]]["rows"][place[1:]]
-                number = squeeze(" ".join(cells[number_at])) if number_at is not None else None
-                if drop.get("hint") != (number or ""):
+                number = bare("".join(cells[number_at])) if number_at is not None else ""
+                if bare(drop.get("hint")) != number:
                     report.fail("V5", "a dropped row is logged with more than its contract number")
                 if number in held:  # on the list: the list's reason, whatever the log calls it
                     if reason != f"held back: {held[number]}":

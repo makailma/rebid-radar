@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,10 +32,7 @@ def sha256_file(path: Path) -> str:
 
 
 def code_commit(root: Path) -> str:
-    """The commit of the code that is running. GitHub Actions sets GITHUB_SHA."""
-    env = os.environ.get("GITHUB_SHA")
-    if env:
-        return env
+    """The commit of the code that is running: the one checked out (SPEC V-D15)."""
     try:
         out = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=True

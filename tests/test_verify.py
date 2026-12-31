@@ -11,9 +11,9 @@ import json
 
 import pytest
 
-from tests.conftest import (ARLINGTON_ID, REPO, edited_list, second_part_of_a_row, staff_name_past_its_cell,
-                            write_config)
-from verify import verify
+from tests.conftest import (ARLINGTON_ID, REPO, digit_in_the_next_box, edited_list, first_part_of_a_row, last_cell_past_the_table,
+                            second_part_of_a_row, staff_name_past_its_cell, text_below_the_table, write_config)
+from verify import gridread, verify
 
 
 def pick(records, where):
@@ -397,6 +397,16 @@ def held_back_contract_in_a_record(case):
     path.write_text(yaml.safe_dump(config), encoding="utf-8")
 
 
+def held_back_number_that_wraps_in_a_record(case):
+    """The same contract, with its number on two lines of its cell."""
+    held_back_contract_in_a_record(case)
+
+    def change(records):
+        number = next(r["contract_number"] for r in records if "contract_number" in r)
+        number["value"] = number["quote"] = number["quote"][:3] + "\n" + number["quote"][3:]
+    edit_records(case, change)
+
+
 # -- V5 Rows reconcile ---------------------------------------------------------------------
 
 HELD = "held back: the supplier is printed as a person's name with no business name"
@@ -550,7 +560,8 @@ FIXTURES = {
            amount_that_does_not_say_what_it_covers, record_id_that_names_another_contract,
            field_with_a_key_no_check_covers, empty_cell_mark_published_as_a_value, row_pointer_with_an_extra_claim,
            trade_label_left_out, trade_label_with_other_inputs, held_back_contract_in_a_record,
-           agency_changed_in_every_record_and_the_run_log, basis_on_a_field_that_is_not_the_amount],
+           held_back_number_that_wraps_in_a_record, agency_changed_in_every_record_and_the_run_log,
+           basis_on_a_field_that_is_not_the_amount],
     "V5": [manifest_counts_off_by_one, drop_with_no_reason, record_removed_from_the_staged_file,
            row_left_out_of_every_count, staged_file_changed_after_the_run_logged_it, two_records_from_one_row,
            one_row_published_twice_and_another_lost, dropped_row_that_is_also_a_record,
@@ -592,8 +603,8 @@ SPEC_FIXTURES = {
            wrapped_name_joined_with_spaces},
     "V4": {field_with_a_value_and_no_quote, computed_field_with_no_inputs, staff_column_in_a_record,
            record_id_that_names_another_contract, trade_label_left_out, trade_label_with_other_inputs,
-           held_back_contract_in_a_record, agency_changed_in_every_record_and_the_run_log,
-           basis_on_a_field_that_is_not_the_amount},
+           held_back_contract_in_a_record, held_back_number_that_wraps_in_a_record,
+           agency_changed_in_every_record_and_the_run_log, basis_on_a_field_that_is_not_the_amount},
     "V5": {manifest_counts_off_by_one, drop_with_no_reason, row_left_out_of_every_count,
            one_row_published_twice_and_another_lost, row_logged_as_held_back_that_the_list_does_not_name,
            held_back_row_logged_with_more_than_its_number, more_unread_rows_than_the_list_allows,
@@ -616,24 +627,60 @@ def test_fixture_fails_its_check(case, check, fixture):
         assert failed == {check}
 
 
-@pytest.mark.parametrize("change, check, rule, off, why", [
-    (second_part_of_a_row, "V5", "_parts", lambda rows: set(), "the row is part of a contract row that a page break cuts in two"),
-    (staff_name_past_its_cell, "V2", "_runs_over", lambda page, table: [False] * len(table.rows),
-     "the text of one column runs into the next in this row"),
-], ids=["two_parts_of_one_row_as_two_contracts", "staff_name_run_into_a_bid_name"])
-def test_a_row_the_pipeline_should_have_dropped_fails_its_check(case, site, monkeypatch, change, check, rule, off, why):
+IS_A_PART = "the row is part of a contract row that a page break cuts in two"
+RUNS_OVER = "a text in this row runs past the edge of its cell"
+
+
+@pytest.mark.parametrize("change, check, why, failures", [
+    (second_part_of_a_row, "V5", IS_A_PART, 2), (first_part_of_a_row, "V5", IS_A_PART, 2),
+    (staff_name_past_its_cell, "V2", RUNS_OVER, 1), (last_cell_past_the_table, "V2", RUNS_OVER, 1),
+], ids=lambda v: getattr(v, "__name__", ""))
+def test_a_row_the_pipeline_should_have_dropped_fails_its_check(case, site, monkeypatch, change, check, why, failures):
     """SPEC R17 and R18. The city prints a list with the fault, and a pipeline without the rule stages the row. Every quote
     is on its page and equals its cell, so only this check can see it."""
     from pipeline import daily, parse_registers
 
-    monkeypatch.setattr(parse_registers, rule, off)
+    monkeypatch.setattr(parse_registers, "_parts", lambda rows: set())
+    monkeypatch.setattr(parse_registers, "_runs_over", lambda page, table: [False] * len(table.rows))
     site.files["/edited.pdf"] = (200, "application/pdf", edited_list(change))
-    write_config(case.root, site.url, path="/edited.pdf")
+    write_config(case.root, site.url, "/edited.pdf")
     daily.run(case.root, run_id="2026-01-02T0000Z")
     body = verify.verify_run(case.root, "2026-01-02T0000Z")
     source = next(s for s in body["sources"] if s["id"] == ARLINGTON_ID)
     assert {name for name, entry in source["checks"].items() if entry["status"] == "fail"} == {check}
-    assert {f["why"] for f in source["checks"][check]["failed"]} == {why} and source["verdict"] == "held"
+    assert [f["why"] for f in source["checks"][check]["failed"]] == [why] * failures and source["verdict"] == "held"
+
+
+def columns() -> tuple[list[str], list[int]]:
+    import yaml
+
+    listed = yaml.safe_load((REPO / "config" / "registers.yaml").read_text(encoding="utf-8"))["registers"][0]["columns"]
+    return [column["name"] for column in listed], [column.get("grid_columns", 1) for column in listed]
+
+
+def test_a_date_with_an_empty_box_reads_as_no_quote(tmp_path):
+    """SPEC R19. No quote holds a line break where the verifier puts one here, so V2 fails a record of this row."""
+    (tmp_path / "a.pdf").write_bytes(edited_list(digit_in_the_next_box))
+    assert gridread.read_list(tmp_path / "a.pdf", *columns())["rows"][(2, 1)][11] == ["31\n26"]
+
+
+def test_text_below_the_table_cannot_be_read(tmp_path):
+    """SPEC R13. The verifier stops by itself, and its caller holds the source under V2."""
+    (tmp_path / "a.pdf").write_bytes(edited_list(text_below_the_table))
+    with pytest.raises(gridread.GridError, match="text stands above or below the table"):
+        gridread.read_list(tmp_path / "a.pdf", *columns())
+
+
+def test_a_held_back_row_whose_number_wraps_is_still_the_list_s(case, monkeypatch):
+    real = gridread.read_list
+
+    def wrapped(*of):
+        grid = real(*of)
+        for cells in grid["rows"].values():
+            cells[1] = ["22-", "0003AR4"] if cells[1] == ["22-0003AR4"] else cells[1]
+        return grid
+    monkeypatch.setattr(gridread, "read_list", wrapped)
+    assert case.failed_checks() == set()
 
 
 def test_every_built_check_has_a_fixture_that_fails_it():

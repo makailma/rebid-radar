@@ -13,6 +13,7 @@ const { pages } = JSON.parse(fs.readFileSync(path.join(root, 'site-manifest.json
 const of = kind => pages.filter(page => page.kind === kind), AGENCIES = of('agency').map(page => page.path);
 const PAGES = ['/', ...AGENCIES, ...of('trade').sort((a, b) => a.records.length - b.records.length).slice(0, 1).map(page => page.path),
   '/method/', '/corrections/', '/proof/'];
+const FILTERED = of('agency').find(page => page.records.length > 10);  // a shorter table has no filters (SPEC W14)
 const LABELS = { agency: 'Agency', vendor: 'Supplier', bid_name: 'Covers', amount: 'Amount', term_start: 'Begins', term_end: 'Ends',
   days_left: 'To end date', renewals_left: 'Renewals left', source: 'Source', logged_at: 'Logged', record_id: 'Record', field: 'Field',
   value_was: 'Was', value: 'Now, as printed', cause: 'Cause', check: 'Check', what: 'What it checks', result: 'Result' };
@@ -143,18 +144,19 @@ const missing = () => Array.from(document.querySelectorAll('figure.clip img, tr.
 async function clippings(page, alone) {
   const out = [], all = page.locator('figure.clip img:visible, tr.printed img:visible'), n = await all.count();
   for (const i of n ? new Set([0, n >> 1, n - 1]) : []) {
-    const at = await all.nth(i).evaluate(async img => {
+    const at = await all.nth(i).evaluate(async (img, end) => {
       const root = document.documentElement.style;
       root.cssText = 'overflow-anchor:none';
       img.scrollIntoView({ block: 'center' });
+      if (end) img.parentElement.scrollLeft = img.width;  // on a phone the first clipping shows its left end and the others their right
       await img.decode();
       const top = img.getBoundingClientRect().top;
       root.paddingTop = Math.ceil(top) - top + 'px';  // onto a whole pixel
       const r = img.getBoundingClientRect(), hole = img.parentElement.getBoundingClientRect();
       return { name: img.closest('tr') ? img.closest('tr').previousElementSibling.id : document.querySelector('figcaption a[href^="#"]').hash.slice(1),
-        left: r.left, top: r.top, width: r.width, height: r.height, seen: Math.min(r.right, hole.right, innerWidth) - r.left };
-    });
-    const clip = { x: Math.ceil(at.left), y: Math.ceil(at.top), width: Math.floor(at.seen) - 1, height: Math.floor(at.height) - 1 };
+        left: r.left, top: r.top, width: r.width, height: r.height, from: Math.max(r.left, hole.left), to: Math.min(r.right, hole.right, innerWidth) };
+    }, i > 0);
+    const clip = { x: Math.ceil(at.from), y: Math.ceil(at.top), width: Math.floor(at.to - at.from) - 1, height: Math.floor(at.height) - 1 };
     await alone.setViewportSize(page.viewportSize());
     const shown = await page.screenshot({ clip }), far = [];
     for (at.layer of ['auto', 'transform']) {
@@ -177,6 +179,7 @@ async function wrong(browser, base) {
     if (enough()) break;
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 900 }, colorScheme: width === 1250 ? 'dark' : 'light' });
     context.setDefaultTimeout(5000);  // a link that something covers cannot be clicked
+    context.setDefaultNavigationTimeout(30000);
     const page = await context.newPage();
     for (const at of PAGES) {
       if (enough()) break;
@@ -194,6 +197,7 @@ async function wrong(browser, base) {
         await page.setViewportSize({ width: 720, height: 900 });
         if (await page.evaluate(missing) || await page.evaluate(() => Array.from(document.querySelectorAll('.clip img, .printed img')).some(
           img => img.getBoundingClientRect().right > innerWidth))) why.push('on paper a clipping is cut or missing');
+        why.push(...(await clippings(page, alone)).map(one => `on paper ${one}`));
         await page.emulateMedia({ media: 'screen' });
         await page.setViewportSize({ width, height: 900 });
       }
@@ -206,8 +210,9 @@ async function wrong(browser, base) {
       out.push(...why.map(one => `${at} at ${width}: ${one}`));
     }
     await context.close();
+    if (!FILTERED) continue;
     const live = await browser.newPage({ viewport: { width, height: 900 } });  // and with scripts on, a hidden row is hidden
-    await live.goto(base + AGENCIES[0] + '?end=30', { waitUntil: 'load' });
+    await live.goto(base + FILTERED.path + '?end=30', { waitUntil: 'load' });
     const [said, seen] = await live.evaluate(() => [document.querySelector('[data-shown]').textContent,
       Array.from(document.querySelectorAll('tbody tr')).filter(tr => tr.checkVisibility()).length]);
     if (Number(said) * 2 !== seen) out.push(`a filter at ${width}: the page says ${said} rows and shows ${seen} lines, a row and its clipping each`);

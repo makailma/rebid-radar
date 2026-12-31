@@ -29,29 +29,32 @@ the site from the verified records and checks it. It does not deploy the site ye
   To start it by hand: on GitHub, Actions, daily, Run workflow. Or:
   `gh api -X POST repos/makailma/rebid-radar/actions/workflows/daily.yml/dispatches -f ref=main`
 - It commits as "run <run_id>: daily, verifier success, site success". Either word can be "failure", and that also fails
-  the job. A job that failed with no commit stopped in the tests: read the Test step in Actions.
+  the job. A job that failed with no commit: read its first red step in Actions. It is most often Test.
 - runs/<run_id>/manifest.json: what was fetched, rows in, staged and dropped, each drop with its reason.
 - runs/<run_id>/checks.json: each check by source, the failing record IDs, and what was published.
-- runs/<run_id>/site-checks.json: V6 to V11 on the site that run built, and what each browser check said. No such file: the
-  site check did not finish. Read the Build and Check steps in Actions.
+- runs/<run_id>/site-checks.json: V6 to V11 on the site that run built, and what each browser check said. No such file in
+  a run after 2026-12-31T0128Z: the site check did not finish. Read the Build and Check steps in Actions.
 - data/staging/<source_id>.jsonl: what the pipeline read. data/records/<source_id>.jsonl: what passed. Only the
   verifier writes data/records/.
+- V7 says "the run named has no log of the request": a run stopped between its fetch and its manifest. It clears by itself
+  the next time the agency's site answers.
 - A source that fails any check is held. Its file in data/records/ stays as it was.
 - A run started less than 12 hours after the last request to an address does not ask again. It reads the stored
   file and marks the document "reused" in the manifest. Use this to test a code change without asking the agency
   again. An address that answered 401, 403 or 429 is never asked again. There is no switch to reopen one. That
   takes a code change and a yes from Makai.
 - On a laptop: `python -m pipeline.daily`, `python -m verify.verify --run-id <run_id>`,
-  `python -m web.build --run-id <run_id>`, then `python -m verify.site --run-id <run_id>`. V9 fails there while a code file
-  is not committed. A laptop run is a test. Do not commit its runs/ folder.
+  `python -m web.build --run-id <run_id>`, then `python -m verify.site --run-id <run_id>`. V9 fails there while a file
+  is not committed. V8 fails there without the browser: `(cd tests/browser && npm ci && npx playwright install --only-shell chromium)`. A laptop run is a test. Do not commit its runs/ folder.
 - `python -m pytest -q` runs one test process per processor. Add `-n 0` to run them one at a time, and to use --pdb.
 
 ## Add a contract list
 
 1. Probe the source first. See "Add an agency".
-2. Add an entry to config/registers.yaml: the columns left to right, the field and rule for each, and a row
-   marker. Give no field to a column that holds staff names.
-3. Add a parser to pipeline/parse_registers.py and name it in PARSERS. It stops on a layout it does not know.
+2. Add an entry to config/registers.yaml: the columns left to right, the field and rule for each, and always_filled on
+   each column that every contract row fills (SPEC R17). Give no field to a column that holds staff names.
+3. Add a parser to pipeline/parse_registers.py and name it in PARSERS. It stops on a layout it does not know,
+   and it drops parts of rows by the same always_filled columns.
 4. Add tests that read the stored file. Run the verifier on it. Add a fixture for any new way to fail.
 
 ## Add an agency
