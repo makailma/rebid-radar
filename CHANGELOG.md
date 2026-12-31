@@ -2,7 +2,7 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
-## 2026-12-31, written 16:02 UTC: the daily run builds and checks the site (Driver)
+## 2026-12-31, written 16:05 UTC: the daily run builds and checks the site (Driver)
 
 Failed
 - Ten fresh testers, seven and then three, damaged private copies of the new code and filed 71 findings, some of them twice.
@@ -23,8 +23,7 @@ Passed
   verified, V1 to V5 pass, no record changed. That met the count on the code before today's.
 - Run 2026-12-31T1525Z, by hand, the first to build and check the site: 333 verified, V1 to V11 pass, both browser checks
   PASS. It does not count, because the last fixes came after it.
-- A run on the final code was started by hand at 15:54 UTC. It was still in its test step at 16:02 UTC. The next Driver run
-  reads it.
+- Run 2026-12-31T1603Z, by hand, on the final code: the same rows, V1 to V11 pass, both browser checks PASS. 1 of 3.
 
 Changed
 - SPEC R13, R17 to R19, S11, V9, V-D13 to V-D15, W6 and W22, before the code. A run starts from main as it stands. An answer

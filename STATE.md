@@ -3,9 +3,9 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-31, by the Driver, written at 16:02 UTC. The daily run now builds the site and runs every check on
-it, V1 to V11. The first such run passed. 670 tests pass. Count of straight daily runs on the final code: 0 of 3, and one
-is under way. Nothing is published. Gate G2 is open. GitHub Pages waits on Makai (B7).
+Last updated: 2026-12-31, by the Driver, written at 16:05 UTC. The daily run now builds the site and runs every check on
+it, V1 to V11. Two such runs passed. 670 tests pass. Count of straight daily runs on the final code: 1 of 3, 0
+from the schedule. Nothing is published. Gate G2 is open. GitHub Pages waits on Makai (B7).
 (Review note N16: this line names the time it was written, never a later one.)
 
 ## Driver status
@@ -29,8 +29,8 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 - Run 2026-12-31T1525Z, started by hand on commit 472a3af, is the first that built and checked the site: 339 rows in, 333
   verified, 6 dropped, V1 to V11 pass, both browser checks PASS, no record changed. It read the stored file. The tests took 13
   minutes 16 seconds on GitHub, the whole job 15. It does not count, because commit b5b6f9a came after it.
-- A run on the final code, commit b5b6f9a, was started by hand at 15:54 UTC: GitHub run 52994588662. At 16:02 UTC it was
-  still in its test step. If it passed, it is 1 of 3.
+- Run 2026-12-31T1603Z, started by hand on commit b5b6f9a, the final code: the same rows, V1 to V11 pass, both browser
+  checks PASS, no record changed. The tests took 8 minutes 52 seconds, the whole job 10. Count: 1 of 3, 0 from the schedule.
 - The 11:07 UTC start had not come by 16:02 UTC. That is the usual delay (R-17).
 - 2026-12-30, the Driver, on main: a clipping under every contract row, spec first (W18, W21, V11).
   - All 333 rows have one, cropped from the stored PDF with the amount marked. It sits under its row on the agency page
@@ -201,7 +201,7 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 One step per run, in this order:
 
-1. Read the daily runs since 2026-12-31T1525Z. The count stands at 0 of 3 on the code of 2026-12-31. Each is a commit
+1. Read the daily runs since 2026-12-31T1603Z. The count stands at 1 of 3 on the code of 2026-12-31. Each is a commit
    named "run <run_id>: daily, verifier <outcome>, site <outcome>".
    List scheduled runs with `gh api 'repos/makailma/rebid-radar/actions/runs?event=schedule'`.
    - Count 3 straight passing daily runs, at least 1 from the schedule. A run passes when the verifier and the site check
@@ -243,7 +243,7 @@ It does not prove the contract ended, because a renewal may not be in the file y
 |---|---|---|---|
 | G0 | closed, passed, 2026-12-27 | 0 | 9 sources stored in runs/2026-12-27T0648Z/manifest.json and 9 in runs/2026-12-27T0637Z/manifest.json. Counts below. |
 | G1 | closed, passed, 2026-12-29 | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Fix: commits 1cf593a, 27dbd79, 29001fa, then 872b617 and fb792bb after the Builder's sweep. Second review, 2026-12-29: PASS WITH NOTES, reviews/2026-12-29.md, 0 wrong of 333. Runs on code fb792bb: 2026-12-29T0042Z (by hand), 0312Z (schedule), 1847Z (schedule, real request, HTTP 200). All pass V1 to V5 with 333 verified records. Open from the review, for M2: F3 and notes N13 to N18. |
-| G2 | open | 0 | M2 began 2026-12-29. Pages and five page checks are on main since 2026-12-29, the clippings since 2026-12-30, V9 and the site check in the daily run since 2026-12-31, 670 tests pass. Not deployed. Waits on 3 daily runs on the code of 2026-12-31 (0 passed), GitHub Pages (B7), final pages and a site review. |
+| G2 | open | 0 | M2 began 2026-12-29. Pages and five page checks are on main since 2026-12-29, the clippings since 2026-12-30, V9 and the site check in the daily run since 2026-12-31, 670 tests pass. Not deployed. Waits on 3 daily runs on the code of 2026-12-31 (1 passed), GitHub Pages (B7), final pages and a site review. |
 | G3 | not started | 0 | |
 | G4 | not started | 0 | |
 | G5 | not started | 0 | |
@@ -435,7 +435,7 @@ Read from GitHub's docs on 2026-12-26.
 - R-12. The Arlington parser stops on any header or table change. That is by design. When Arlington changes
   the file's layout the source holds at its last good records until the parser is updated.
 - R-13. Test time in the daily run. The step took 5 minutes 26 seconds on GitHub on 2026-12-29. Since 2026-12-31 the
-  tests run in four parts at once: 13 minutes 16 seconds on GitHub, 8 to 11 here. The job stops at 30. Past 20, split the page tests off the daily run.
+  tests run in four parts at once: 9 to 13 minutes on GitHub, 8 to 11 here. The job stops at 30. Past 20, split the page tests off the daily run.
 - R-14. One more FAIL at G1 stops the gate until the Reviewer writes a fix plan. The second review will read
   every wrapped field and try its own damage again.
 - R-15. Known limits of the verifier are in SPEC.md V-D10. It trusts the drawn grid of the PDF. A list without
