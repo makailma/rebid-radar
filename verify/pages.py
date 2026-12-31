@@ -55,7 +55,7 @@ def review_day(review: dict) -> str:
 
 def printed(text) -> str:
     shown = "<br>".join(escape(line) for line in ("not stated" if text in (None, "") else str(text)).split("\n"))
-    return re.sub("([a-zA-Z]/)(?=[a-zA-Z])", r"\1<wbr>", shown)
+    return re.sub("([a-zA-Z][/,])(?=[a-zA-Z])", r"\1<wbr>", shown)
 
 
 def quote(record: dict, name: str, look: str = "") -> str:

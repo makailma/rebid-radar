@@ -5,6 +5,8 @@ import json
 import shutil
 import subprocess
 
+import pytest
+
 from tests.conftest import REPO as CODE, SITE_REPO as REPO
 from tests.test_site_filters import needs_browser
 from web import build as site
@@ -47,6 +49,9 @@ DAMAGED = {
     "clippings off their rows": replaced("table.ledger tr.printed td { padding: 0 0 0.75rem; }", "table.ledger tr.printed td { padding: 5rem 0 0.75rem; }"),
     "clippings in other colors": CSS + "tr.printed img { filter: invert(1); }",
     "clippings cut at their right end on a phone": CSS + "@media (max-width: 78rem) { tr.printed img { clip-path: inset(0 190px 0 0); } }",
+    "the home page's clipping cut at its right end on a phone": CSS + "@media (max-width: 78rem) { figure.clip img { clip-path: inset(0 190px 0 0); } }",
+    "no notice on paper": CSS + "@media print { .notice { display: none; } }",
+    "no suppliers on paper": CSS + '@media print { td[data-field="vendor"] { visibility: hidden; } }',
     "clippings negative on paper": CSS + "@media print { tr.printed img { filter: invert(1); } }",
     "a supplier hidden far down the agency's page": CSS + 'table.ledger tbody tr:nth-child(n+300) td[data-field="vendor"] { visibility: hidden; }',
     "clippings faded": CSS + "tr.printed img { opacity: 0.03; }",
@@ -86,8 +91,10 @@ def test_the_site_reads_right_at_every_width_with_the_banner_up_or_down(tmp_path
 
 
 @needs_browser
-def test_a_style_sheet_that_misleads_fails(tmp_path):
+@pytest.mark.parametrize("quarter", range(4))
+def test_a_style_sheet_that_misleads_fails(tmp_path, quarter):
     site.build(REPO, tmp_path / "public")
-    (tmp_path / "sheets.json").write_text(json.dumps(DAMAGED), encoding="utf-8")
-    passed = [name for name, said in look(tmp_path / "public", tmp_path / "sheets.json").items() if said == "PASS"]
-    assert passed == []
+    sheets = dict(list(DAMAGED.items())[quarter::4])
+    (tmp_path / "sheets.json").write_text(json.dumps(sheets), encoding="utf-8")
+    said = look(tmp_path / "public", tmp_path / "sheets.json")
+    assert set(said) == set(sheets) and "PASS" not in said.values(), said

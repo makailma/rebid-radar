@@ -92,6 +92,8 @@ class _Site(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(said[0] if said else len(body)))  # a longer length than the body is an answer cut off
+        if status == 302:  # its body is the address it sends to
+            self.send_header("Location", body.decode())
         self.end_headers()
         self.wfile.write(body)
 
@@ -118,7 +120,8 @@ def site():
 def edited_list(change) -> bytes:
     """The stored Arlington list with the texts of its second page changed, as the city could print it one day.
     change(row, column) gets a text's row (0 is the header) and drawn column. It gives None to keep the text where it is,
-    False to take it off the page, or how many points to move it to the right and up."""
+    False to take it off the page, a string to print in its place, or how many points to move it to the right and up."""
+    import ctypes
     import io
 
     import pypdfium2 as pdfium
@@ -133,6 +136,9 @@ def edited_list(change) -> bytes:
         told = change(gridread._slot(ys, (low + high) / 2, descending=True), gridread._slot(xs, (left + right) / 2))
         if told is False:
             page.remove_obj(text)
+        elif isinstance(told, str):
+            words = ctypes.create_string_buffer((told + "\0").encode("utf-16-le"))
+            assert raw.FPDFText_SetText(text, ctypes.cast(words, raw.FPDF_WIDESTRING))
         elif told is not None:
             raw.FPDFPageObj_Transform(text, 1, 0, 0, 1, *told)
     page.gen_content()

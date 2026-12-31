@@ -20,6 +20,7 @@ RULE_MAX = 1.5      # points. A drawn rule is thinner than this.
 RULE_MIN_LENGTH = 5.0
 SAME_RULE = 1.0     # points. Rules closer than this are one line of the grid.
 CLOSE = 3.0         # points. Letters on one line closer than this are one text (SPEC R18).
+EMPTY_CELL_MARKS = ("-", "$-", "(-)")
 
 
 class GridError(Exception):
@@ -133,7 +134,7 @@ def read_page(page, spans: list[int]) -> tuple[list[list[list[str]]], set[int]]:
     cells: dict[tuple[int, int | None], list[dict]] = {}  # by row and column. Column None is beside the table
     previous = None
     for index in range(textpage.count_chars()):
-        text = textpage.get_text_range(index, 1)
+        text = textpage.get_text_range(index, 1).replace("\ufffe", "-")  # PDFium's sign for a hyphen that ends a line
         if not text.strip():
             if previous is not None:
                 previous["space_after"] = True
@@ -159,10 +160,10 @@ def read_page(page, spans: list[int]) -> tuple[list[list[list[str]]], set[int]]:
                 out.append(parts[0])
             else:
                 filled = [part for part in parts if part]
-                if any(len(part) > 1 for part in filled) or 1 < len(filled) < span:  # a box wraps, or is empty (R19)
-                    out.append(["\n".join(line for part in filled for line in part)])  # never equal to a quote line
-                else:
-                    out.append([" ".join(part[0] for part in filled)] if filled else [])
+                printed = " ".join(line for part in filled for line in part)
+                if any(len(part) > 1 for part in filled) or (len(filled) < span and printed not in ("", *EMPTY_CELL_MARKS)):
+                    printed += "\n"  # a box wraps, or is empty (R19). Never equal to a quote line
+                out.append([printed] if filled else [])
         table.append(out)
     return table, over
 

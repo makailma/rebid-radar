@@ -143,19 +143,20 @@ const missing = () => Array.from(document.querySelectorAll('figure.clip img, tr.
 // into the page or on a layer of its own, and the two round parts of a pixel differently, so the file is drawn both ways.
 async function clippings(page, alone) {
   const out = [], all = page.locator('figure.clip img:visible, tr.printed img:visible'), n = await all.count();
-  for (const i of n ? new Set([0, n >> 1, n - 1]) : []) {
+  // Of several, the first shows its left end and the others their right. One alone shows both.
+  for (const [i, end] of n > 1 ? [[0, false], [n >> 1, true], [n - 1, true]] : n ? [[0, false], [0, true]] : []) {
     const at = await all.nth(i).evaluate(async (img, end) => {
       const root = document.documentElement.style;
       root.cssText = 'overflow-anchor:none';
       img.scrollIntoView({ block: 'center' });
-      if (end) img.parentElement.scrollLeft = img.width;  // on a phone the first clipping shows its left end and the others their right
+      if (end) img.parentElement.scrollLeft = img.width;  // it slides on a phone
       await img.decode();
       const top = img.getBoundingClientRect().top;
       root.paddingTop = Math.ceil(top) - top + 'px';  // onto a whole pixel
       const r = img.getBoundingClientRect(), hole = img.parentElement.getBoundingClientRect();
       return { name: img.closest('tr') ? img.closest('tr').previousElementSibling.id : document.querySelector('figcaption a[href^="#"]').hash.slice(1),
         left: r.left, top: r.top, width: r.width, height: r.height, from: Math.max(r.left, hole.left), to: Math.min(r.right, hole.right, innerWidth) };
-    }, i > 0);
+    }, end);
     const clip = { x: Math.ceil(at.from), y: Math.ceil(at.top), width: Math.floor(at.to - at.from) - 1, height: Math.floor(at.height) - 1 };
     await alone.setViewportSize(page.viewportSize());
     const shown = await page.screenshot({ clip }), far = [];
@@ -197,6 +198,8 @@ async function wrong(browser, base) {
         await page.setViewportSize({ width: 720, height: 900 });
         if (await page.evaluate(missing) || await page.evaluate(() => Array.from(document.querySelectorAll('.clip img, .printed img')).some(
           img => img.getBoundingClientRect().right > innerWidth))) why.push('on paper a clipping is cut or missing');
+        if (await page.evaluate(() => Array.from(document.querySelectorAll('.notice, .banner, [data-q]')).some(
+          el => !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })))) why.push('on paper the notice, the banner or a quote is missing');
         why.push(...(await clippings(page, alone)).map(one => `on paper ${one}`));
         await page.emulateMedia({ media: 'screen' });
         await page.setViewportSize({ width, height: 900 });

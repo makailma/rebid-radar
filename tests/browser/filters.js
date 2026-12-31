@@ -59,7 +59,6 @@ async function filtered(browser, base, at) {
   const order = first.rows.map(r => r.id);
   check(first.formVisible, 'the form shows once the script runs');
   check(first.rows.every(r => r.visible) && first.shown === String(total), 'every row shows before any filter');
-  check(requests.every(u => u.startsWith(base)), 'no request leaves the site: ' + requests.filter(u => !u.startsWith(base)));
 
   const expect = async (said, keep, sorted) => {
     const what = at + ' ' + said;
@@ -113,6 +112,7 @@ async function filtered(browser, base, at) {
   await expect('order by supplier', () => true, v => v.every((r, i) => i === 0 || v[i - 1].vendor.localeCompare(r.vendor) <= 0));
   await page.selectOption('select[name=order]', '');
   await expect('order as printed', () => true, v => v.map(r => r.id).join() === order.join());
+  check(requests.every(u => u.startsWith(base)), 'a request leaves the site: ' + requests.filter(u => !u.startsWith(base)));
   await page.close();
 
   // A link can carry a filter.

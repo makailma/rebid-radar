@@ -82,6 +82,7 @@ checks, and writes runs/<run_id>/site-checks.json. A laptop gets both browser ch
 4. Before a second agency's list is read: one as-of date per agency on shared pages (SPEC V-D12). V7 fails a page
    that mixes fetch days until then. Also: the questions on trade pages and the rebid calendar say "cities", which is wrong
    once a county is read. Two lists of one agency would give two pages with one name. A count of one reads "1 contracts".
+   tests/browser/filters.js does not try the Agency choice, because no page offers it yet.
    For the clippings: a list with no amount column stops the build with a bare error, two rules drawn 1 point apart fail V11,
    and the caption on the home page says only what the crop leaves out on its left.
 

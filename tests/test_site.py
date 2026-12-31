@@ -115,12 +115,12 @@ def test_a_wrapped_value_is_shown_as_its_lines(built):
     assert "E SRI" not in html and "U nisys" not in html and "NetSync/ESRI" not in html and "/Unisys" not in html
 
 
-def test_a_line_may_break_after_a_slash_between_two_words():
-    """SPEC W22. The build and the verifier mark the same places, each in its own code. A date and a line's end get none."""
+def test_a_line_may_break_after_a_slash_or_a_comma_between_two_words():
+    """SPEC W22. The build and the verifier mark the same places, each in its own code. A date, a number and a line's end get none."""
     from verify import pages
 
-    quote = "HVAC/A/C Repair/Testing/\n1/2 & 8/31/2026 </b>"
-    assert site.lines(quote) == pages.printed(quote) == "HVAC/<wbr>A/<wbr>C Repair/<wbr>Testing/<br>1/2 &amp; 8/31/2026 &lt;/b&gt;"
+    quote = "HVAC/A/C Repair/Testing/\n1/2 & 8/31/2026 </b> Lee,Ray, Kim,\n$95,000.00"
+    assert site.lines(quote) == pages.printed(quote) == "HVAC/<wbr>A/<wbr>C Repair/<wbr>Testing/<br>1/2 &amp; 8/31/2026 &lt;/b&gt; Lee,<wbr>Ray, Kim,<br>$95,000.00"
 
 
 def test_a_past_end_date_is_never_called_open(built):

@@ -658,10 +658,21 @@ def columns() -> tuple[list[str], list[int]]:
     return [column["name"] for column in listed], [column.get("grid_columns", 1) for column in listed]
 
 
-def test_a_date_with_an_empty_box_reads_as_no_quote(tmp_path):
-    """SPEC R19. No quote holds a line break where the verifier puts one here, so V2 fails a record of this row."""
-    (tmp_path / "a.pdf").write_bytes(edited_list(digit_in_the_next_box))
-    assert gridread.read_list(tmp_path / "a.pdf", *columns())["rows"][(2, 1)][11] == ["31\n26"]
+@pytest.mark.parametrize("change, reads", [
+    (digit_in_the_next_box, "31 26\n"), (lambda row, column: False if row == 1 and column in (13, 15) else None, "31\n"),
+    (lambda row, column: False if row == 1 and column in (13, 14, 15) else None, None)], ids=["one box", "two boxes", "all three"])
+def test_a_date_with_an_empty_box_reads_as_no_quote(tmp_path, change, reads):
+    """SPEC R19. No line of a quote ends in a line break, so V2 fails a record of this row. An empty date is no date."""
+    (tmp_path / "a.pdf").write_bytes(edited_list(change))
+    assert gridread.read_list(tmp_path / "a.pdf", *columns())["rows"][(2, 1)][11] == ([reads] if reads else [])
+
+
+def test_a_line_that_ends_in_a_hyphen_reads_as_printed(tmp_path):
+    """PDFium gives a sign of its own for a hyphen that ends a line."""
+    printed = ["Annual Contract for On-", "Call Plumbing Repair"]
+    texts = iter(printed)
+    (tmp_path / "a.pdf").write_bytes(edited_list(lambda row, column: next(texts) if (row, column) == (3, 5) else None))
+    assert gridread.read_list(tmp_path / "a.pdf", *columns())["rows"][(2, 3)][5] == printed
 
 
 def test_text_below_the_table_cannot_be_read(tmp_path):

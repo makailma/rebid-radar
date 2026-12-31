@@ -36,7 +36,7 @@ NAMES = {
 META = ("record_id", "source_id", "agency", "action", "row", "source_url", "source_sha256", "source_path",
         "fetched_at", "run_id", "method", "parser", "verified")
 COMPUTED = ("trade",)
-EMPTY_CELL_MARKS = ("-", "$-", "(-)")
+EMPTY_CELL_MARKS = gridread.EMPTY_CELL_MARKS
 DROP_KEYS = {"page", "row", "reason", "hint", "source_sha256"}  # all a drop entry may hold (R16)
 LISTED = 50  # failures listed per check and source. The count is always exact.
 
@@ -585,6 +585,7 @@ def verify_run(root: Path, run_id: str, write: bool = True) -> dict:
         "result": result,
         "checked_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "code_commit": manifest.get("code_commit"),
+        "manifest_sha256": file_sha256(run_dir / "manifest.json"),
         "checks": checks,
         "sources": sources,
     }

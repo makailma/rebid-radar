@@ -53,9 +53,9 @@ def esc(text) -> str:
 
 def lines(text) -> str:
     """A quote as printed: one line of the page per line of the cell. A correction may log a number, or nothing.
-    A narrow screen may start a new line after a slash between two words (SPEC W22)."""
+    A narrow screen may start a new line after a slash or a comma between two words (SPEC W22)."""
     shown = "<br>".join(esc(line) for line in ("not stated" if text in (None, "") else str(text)).split("\n"))
-    return re.sub(r"(?<=[A-Za-z])/(?=[A-Za-z])", "/<wbr>", shown)
+    return re.sub(r"(?<=[A-Za-z])([/,])(?=[A-Za-z])", r"\1<wbr>", shown)
 
 
 def long_date(iso: str) -> str:

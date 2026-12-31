@@ -39,6 +39,11 @@ the site from the verified records and checks it. It does not deploy the site ye
 - V7 says "the run named has no log of the request": a run stopped between its fetch and its manifest. It clears by itself
   the next time the agency's site answers.
 - A source that fails any check is held. Its file in data/records/ stays as it was.
+- Held with "text stands above or below the table": the city added a page number, a date or a footnote, or a row the file
+  does not frame. Open the stored file and look. If it is harmless, write a rule for that one text, with a test (SPEC R13).
+- Held under V5 with "rows were dropped for a reason other than the hold-back list": read each drop's reason in the manifest. If
+  the city now leaves staff cells blank, take always_filled off those two columns in config/registers.yaml and out of
+  ARLINGTON_FILLED in pipeline/parse_registers.py. Do not raise dropped_rows_max to let a fault through.
 - A run started less than 12 hours after the last request to an address does not ask again. It reads the stored
   file and marks the document "reused" in the manifest. Use this to test a code change without asking the agency
   again. An address that answered 401, 403 or 429 is never asked again. There is no switch to reopen one. That

@@ -42,7 +42,8 @@ from verify.verify import EMPTY_CELL_MARKS, bare, log_event, trade_slugs
 CHECKS = {"V6": "Page fidelity", "V7": "Freshness", "V8": "Site rules", "V9": "Log complete", "V10": "Style lint", "V11": "Image provenance"}
 STEP = "site-checks"  # this file's own step in the run's log. It is still open while V9 reads the log.
 IN_ORDER = ("manifest", "daily", "verify", "build")  # V9. The order these steps end in
-CODE = (".", ":!raw", ":!text", ":!runs", ":!data")  # V9. All that a commit fixes about a run: the repo but for what a run writes
+COMMITTED = (".", ":!raw/index.jsonl", ":!data/staging", ":!data/records")  # V9. What no run changes once it is committed
+NEW = ("?? raw/", "?? text/", "?? runs/")  # V9. Where a run adds files
 BROWSER_CHECKS = ("look.js", "filters.js")  # in tests/browser
 LISTED = 50  # failures listed per check. The count is always exact.
 BOTS = ("OAI-SearchBot", "ChatGPT-User", "GPTBot", "Claude-SearchBot", "Claude-User", "ClaudeBot", "PerplexityBot",
@@ -541,7 +542,7 @@ def git(root: Path, *command: str) -> str:
 
 def check_log(root: Path, run_id: str) -> list[str]:
     """What is wrong with the run's log. Empty when each step has a start and then an end, and the manifest's commit is the code here."""
-    folder, wrong, begun, done, failed = root / "runs" / run_id, [], [], [], []
+    folder, wrong, begun, done, ended = root / "runs" / run_id, [], [], [], {}
     manifest, results = (json.loads((folder / name).read_text("utf-8")) for name in ("manifest.json", "checks.json"))
     for event in jsonl(folder / "events.jsonl"):
         step, what = event["step"], event["event"]
@@ -552,8 +553,7 @@ def check_log(root: Path, run_id: str) -> list[str]:
         elif step in begun:
             begun.remove(step)
             done.append(step)
-            if (event.get("detail") or {}).get("status") not in ("ok", "pass", "fail"):  # pass and fail are the verifier's results
-                failed.append(step)
+            ended.setdefault(step, set()).add((event.get("detail") or {}).get("status"))
         else:
             wrong.append(f"the step {step} ends and has not started")
     wrong += [f"the step {step} has no end" for step in begun if step != STEP]
@@ -564,7 +564,10 @@ def check_log(root: Path, run_id: str) -> list[str]:
     if [step for step in done if step in IN_ORDER] != list(IN_ORDER):
         wrong.append("the steps manifest, daily, verify and build did not end once each in that order")
     held = {source["id"] for source in manifest["sources"] if source["state"] != "staged"}
-    wrong += [f"the step {step} failed, and the manifest does not say so" for step in failed if step.partition(":")[2] not in held]
+    if ended.pop("verify", None) != {results["result"]}:
+        wrong.append("the log and the checks file give the verifier two results")
+    wrong += [f"the step {step} failed, and the manifest does not say so" for step, how in ended.items()
+              if how != {"ok"} and step.partition(":")[2] not in held]
     listed = yaml.safe_load((root / "config" / "sources.yaml").read_text("utf-8"))["sources"]
     if [source["id"] for source in manifest["sources"]] != [source["id"] for source in listed if source.get("status") == "launch"]:
         wrong.append("the manifest's sources are not the launch sources of config/sources.yaml")
@@ -572,11 +575,13 @@ def check_log(root: Path, run_id: str) -> list[str]:
               if hashlib.sha256((root / file["path"]).read_bytes()).hexdigest() != file["sha256"]]
     if (manifest["run_id"], results["run_id"]) != (run_id, run_id):
         wrong.append("the manifest or the checks file is of another run")
+    if hashlib.sha256((folder / "manifest.json").read_bytes()).hexdigest() != results["manifest_sha256"]:
+        wrong.append("the manifest is not the one the verifier read")
     if {manifest["code_commit"], results["code_commit"]} != {git(root, "rev-parse", "HEAD")}:
         wrong.append("the manifest or the checks file names another commit than the code that ran")
-    changed = git(root, "status", "--porcelain", "--", *CODE)
+    changed = [line for line in git(root, "status", "--porcelain", "--", *COMMITTED).splitlines() if not line.startswith(NEW)]
     if changed:
-        wrong.append(f"the code is not the commit's. Changed: {changed[:200]}")
+        wrong.append(f"a file that no run changes is not the commit's: {', '.join(changed)[:200]}")
     return wrong
 
 

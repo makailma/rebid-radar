@@ -12,11 +12,14 @@ from pathlib import Path
 import pytest
 
 from pipeline import daily
-from tests.conftest import ARLINGTON_ID, REPO, write_config
+from tests.conftest import ARLINGTON_ID, REPO, SITE_REPO, write_config
 from tests.test_site_filters import needs_browser
 from verify import site as checks
 from verify import verify
 from web import build
+
+
+OLD_RUN = "2026-01-01T0000Z"  # its log is in the repo before the run
 
 
 def lines(log: Path) -> list[dict]:
@@ -37,6 +40,10 @@ def ran(tmp_path_factory, site):
     (root / "tests").mkdir()
     (root / "tests" / "browser").symlink_to(REPO / "tests" / "browser")
     shutil.copy(REPO / ".gitignore", root / ".gitignore")
+    (root / "data").mkdir()
+    shutil.copy(SITE_REPO / "data" / "corrections.jsonl", root / "data")
+    (root / "runs" / OLD_RUN).mkdir(parents=True)
+    (root / "runs" / OLD_RUN / "events.jsonl").write_text("{}\n", encoding="utf-8")
     for command in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-q", "-m", "code"]):
         subprocess.run(["git", "-C", str(root), *command], check=True)
     run_id = daily.run(root).parent.name
@@ -145,16 +152,41 @@ def output_changed_after_the_run(log):
     return f"data/staging/{ARLINGTON_ID}.jsonl is not the file the manifest lists"
 
 
+def manifest_changed_after_the_verifier_read_it(log):
+    """The site is built from the manifest's counts, so nothing else would see this one."""
+    sources = json.loads((log / "manifest.json").read_text("utf-8"))["sources"]
+    sources[0]["rows"]["in"] += 100
+    change(log, "manifest.json", sources=sources)
+    return "the manifest is not the one the verifier read"
+
+
+def checks_file_with_another_result(log):
+    change(log, "checks.json", result="fail")
+    return "the log and the checks file give the verifier two results"
+
+
 def code_changed_after_the_checkout(log):
     with open(log.parents[1] / "verify" / "verify.py", "a", encoding="utf-8") as handle:
         handle.write("\n# one more line\n")
-    return "the code is not the commit's. Changed: M verify/verify.py"
+    return "a file that no run changes is not the commit's: M verify/verify.py"
+
+
+def old_log_deleted(log):
+    (log.parent / OLD_RUN / "events.jsonl").unlink()
+    return f"a file that no run changes is not the commit's: D runs/{OLD_RUN}/events.jsonl"
+
+
+def corrections_log_cut_short(log):
+    path = log.parents[1] / "data" / "corrections.jsonl"
+    path.write_text(path.read_text("utf-8").split("\n")[0] + "\n", encoding="utf-8")
+    return "a file that no run changes is not the commit's: M data/corrections.jsonl"
 
 
 FIXTURES = [one_end_removed, step_no_run_takes, build_before_the_verifier, staged_source_whose_reading_failed, end_before_its_start,
             line_of_another_run, event_that_is_no_start_and_no_end, manifest_of_another_commit, checks_file_of_another_commit,
             manifest_of_another_run, checks_file_of_another_run, source_the_manifest_leaves_out, config_hash_that_is_not_the_file_s,
-            output_changed_after_the_run, code_changed_after_the_checkout]
+            output_changed_after_the_run, manifest_changed_after_the_verifier_read_it, checks_file_with_another_result,
+            code_changed_after_the_checkout, old_log_deleted, corrections_log_cut_short]
 
 
 def test_the_log_of_a_good_run_passes(log):
@@ -188,11 +220,11 @@ def test_a_step_left_out_or_taken_twice_fails(log):
 
 
 @pytest.mark.parametrize("name", ["pipeline/yaml.py", "verify/x.py", "web/x.py", "config/x.yaml", "tests/x.py", ".github/x.yml", "requirements.txt",
-                                  "yaml.py", "reviews/status.json"])
+                                  "yaml.py", "reviews/status.json", "data/x.jsonl"])
 def test_a_file_added_after_the_checkout_fails_unless_a_run_writes_it(log, name):
     (log.parents[1] / name).parent.mkdir(exist_ok=True)
     (log.parents[1] / name).write_text("", encoding="utf-8")
-    assert [why.partition(". Changed: ?? ")[0] for why in reasons(log)] == ["the code is not the commit's"]
+    assert [why.partition(": ?? ")[0] for why in reasons(log)] == ["a file that no run changes is not the commit's"]
 
 
 def test_what_the_job_makes_is_no_change_of_the_code():
@@ -201,14 +233,15 @@ def test_what_the_job_makes_is_no_change_of_the_code():
         assert subprocess.run(["git", "-C", str(REPO), "check-ignore", "-q", made]).returncode == 0, made
 
 
-@pytest.mark.parametrize("paths", [["/gone.pdf"], ["/other.pdf"], ["/list.pdf", "/gone.pdf"], ["/list.pdf", "/cut.pdf"]], ids=" ".join)
+@pytest.mark.parametrize("paths", [["/gone.pdf"], ["/other.pdf"], ["/list.pdf", "/gone.pdf"], ["/list.pdf", "/cut.pdf"],
+                                   ["/nowhere.pdf"], ["/list.pdf", "/nowhere.pdf"]], ids=" ".join)
 def test_a_run_that_held_its_source_has_a_whole_log(log, site, paths):
     """A failed fetch or a failed reading stops a source at some step. The steps it did take still start and end, and one that
     is lost from the log is missed."""
     from tests.test_probe import make_pdf
 
     site.files["/cut.pdf"] = (200, "application/pdf", site.files["/list.pdf"][2][:100000], 376285)
-
+    site.files["/nowhere.pdf"] = (302, "text/plain", b"http://[bad/")
     root = log.parents[1]
     site.files["/other.pdf"] = (200, "application/pdf", make_pdf(["CONTRACT 24-0001 MOWING"]))
     write_config(root, site.url, *paths)
@@ -217,6 +250,8 @@ def test_a_run_that_held_its_source_has_a_whole_log(log, site, paths):
     assert verify.main(["--root", str(root), "--run-id", run_id]) == 1
     assert build.main(["--root", str(root), "--out", str(root / "public"), "--run-id", run_id]) == 0
     assert checks.check_log(root, run_id) == []
+    assert [one["url"] for one in json.loads((root / "runs" / run_id / "manifest.json").read_text("utf-8"))["sources"][0]["documents"]] == [
+        site.url + path for path in paths]
     # Of a source with two files the manifest does not say at which step the second one stopped.
     without_or_twice_each_step(root / "runs" / run_id, but=("text", "second-reading") if len(paths) == 2 else ())
 
@@ -316,4 +351,5 @@ def test_the_workflow_builds_checks_and_logs_in_that_order():
     assert named["Commit the run"]["if"] == "${{ always() && steps.run.outputs.run_id != '' }}"
     last = steps[order[-1]]
     assert last["if"] == "${{ steps.verify.outcome != 'success' || steps.site.outcome != 'success' }}" and last["run"] == "exit 1"
+    assert "git pull --rebase --autostash origin main" in runs[order[6]]  # a changed file, which V9 reports, must not stop the push
     assert steps[0]["with"]["ref"] == "${{ github.ref_name }}"

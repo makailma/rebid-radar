@@ -25,6 +25,7 @@ import requests
 from pipeline.runlog import iso, sha256_bytes, utc_now
 
 REFUSALS = {401, 403, 407, 429, 451}
+UNANSWERED = (requests.RequestException, ValueError)  # a redirect to an address no one can read is a ValueError
 
 EXT_BY_TYPE = {
     "application/pdf": "pdf",
@@ -212,7 +213,7 @@ class Fetcher:
             status = resp.status_code
             body = resp.content[: 512 * 1024] if status == 200 else b""
             resp.close()
-        except requests.RequestException as exc:
+        except UNANSWERED as exc:
             return ("unreachable", None, f"request_failed: {type(exc).__name__}")
         detail = f"http_{status}"
         if status == 200:
@@ -272,7 +273,7 @@ class Fetcher:
         for attempt in (1, 2):
             try:
                 resp = self._get(url)
-            except requests.RequestException as exc:
+            except UNANSWERED as exc:
                 result.error = f"request_failed: {type(exc).__name__}"
                 resp = None
             else:
