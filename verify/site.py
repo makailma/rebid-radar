@@ -1,7 +1,11 @@
-"""Page checks V6, V7, V8, V10 and V11. Reads the built site and proves it against the repo's own files.
+"""Page checks V6, V7, V8, V10 and V11, and check V9 of the run's log. Reads the built site and proves it against the repo's
+own files.
 
-Usage: python -m verify.site --site public [--root .]
-Exit code 0 means every page check passed and the site may be deployed. 1 means the last good site stays up.
+Usage: python -m verify.site --site public [--root .]                  the page checks alone, by hand
+       python -m verify.site --site public --run-id ID [--root .]      in the daily run, after the build
+With --run-id it also reads that run's log (V9), opens the site in a real browser (V8), and writes the results once, in
+runs/<run_id>/site-checks.json.
+Exit code 0 means every check passed and the site may be deployed. 1 means the last good site stays up.
 
 It imports nothing from web/ or pipeline/. It works out for itself which pages there should be, which records each
 page shows, and every count and date, from data/records/, config/, runs/, raw/ and reviews/status.json. It writes each
@@ -20,6 +24,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -31,9 +36,12 @@ from PIL import Image, ImageChops, ImageDraw
 from verify import gridread, htmlread, style
 from verify import pages as wording
 from verify.pages import APPROVED, HOME_ROWS, NOTICE, REBID_DAYS, REPO, SITE, TRADE_MIN
-from verify.verify import EMPTY_CELL_MARKS, trade_slugs
+from verify.verify import EMPTY_CELL_MARKS, log_event, trade_slugs
 
-CHECKS = {"V6": "Page fidelity", "V7": "Freshness", "V8": "Site rules", "V10": "Style lint", "V11": "Image provenance"}
+CHECKS = {"V6": "Page fidelity", "V7": "Freshness", "V8": "Site rules", "V9": "Log complete", "V10": "Style lint", "V11": "Image provenance"}
+STEP = "site-checks"  # this file's own step in the run's log. It is still open while V9 reads the log.
+CODE = ("pipeline", "verify", "web", "config", "tests", ".github", "requirements.txt")  # V9. What a commit fixes about a run
+BROWSER_CHECKS = ("look.js", "filters.js")  # in tests/browser
 LISTED = 50  # failures listed per check. The count is always exact.
 BOTS = ("OAI-SearchBot", "ChatGPT-User", "GPTBot", "Claude-SearchBot", "Claude-User", "ClaudeBot", "PerplexityBot",
         "Perplexity-User", "Googlebot", "Bingbot")
@@ -511,6 +519,68 @@ def check_manifest(report: Report, truth: Truth, manifest: dict) -> None:
             report.fail("V6", str(path), "site-manifest.json does not say of this page what the records give")
 
 
+# -- V9 -------------------------------------------------------------------------------------------
+
+def steps_of(manifest: dict) -> dict[str, tuple[int, int]]:
+    """Each step a run with this manifest takes by the time the site is built, with the fewest and the most times it may."""
+    steps = {name: (1, 1) for name in ("daily", "manifest", "verify", "build")}
+    for source in manifest["sources"]:
+        name, files, staged = source["id"], max(1, len(source["documents"])), source["state"] == "staged"
+        if source["state"] != "no parser yet":  # a source that failed stops at some step after the first request
+            steps.update({f"source:{name}": (1, 1), f"fetch:{name}": (files if staged else 1, files), f"stage:{name}": (int(staged), 1)})
+            steps.update({f"{step}:{name}": (files if staged else 0, files) for step in ("text", "parse", "second-reading")})
+    return steps
+
+
+def git(root: Path, *command: str) -> str:
+    return subprocess.run(["git", "-C", str(root), *command], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def check_log(root: Path, run_id: str) -> list[str]:
+    """What is wrong with the run's log. Empty when each step has a start and then an end, and the manifest's commit is the code here."""
+    folder, wrong, begun, done = root / "runs" / run_id, [], [], []
+    manifest, results = (json.loads((folder / name).read_text("utf-8")) for name in ("manifest.json", "checks.json"))
+    for event in jsonl(folder / "events.jsonl"):
+        step, what = event["step"], event["event"]
+        if event["run_id"] != run_id or what not in ("start", "end"):
+            wrong.append(f"a line of the log is of another run, or no start and no end: {step}")
+        elif what == "start":
+            begun.append(step)
+        elif step in begun:
+            begun.remove(step)
+            done.append(step)
+        else:
+            wrong.append(f"the step {step} ends and has not started")
+    wrong += [f"the step {step} has no end" for step in begun if step != STEP]
+    steps = steps_of(manifest)
+    wrong += [f"the step {step} was taken {done.count(step)} times, and the manifest gives {fewest} to {most}"
+              for step, (fewest, most) in steps.items() if not fewest <= done.count(step) <= most]
+    wrong += [f"the log holds a step this run does not take: {step}" for step in sorted(set(done) - set(steps))]
+    if (manifest["run_id"], results["run_id"]) != (run_id, run_id):
+        wrong.append("the manifest or the checks file is of another run")
+    if {manifest["code_commit"], results["code_commit"]} != {git(root, "rev-parse", "HEAD")}:
+        wrong.append("the manifest or the checks file names another commit than the code that ran")
+    changed = git(root, "status", "--porcelain", "--", *CODE)
+    if changed:
+        wrong.append(f"the code is not the commit's. Changed: {changed[:200]}")
+    return wrong
+
+
+# -- in a browser ---------------------------------------------------------------------------------
+
+def in_a_browser(root: Path, folder: Path) -> dict[str, str]:
+    """What each browser check says of the site (SPEC V-D13). Anything but PASS is a failure of V8."""
+    said = {}
+    for name in BROWSER_CHECKS:
+        try:
+            run = subprocess.run(["node", str(root / "tests" / "browser" / name), str(folder)], capture_output=True, text=True, timeout=300)
+            words = (run.stdout.strip() or run.stderr.strip() or "it said nothing")[:1000]
+            said[name] = "PASS" if run.returncode == 0 and words.split()[-1] == "PASS" else words
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            said[name] = f"could not run: {type(exc).__name__}"
+    return said
+
+
 # -- V11 ------------------------------------------------------------------------------------------
 
 def check_bar(tr_cell, record: dict, as_of: str) -> str | None:
@@ -566,7 +636,7 @@ class StoredPage:
         self.page = self.document[number - 1]
         self.height, (self.xs, self.ys) = self.page.get_size()[1], gridread.grid_lines(self.page)
         self.rows = {}  # row number to (its place in the grid, its cells), by the numbering of SPEC R14: no header, no section row
-        grid = gridread.read_page(self.page, list(spans))
+        grid, _ = gridread.read_page(self.page, list(spans))
         self.heads = ["".join("".join(cell).split()) for cell in grid[0]]
         for index, cells in enumerate(grid):
             if index and any(cells[1:]):
@@ -717,16 +787,31 @@ def check_images(report: Report, truth: Truth, files: dict[str, bytes], pages: d
 
 # -- the run --------------------------------------------------------------------------------------
 
-def check_site(root: Path, folder: Path) -> dict:
+def check_site(root: Path, folder: Path, run_id: str | None = None) -> dict:
+    """run_id: the daily run that has just built the site. Without it V9 and the browser checks are not run, and the result says so."""
     root, folder, report = Path(root).resolve(), Path(folder).resolve(), Report()
     files = {path.relative_to(folder).as_posix(): path.read_bytes() for path in sorted(folder.rglob("*")) if path.is_file()}
+    browser = None
+    if run_id:
+        try:
+            wrong = check_log(root, run_id)
+        except Exception as exc:  # a file of the log is missing or cannot be read
+            wrong = [f"the log cannot be read. {type(exc).__name__}: {exc}"[:300]]
+        for why in wrong:
+            report.fail("V9", f"runs/{run_id}", why)
+        browser = in_a_browser(root, folder)
+        for name, said in browser.items():
+            if said != "PASS":
+                report.fail("V8", name, said)
     try:
         truth = Truth(root)
     except Exception as exc:  # the repo's own files do not hang together, so no page can be checked
         report.fail("V6", "the repo's files", f"cannot be read as one set. {type(exc).__name__}: {exc}")
-        return result(report, None, 0)
+        return result(report, run_id, 0, browser)
     for wrong in truth.wrong:
         report.fail(*wrong)
+    if run_id and truth.run_id != run_id:
+        report.fail("V7", f"runs/{run_id}", f"the last daily run with a checks file is {truth.run_id}")
     try:
         manifest = json.loads(files.get("site-manifest.json", b""), object_pairs_hook=once)
         images = [dict(entry) for entry in manifest["images"]]
@@ -769,21 +854,37 @@ def check_site(root: Path, folder: Path) -> dict:
     for name in files:
         if name not in known and not name.startswith("clips/"):
             report.fail("V6" if name.endswith((".html", ".htm")) else "V8", name, "a file no check accounts for")
-    return result(report, truth.run_id, len(read))
+    return result(report, truth.run_id, len(read), browser)
 
 
-def result(report: Report, run_id: str | None, pages: int) -> dict:
+def result(report: Report, run_id: str | None, pages: int, browser: dict | None) -> dict:
     checks = {check: {"name": name, "status": "fail" if report.failed[check] else "pass", "failed_count": len(report.failed[check]),
                       "failed": report.failed[check][:LISTED]} for check, name in CHECKS.items()}
-    return {"run_id": run_id, "result": "fail" if any(report.failed.values()) else "pass", "pages": pages, "checks": checks}
+    if browser is None:
+        checks["V9"]["status"] = "not run"
+    return {"run_id": run_id, "result": "fail" if any(report.failed.values()) else "pass", "pages": pages, "checks": checks,
+            "browser": browser or "not run"}
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Rebid Radar page checks")
     parser.add_argument("--root", default=".")
     parser.add_argument("--site", default="public")
+    parser.add_argument("--run-id", default=None)
     args = parser.parse_args(argv)
-    body = check_site(Path(args.root), Path(args.site))
+    root = Path(args.root).resolve()
+    if args.run_id:
+        out_path = root / "runs" / args.run_id / "site-checks.json"
+        if out_path.exists():
+            raise FileExistsError(f"{out_path} already written; run logs are append-only")
+        log_event(root, args.run_id, STEP, "start")
+    body = check_site(root, Path(args.site), args.run_id)
+    if args.run_id:
+        with open(out_path, "x", encoding="utf-8") as handle:
+            json.dump({**body, "run_id": args.run_id, "checked_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
+                      handle, indent=2, sort_keys=True)
+            handle.write("\n")
+        log_event(root, args.run_id, STEP, "end", status=body["result"])
     print(f"Page checks on {body['pages']} pages from run {body['run_id']}: {body['result'].upper()}")
     for check, entry in body["checks"].items():
         print(f"{check} {entry['name']}: {entry['status']}" + (f", {entry['failed_count']} failures" if entry["failed_count"] else ""))

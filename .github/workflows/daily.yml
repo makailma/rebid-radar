@@ -2,7 +2,8 @@ name: daily
 
 # Daily run. Fetches each launch source that has a parser, reads it and stages its rows.
 # The verifier then checks every staged record and publishes only the sources that passed.
-# The run log is committed whether the verifier passed or not. A failed verifier fails the job.
+# The site is built from the verified records, and the page checks read it, in a real browser too. It is not deployed yet.
+# The run log is committed whether the checks passed or not. A failed check fails the job.
 
 on:
   schedule:
@@ -24,7 +25,7 @@ concurrency:
 jobs:
   daily:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30 # the tests now include the page checks, about 6 more minutes
+    timeout-minutes: 30 # the tests take about 6 minutes in four parts at once
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -35,6 +36,12 @@ jobs:
 
       - name: Install
         run: pip install -r requirements.txt
+
+      # Without it the browser tests skip and the site check fails (V8). The records are still read, verified and logged.
+      - name: Install the browser
+        continue-on-error: true
+        working-directory: tests/browser
+        run: npm ci && npx playwright install --only-shell chromium
 
       - name: Test
         run: python -m pytest -q
@@ -50,19 +57,35 @@ jobs:
           RUN_ID: ${{ steps.run.outputs.run_id }}
         run: python -m verify.verify --run-id "${RUN_ID}"
 
+      # A source the verifier held keeps its last good records, so the site is built and checked either way.
+      - name: Build the site
+        id: build
+        continue-on-error: true
+        env:
+          RUN_ID: ${{ steps.run.outputs.run_id }}
+        run: python -m web.build --out public --run-id "${RUN_ID}"
+
+      - name: Check the site
+        id: site
+        continue-on-error: true
+        env:
+          RUN_ID: ${{ steps.run.outputs.run_id }}
+        run: python -m verify.site --site public --run-id "${RUN_ID}"
+
       - name: Commit the run
         if: ${{ always() && steps.run.outputs.run_id != '' }}
         env:
           RUN_ID: ${{ steps.run.outputs.run_id }}
           VERIFIER: ${{ steps.verify.outcome }}
+          SITE: ${{ steps.site.outcome }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add raw text runs data
-          git commit -m "run ${RUN_ID}: daily, verifier ${VERIFIER}"
+          git commit -m "run ${RUN_ID}: daily, verifier ${VERIFIER}, site ${SITE}"
           git pull --rebase origin main
           git push origin HEAD:main
 
-      - name: Fail when the verifier did not pass
-        if: ${{ steps.verify.outcome != 'success' }}
+      - name: Fail when a check did not pass
+        if: ${{ steps.verify.outcome != 'success' || steps.site.outcome != 'success' }}
         run: exit 1

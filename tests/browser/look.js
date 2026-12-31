@@ -7,8 +7,12 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.resolve(process.argv[2]);
 const sheets = process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3])) : { site: fs.readFileSync(path.join(root, 'style.css'), 'utf8') };
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png' };
-const PAGES = [  // up to 78rem, 1248 pixels, a table is a list of rows with a label beside each cell
-  '/', '/agencies/arlington/', '/trades/electrical/', '/method/', '/corrections/', '/proof/'];
+// The home page, each agency's page, the trade page with the fewest rows and three text pages. Which ones there are changes
+// with the data. Up to 78rem, 1248 pixels, a table is a list of rows with a label beside each cell.
+const { pages } = JSON.parse(fs.readFileSync(path.join(root, 'site-manifest.json')));
+const of = kind => pages.filter(page => page.kind === kind), AGENCIES = of('agency').map(page => page.path);
+const PAGES = ['/', ...AGENCIES, ...of('trade').sort((a, b) => a.records.length - b.records.length).slice(0, 1).map(page => page.path),
+  '/method/', '/corrections/', '/proof/'];
 const LABELS = { agency: 'Agency', vendor: 'Supplier', bid_name: 'Covers', amount: 'Amount', term_start: 'Begins', term_end: 'Ends',
   days_left: 'To end date', renewals_left: 'Renewals left', source: 'Source', logged_at: 'Logged', record_id: 'Record', field: 'Field',
   value_was: 'Was', value: 'Now, as printed', cause: 'Cause', check: 'Check', what: 'What it checks', result: 'Result' };
@@ -80,7 +84,7 @@ const look = ({ phone, LABELS }) => {
   }
 
   for (const table of document.querySelectorAll('table.ledger')) {
-    const rows = Array.from(table.tBodies[0].rows).filter(tr => !tr.matches('.printed')), some = [rows[0], rows[rows.length >> 1], rows[rows.length - 1]], heads = Array.from(table.tHead.rows[0].cells);
+    const rows = Array.from(table.tBodies[0].rows).filter(tr => !tr.matches('.printed')), some = rows.length ? [rows[0], rows[rows.length >> 1], rows[rows.length - 1]] : [], heads = Array.from(table.tHead.rows[0].cells);
     if (table.tHead.checkVisibility() === phone) say(table, 'shows its headings on a phone, or not at a desk');
     if (!phone && heads.some(th => clear(rgb(css(th).backgroundColor)))) say(table, 'lets the rows show through its headings');
     for (const tr of some) for (const [i, td] of Array.from(tr.cells).entries()) {
@@ -134,25 +138,33 @@ const apart = async pictures => {
 const missing = () => Array.from(document.querySelectorAll('figure.clip img, tr.printed:not([hidden]) img')).some(
   img => !img.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || img.getBoundingClientRect().width < 600);
 
-// A clipping on the page, against the same file drawn alone at that place and size.
+// A clipping on the page, against the same file drawn alone at that place and size. The browser draws a box that scrolls
+// into the page or on a layer of its own, and the two round parts of a pixel differently, so the file is drawn both ways.
 async function clippings(page, alone) {
   const out = [], all = page.locator('figure.clip img:visible, tr.printed img:visible'), n = await all.count();
   for (const i of n ? new Set([0, n >> 1, n - 1]) : []) {
     const at = await all.nth(i).evaluate(async img => {
+      const root = document.documentElement.style;
+      root.cssText = 'overflow-anchor:none';
       img.scrollIntoView({ block: 'center' });
       await img.decode();
+      const top = img.getBoundingClientRect().top;
+      root.paddingTop = Math.ceil(top) - top + 'px';  // onto a whole pixel
       const r = img.getBoundingClientRect(), hole = img.parentElement.getBoundingClientRect();
       return { name: img.closest('tr') ? img.closest('tr').previousElementSibling.id : document.querySelector('figcaption a[href^="#"]').hash.slice(1),
         left: r.left, top: r.top, width: r.width, height: r.height, seen: Math.min(r.right, hole.right, innerWidth) - r.left };
     });
     const clip = { x: Math.ceil(at.left), y: Math.ceil(at.top), width: Math.floor(at.seen) - 1, height: Math.floor(at.height) - 1 };
     await alone.setViewportSize(page.viewportSize());
-    await alone.evaluate(async at => {
-      document.body.innerHTML = `<img src="/clips/${at.name}.png" style="position:fixed;left:${at.left}px;top:${at.top}px;width:${at.width}px;height:${at.height}px">`;
-      await document.querySelector('img').decode();
-    }, at);
-    const pictures = [await page.screenshot({ clip }), await alone.screenshot({ clip })].map(one => one.toString('base64'));
-    if (await alone.evaluate(apart, pictures) > 12) out.push(`${at.name} does not show its clipping as the file holds it`);
+    const shown = await page.screenshot({ clip }), far = [];
+    for (at.layer of ['auto', 'transform']) {
+      await alone.evaluate(async at => {
+        document.body.innerHTML = `<img src="/clips/${at.name}.png" style="position:fixed;left:${at.left}px;top:${at.top}px;width:${at.width}px;height:${at.height}px;will-change:${at.layer}">`;
+        await document.querySelector('img').decode();
+      }, at);
+      far.push(await alone.evaluate(apart, [shown, await alone.screenshot({ clip })].map(one => one.toString('base64'))));
+    }
+    if (Math.min(...far) > 12) out.push(`${at.name} does not show its clipping as the file holds it`);
   }
   return out;
 }
@@ -195,7 +207,7 @@ async function wrong(browser, base) {
     }
     await context.close();
     const live = await browser.newPage({ viewport: { width, height: 900 } });  // and with scripts on, a hidden row is hidden
-    await live.goto(base + '/agencies/arlington/?end=30', { waitUntil: 'load' });
+    await live.goto(base + AGENCIES[0] + '?end=30', { waitUntil: 'load' });
     const [said, seen] = await live.evaluate(() => [document.querySelector('[data-shown]').textContent,
       Array.from(document.querySelectorAll('tbody tr')).filter(tr => tr.checkVisibility()).length]);
     if (Number(said) * 2 !== seen) out.push(`a filter at ${width}: the page says ${said} rows and shows ${seen} lines, a row and its clipping each`);

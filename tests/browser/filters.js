@@ -6,6 +6,8 @@ const http = require('http'), fs = require('fs'), path = require('path');
 
 const root = path.resolve(process.argv[2]);
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png' };
+const { pages } = JSON.parse(fs.readFileSync(path.join(root, 'site-manifest.json')));
+const longest = kind => pages.filter(page => page.kind === kind).sort((a, b) => b.records.length - a.records.length)[0];
 const failures = [];
 const check = (ok, what) => { if (!ok) failures.push(what); };
 
@@ -120,10 +122,10 @@ async function filtered(browser, base, at) {
   return total;
 }
 
-async function scriptsOff(browser, base, total) {
+async function scriptsOff(browser, base, at, total) {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto(base + '/agencies/arlington/?end=90', { waitUntil: 'networkidle' });
+  await page.goto(base + at + '?end=90', { waitUntil: 'networkidle' });
   check(await page.locator('form.filters').isHidden(), 'scripts off: the form does not show');
   check(await page.locator('table.ledger tbody tr[data-record]').count() === total, 'scripts off: every row is on the page');
   check(await page.locator('table.ledger tbody tr:visible').count() === 2 * total, 'scripts off: every row and its clipping shows');
@@ -134,10 +136,11 @@ server.listen(0, '127.0.0.1', async () => {
   const base = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch();
   try {
-    const total = await filtered(browser, base, '/agencies/arlington/');
-    check(total > 300, 'the agency page has its rows');
-    await filtered(browser, base, '/trades/mowing-and-grounds/');
-    await scriptsOff(browser, base, total);
+    const agency = longest('agency'), trade = longest('trade');
+    const total = await filtered(browser, base, agency.path);
+    check(total === agency.records.length, 'the agency page has its rows');
+    if (trade && trade.records.length > 10) await filtered(browser, base, trade.path);  // a shorter table has no filters (SPEC W14)
+    await scriptsOff(browser, base, agency.path, total);
   } catch (error) {
     failures.push('stopped: ' + error.message);
   }

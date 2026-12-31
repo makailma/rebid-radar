@@ -1070,7 +1070,8 @@ REASONS = [  # (check, words in the reason it must give, the damage). One line p
 def test_the_built_site_passes_every_page_check(case):
     body = case.result()
     assert body["result"] == "pass", json.dumps(body["checks"], indent=1)[:3000]
-    assert body["pages"] >= 14 and set(body["checks"]) == {"V6", "V7", "V8", "V10", "V11"}
+    assert body["pages"] >= 14 and set(body["checks"]) == {"V6", "V7", "V8", "V9", "V10", "V11"}
+    assert body["checks"]["V9"]["status"] == "not run" == body["browser"]
 
 
 @pytest.mark.parametrize("check, fixture", [(c, f) for c, fixtures in FIXTURES.items() for f in fixtures],
@@ -1391,7 +1392,7 @@ def test_a_record_quote_and_the_method_page_are_read_as_the_rules_say(truth):
 # -- the checks themselves ---------------------------------------------------------------------------
 
 def test_every_page_check_has_a_fixture_that_fails_it():
-    assert set(FIXTURES) | {"V10"} == set(checks.CHECKS) and all(FIXTURES.values())
+    assert set(FIXTURES) | {"V9", "V10"} == set(checks.CHECKS) and all(FIXTURES.values())  # V9 has its own in test_run_log.py
 
 
 def test_the_page_checks_share_no_code_with_the_builder():

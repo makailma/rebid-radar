@@ -20,16 +20,20 @@ The probe fetches every source in config/sources.yaml that is not paused, from t
 
 ## Run and read the daily run
 
-The daily run fetches each launch source that has a parser, stages its rows, and runs the verifier.
+The daily run runs the tests, fetches each launch source that has a parser, stages its rows, runs the verifier, builds
+the site from the verified records and checks it. It does not deploy the site yet.
 
 - It has three start times every day: 11:07, 15:37 and 20:37 UTC. GitHub can start a run hours late or drop
   it, so one day can show one, two or three runs. Only a run that finds the last request 12 hours old asks the
   agency. The others read the stored file and are marked "reused". A day with no run at all: check Actions, then STATE.md R-17.
   To start it by hand: on GitHub, Actions, daily, Run workflow. Or:
   `gh api -X POST repos/makailma/rebid-radar/actions/workflows/daily.yml/dispatches -f ref=main`
-- It commits as "run <run_id>: daily, verifier success" or "verifier failure". A failure also fails the job.
+- It commits as "run <run_id>: daily, verifier success, site success". Either word can be "failure", and that also fails
+  the job. A job that failed with no commit stopped in the tests: read the Test step in Actions.
 - runs/<run_id>/manifest.json: what was fetched, rows in, staged and dropped, each drop with its reason.
 - runs/<run_id>/checks.json: each check by source, the failing record IDs, and what was published.
+- runs/<run_id>/site-checks.json: V6 to V11 on the site that run built, and what each browser check said. No such file: the
+  site check did not finish. Read the Build and Check steps in Actions.
 - data/staging/<source_id>.jsonl: what the pipeline read. data/records/<source_id>.jsonl: what passed. Only the
   verifier writes data/records/.
 - A source that fails any check is held. Its file in data/records/ stays as it was.
@@ -37,8 +41,10 @@ The daily run fetches each launch source that has a parser, stages its rows, and
   file and marks the document "reused" in the manifest. Use this to test a code change without asking the agency
   again. An address that answered 401, 403 or 429 is never asked again. There is no switch to reopen one. That
   takes a code change and a yes from Makai.
-- On a laptop: `python -m pipeline.daily`, then `python -m verify.verify --run-id <run_id>`. A laptop run is a
-  test. Do not commit its runs/ folder.
+- On a laptop: `python -m pipeline.daily`, `python -m verify.verify --run-id <run_id>`,
+  `python -m web.build --run-id <run_id>`, then `python -m verify.site --run-id <run_id>`. V9 fails there while a code file
+  is not committed. A laptop run is a test. Do not commit its runs/ folder.
+- `python -m pytest -q` runs one test process per processor. Add `-n 0` to run them one at a time, and to use --pdb.
 
 ## Add a contract list
 

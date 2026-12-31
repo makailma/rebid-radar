@@ -6,6 +6,8 @@
 # field: the record field a column fills. A column with no field is never read into a record.
 # rule: how the printed text becomes a value. No rule means TEXT: the text is kept as printed, line for line.
 # grid_columns: how many drawn columns the column covers. 1 when not given.
+# always_filled: every contract row of the list fills this cell. A row that does not is part of a row that a page
+# break cut in two. It is dropped, with the row it meets across the page break (SPEC R17).
 
 registers:
   - source_id: arlington-contract-list
@@ -15,16 +17,16 @@ registers:
     action: listed contract
     amount_basis: as listed
     columns:
-      - {name: Department, field: department}
+      - {name: Department, field: department, always_filled: true}
       - {name: Contract Number, field: contract_number}
       - {name: BID Method, field: bid_method}
       - {name: Agent}                    # staff initials. Never read.
       - {name: Contract Administrator}   # staff name. Never read.
-      - {name: Bid Name, field: bid_name}
-      - {name: Supplier Name, field: vendor}
+      - {name: Bid Name, field: bid_name, always_filled: true}
+      - {name: Supplier Name, field: vendor, always_filled: true}
       - {name: State, field: vendor_state}
       - {name: Contract Amt., field: amount, rule: USD}
-      - {name: Contract Origin Date, field: origin_date, rule: M/D/YYYY}
+      - {name: Contract Origin Date, field: origin_date, rule: M/D/YYYY, always_filled: true}
       - {name: BEGIN, field: term_start, rule: M D YY, grid_columns: 3}
       - {name: END, field: term_end, rule: M D YY, grid_columns: 3}
       - {name: Renewals Remaining, field: renewals_left}

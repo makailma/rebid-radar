@@ -46,6 +46,15 @@ def code_commit(root: Path) -> str:
         return "unknown"
 
 
+def append_event(root: Path, run_id: str, step: str, event: str, **detail) -> None:
+    """One line at the end of a run's events file. Nothing in it is ever changed."""
+    line = {"ts": iso(utc_now()), "run_id": run_id, "step": step, "event": event}
+    if detail:
+        line["detail"] = detail
+    with open(Path(root) / "runs" / run_id / "events.jsonl", "a", encoding="utf-8") as handle:
+        handle.write(json.dumps(line, sort_keys=True) + "\n")
+
+
 class RunLog:
     """Owns runs/<run_id>/. Refuses to write into a folder that already exists."""
 
@@ -66,11 +75,7 @@ class RunLog:
         self._open_steps: list[str] = []
 
     def event(self, step: str, event: str, **detail) -> None:
-        line = {"ts": iso(utc_now()), "run_id": self.run_id, "step": step, "event": event}
-        if detail:
-            line["detail"] = detail
-        with open(self.events_path, "a", encoding="utf-8") as handle:
-            handle.write(json.dumps(line, sort_keys=True) + "\n")
+        append_event(self.root, self.run_id, step, event, **detail)
 
     def start(self, step: str, **detail) -> None:
         self._open_steps.append(step)

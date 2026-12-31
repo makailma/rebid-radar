@@ -87,8 +87,8 @@ def test_record_id_ignores_where_the_text_wraps():
 
 
 def test_a_row_with_no_first_cell_continues_the_row_above():
-    rows = parse_registers._logical_rows([["Dept", "1", "Name"], [None, None, "second line"], ["Dept", "2", ""]])
-    assert rows == [["Dept", "1", "Name\nsecond line"], ["Dept", "2", ""]]
+    rows = parse_registers._logical_rows([["Dept", "1", "Name"], [None, None, "second line"], ["Dept", "2", ""]], [False, True, False])
+    assert rows == [(["Dept", "1", "Name\nsecond line"], True), (["Dept", "2", ""], False)]
 
 
 # -- the stored Arlington file ----------------------------------------------------------

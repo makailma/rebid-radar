@@ -10,6 +10,9 @@ it was written. A new test that names a date, a count or a run ID reads the froz
 
 Build: `python -m web.build --out public`. Output is plain files. `public/` is not committed.
 Check: `python -m verify.site --site public`. Exit code 0 means all five page checks passed.
+The daily run builds and checks the site every time, after the verifier, with `--run-id`. That adds V9 and the two browser
+checks, and writes runs/<run_id>/site-checks.json. A laptop gets both browser checks with
+`(cd tests/browser && npm ci && npx playwright install --only-shell chromium)`, then the two `node` commands below.
 
 ## Built and tested (tests/test_site.py, tests/test_site_filters.py, tests/test_site_look.py, tests/test_verify_site.py)
 
@@ -30,7 +33,8 @@ Check: `python -m verify.site --site public`. Exit code 0 means all five page ch
   scripts off the form stays hidden and every row shows.
 - tests/browser/filters.js runs the filters in a headless browser and works each rule out again from the row's
   own attributes. tests/test_site_filters.py runs it, and skips with a reason where node with the playwright
-  package is missing. The GitHub runner does not have it yet, so the daily run skips those two tests.
+  package is missing. The daily workflow installs it.
+- Both browser checks take the pages they open from site-manifest.json, so they run on any day's site.
 - Page checks V6, V7, V8, V10 and V11 (verify/site.py, verify/pages.py, verify/style.py, verify/htmlread.py, SPEC
   section 5 and V-D11). They share nothing with web/. verify/pages.py holds the approved wording. It writes each page
   again from the records, and V6 compares that page with the built one, tag by tag and word for word.
@@ -38,7 +42,7 @@ Check: `python -m verify.site --site public`. Exit code 0 means all five page ch
   run `node tests/browser/look.js public` and `node tests/browser/filters.js public`, then put the new hash there. look.js
   opens the pages in a real browser at four widths and reads what shows: the notice, each cell under its heading, each term
   bar on its years, no text cut, broken, tiny or struck out. It compares three clippings a page with the file they come
-  from, prints the page to letter width, follows each link to a row, and tries 360 and 320 pixels for a sideways scroll.
+  from, drawn both ways a browser can draw a box that scrolls, prints the page to letter width, follows each link to a row, and tries 360 and 320 pixels for a sideways scroll.
 - **New copy goes in two places: web/ and verify/pages.py.** That is on purpose. A change made in one of them alone
   fails V6, so no page ships wording that was not approved.
 - An agency's file is flagged on every page with its rows once it is older than update_cycle_days (W19). The Arlington
@@ -67,16 +71,12 @@ Check: `python -m verify.site --site public`. Exit code 0 means all five page ch
 
 ## Next, in this order
 
-1. Install playwright in the daily workflow so the two browser checks, filters.js and look.js, run there too.
-2. JSON-LD for Dataset, FAQPage, BreadcrumbList and Organization (SPEC A9).
-3. The agency guide box (W5) and the how-to-bid box (W2). Each fact needs a stored source first.
-4. A build step in the daily workflow, after the verifier, and V9. The page checks run there, write
-   runs/<run_id>/site-checks.json once, and a failure keeps the last good site up. Decide there how /proof/ shows
-   the page checks, since a page cannot hold the result of its own check.
-   The page tests take about 5 minutes of processor time, so split them or leave them to a push, not to each daily run.
+1. JSON-LD for Dataset, FAQPage, BreadcrumbList and Organization (SPEC A9).
+2. The agency guide box (W5) and the how-to-bid box (W2). Each fact needs a stored source first.
+3. The deploy step in the daily workflow, once Pages is on (STATE.md, B7). It runs only when the site check passed.
    The error rate on /proof/ (W6) needs a field in reviews/status.json, which only the Reviewer writes. The
    page shows no error rate until then.
-5. Before a second agency's list is read: one as-of date per agency on shared pages (SPEC V-D12). V7 fails a page
+4. Before a second agency's list is read: one as-of date per agency on shared pages (SPEC V-D12). V7 fails a page
    that mixes fetch days until then. Also: the questions on trade pages and the rebid calendar say "cities", which is wrong
    once a county is read. Two lists of one agency would give two pages with one name. A count of one reads "1 contracts".
    For the clippings: a list with no amount column stops the build with a bare error, two rules drawn 1 point apart fail V11,

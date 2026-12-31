@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from bisect import bisect_right
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -155,19 +156,48 @@ ARLINGTON_HEADER = [
 ARLINGTON_WRAPPING = {"department": 0, "contract_number": 1, "bid_method": 2, "bid_name": 5, "vendor": 6}
 ARLINGTON_ONE_LINE = {"vendor_state": (7,), "amount": (8,), "origin_date": (9,), "term_start": (10, 11, 12),
                       "term_end": (13, 14, 15), "renewals_left": (16,)}
+# Every contract row fills these: department, bid name, supplier and origin date (always_filled in config/registers.yaml).
+ARLINGTON_FILLED = (0, 5, 6, 9)
 ARLINGTON_RULES = {"amount": "USD", "origin_date": "M/D/YYYY", "term_start": "M D YY", "term_end": "M D YY"}
 
 
-def _logical_rows(table: list[list]) -> list[list[str]]:
-    """A table row whose first cell is missing continues the row above it."""
-    rows: list[list[str]] = []
-    for raw in table:
+CLOSE = 3.0  # points. Letters of two columns closer than this are one text that runs past its cell (SPEC R18).
+PART = "a page break cuts this row in two, or it lacks a cell that every row of the list fills"
+RUNS_OVER = "the text of one column runs into the next in this row"
+
+
+def _logical_rows(table: list[list], over: list[bool]) -> list[tuple[list[str], bool]]:
+    """(cells, a text runs past its cell). A table row whose first cell is missing continues the row above it."""
+    rows: list[tuple[list[str], bool]] = []
+    for raw, runs_over in zip(table, over):
         cells = [cell or "" for cell in raw]
         if raw[0] is None and rows:
-            rows[-1] = [a + ("\n" if a and b else "") + b for a, b in zip(rows[-1], cells)]
+            above, above_over = rows[-1]
+            rows[-1] = [a + ("\n" if a and b else "") + b for a, b in zip(above, cells)], above_over or runs_over
         else:
-            rows.append(cells)
+            rows.append((cells, runs_over))
     return rows
+
+
+def _runs_over(page, table) -> list[bool]:
+    """For each row of the table: letters of two columns stand together on one line as if they were one text."""
+    edges = sorted({x for x0, _, x1, _ in table.cells for x in (x0, x1)})
+    heads = [at for at, name in enumerate(ARLINGTON_HEADER) if name]  # a date's three boxes are one column
+    letters = page.filter(lambda one: one["object_type"] != "char" or one["text"].strip())
+    crossing = []
+    for run in letters.extract_words(x_tolerance=CLOSE, return_chars=True):
+        columns = {bisect_right(heads, bisect_right(edges, (char["x0"] + char["x1"]) / 2) - 1) for char in run["chars"]}
+        if len(columns) > 1:
+            crossing.append((run["top"] + run["bottom"]) / 2)
+    return [any(row.bbox[1] <= at < row.bbox[3] for at in crossing) for row in table.rows]
+
+
+def _parts(rows: list[tuple]) -> set[int]:
+    """Places of the rows that are no whole row, and of the row each one meets across a page break (SPEC R17)."""
+    lacking = {at for at, (_, _, cells, _) in enumerate(rows)
+               if any(norm(cells[column]) in ("", *EMPTY_MARKS) for column in ARLINGTON_FILLED)}
+    return lacking | {near for at in lacking for near in (at - 1, at + 1)
+                      if 0 <= near < len(rows) and rows[near][0] != rows[at][0]}
 
 
 def parse_arlington_v2(pdf_path: Path, text_dir: Path, context: dict) -> ParseResult:
@@ -177,18 +207,20 @@ def parse_arlington_v2(pdf_path: Path, text_dir: Path, context: dict) -> ParseRe
     fetched_at, run_id, trades, withhold ({contract number: reason}).
     """
     result = ParseResult()
-    seen_ids: set[str] = set()
+    rows: list[tuple[int, int, list[str], bool]] = []  # page, row number, cells, a text runs past its cell
+    text: dict[int, list[str]] = {}
     with pdfplumber.open(pdf_path) as pdf:
         for page_number, page in enumerate(pdf.pages, start=1):
-            tables = page.extract_tables()
+            tables = page.find_tables()
             if len(tables) != 1:
                 raise ParseError(f"page {page_number}: expected 1 table, found {len(tables)}")
-            if tables[0][0] != ARLINGTON_HEADER:
+            table = tables[0].extract()
+            if table[0] != ARLINGTON_HEADER:
                 raise ParseError(f"page {page_number}: the header row changed")
             text_path = Path(text_dir) / f"page-{page_number:04d}.txt"
-            lines = [norm(line) for line in text_path.read_text(encoding="utf-8").split("\n")]
+            text[page_number] = [norm(line) for line in text_path.read_text(encoding="utf-8").split("\n")]
             row_number = 0
-            for cells in _logical_rows(tables[0][1:]):
+            for cells, runs_over in _logical_rows(table[1:], _runs_over(page, tables[0])[1:]):
                 if len(cells) != len(ARLINGTON_HEADER):
                     raise ParseError(f"page {page_number}: a row has {len(cells)} cells")
                 if not any(cells[1:]):
@@ -196,20 +228,28 @@ def parse_arlington_v2(pdf_path: Path, text_dir: Path, context: dict) -> ParseRe
                         result.section_rows += 1
                     continue
                 row_number += 1
-                result.rows_in += 1
-                number = norm(cells[1])
-                if number in context.get("withhold", {}):
-                    result.drop(page_number, row_number, "held back: " + context["withhold"][number], number)
-                    continue
-                record, reason = _arlington_row(cells, page_number, row_number, lines, context)
-                if record is None:
-                    result.drop(page_number, row_number, reason, number)
-                elif record["record_id"] in seen_ids:
-                    result.drop(page_number, row_number,
-                                "same contract number, supplier and bid name as an earlier row", number)
-                else:
-                    seen_ids.add(record["record_id"])
-                    result.records.append(record)
+                rows.append((page_number, row_number, cells, runs_over))
+
+    parts, seen_ids = _parts(rows), set()
+    for at, (page_number, row_number, cells, runs_over) in enumerate(rows):
+        result.rows_in += 1
+        number = norm(cells[1])
+        record, reason = None, ""
+        if number in context.get("withhold", {}):
+            reason = "held back: " + context["withhold"][number]
+        elif at in parts:
+            reason = PART
+        elif runs_over:
+            reason = RUNS_OVER
+        else:
+            record, reason = _arlington_row(cells, page_number, row_number, text[page_number], context)
+        if record is None:
+            result.drop(page_number, row_number, reason, number)
+        elif record["record_id"] in seen_ids:
+            result.drop(page_number, row_number, "same contract number, supplier and bid name as an earlier row", number)
+        else:
+            seen_ids.add(record["record_id"])
+            result.records.append(record)
     return result
 
 

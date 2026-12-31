@@ -27,7 +27,7 @@ import yaml
 from verify import gridread
 
 BUILT = ("V1", "V2", "V3", "V4", "V5")
-NOT_BUILT = ("V6", "V7", "V8", "V9", "V10", "V11")
+AFTER_BUILD = ("V6", "V7", "V8", "V9", "V10", "V11")  # verify/site.py runs these and writes site-checks.json
 NAMES = {
     "V1": "Source stored", "V2": "Quote exists", "V3": "Number matches quote", "V4": "No bare values",
     "V5": "Rows reconcile", "V6": "Page fidelity", "V7": "Freshness", "V8": "Site rules", "V9": "Log complete",
@@ -217,6 +217,15 @@ def expected_id(prefix: str, record: dict) -> str:
     return f"{prefix}-{slug}-{digest}"
 
 
+def parts_of_rows(rows: dict[tuple[int, int], list], filled: list[int]) -> set[tuple[int, int]]:
+    """The rows that are no whole contract row (SPEC R17): one with a cell empty that every row fills, and the row it
+    meets across a page break. rows: this file's own reading, in the order of the list. filled: those cells' places."""
+    places = list(rows)
+    lacking = {place for place in places if any(" ".join(rows[place][at]) in ("", *EMPTY_CELL_MARKS) for at in filled)}
+    across = [pair for pair in zip(places, places[1:]) if pair[0][0] != pair[1][0]]
+    return lacking | {place for pair in across if lacking & set(pair) for place in pair}
+
+
 # -- the checks ---------------------------------------------------------------------
 
 def check_source(root: Path, source: dict, register: dict, trades: list[dict],
@@ -233,6 +242,7 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict],
     field_rules = {c["field"]: c.get("rule", "TEXT") for c in columns if c.get("field")}
     held = {str(item["contract_number"]): str(item["reason"]) for item in register.get("withhold") or []}
     number_at = next((i for i, c in enumerate(columns) if c.get("field") == "contract_number"), None)
+    filled = [i for i, c in enumerate(columns) if c.get("always_filled")]
 
     # The staged file is the one the run logged.
     staged = root / source["records_file"]
@@ -286,6 +296,8 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict],
         except Exception as exc:
             report.fail("V2", f"the verifier could not read the file's table: {type(exc).__name__}: {exc}"[:200],
                         file=document["stored_path"])
+
+    parts = {sha: parts_of_rows(grid["rows"], filled) for sha, grid in grids.items()}
 
     text = StoredText(root)
     seen_ids: set[str] = set()
@@ -405,6 +417,10 @@ def check_source(root: Path, source: dict, register: dict, trades: list[dict],
                 if place in used_rows:
                     report.fail("V5", "two records come from the same row", rid)
                 used_rows.add(place)
+                if place[1:] in parts[sha]:
+                    report.fail("V5", "the row is part of a contract row that a page break cuts in two", rid)
+                if place[1:] in grid["runs_over"]:
+                    report.fail("V2", "the text of one column runs into the next in this row", rid)
                 for column, cell in zip(columns, cells):
                     name = column.get("field")
                     if name is None:
@@ -502,9 +518,9 @@ def publish(root: Path, source_id: str, records: list[dict]) -> dict:
             "changed": changed}
 
 
-def log_event(root: Path, run_id: str, event: str, **detail) -> None:
+def log_event(root: Path, run_id: str, step: str, event: str, **detail) -> None:
     line = {"ts": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "run_id": run_id,
-            "step": "verify", "event": event}
+            "step": step, "event": event}
     if detail:
         line["detail"] = detail
     with open(root / "runs" / run_id / "events.jsonl", "a", encoding="utf-8") as handle:
@@ -524,7 +540,7 @@ def verify_run(root: Path, run_id: str, write: bool = True) -> dict:
     listed = {s["id"]: s for s in
               yaml.safe_load((root / "config" / "sources.yaml").read_text(encoding="utf-8"))["sources"]}
     if write:
-        log_event(root, run_id, "start")
+        log_event(root, run_id, "verify", "start")
 
     sources, totals = [], {check: {"failed_count": 0, "sources_failed": []} for check in BUILT}
     for source in manifest.get("sources", []):
@@ -557,8 +573,8 @@ def verify_run(root: Path, run_id: str, write: bool = True) -> dict:
         ran = any("checks" in s for s in sources)
         status = "fail" if totals[check]["sources_failed"] else ("pass" if ran else "not run")
         checks[check] = {"name": NAMES[check], "status": status, **totals[check]}
-    for check in NOT_BUILT:
-        checks[check] = {"name": NAMES[check], "status": "not built"}
+    for check in AFTER_BUILD:
+        checks[check] = {"name": NAMES[check], "status": "after the build"}
     body = {
         "run_id": run_id,
         "result": result,
@@ -571,7 +587,7 @@ def verify_run(root: Path, run_id: str, write: bool = True) -> dict:
         with open(out_path, "x", encoding="utf-8") as handle:
             json.dump(body, handle, indent=2, sort_keys=True)
             handle.write("\n")
-        log_event(root, run_id, "end", status=result)
+        log_event(root, run_id, "verify", "end", status=result)
     return body
 
 

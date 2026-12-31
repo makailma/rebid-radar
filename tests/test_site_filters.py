@@ -14,7 +14,7 @@ SCRIPT = REPO / "tests" / "browser" / "filters.js"
 
 def have_playwright() -> bool:
     return bool(shutil.which("node")) and subprocess.run(
-        ["node", "-e", "require('playwright')"], capture_output=True, cwd=REPO).returncode == 0
+        ["node", "-e", "require('playwright')"], capture_output=True, cwd=SCRIPT.parent).returncode == 0
 
 
 needs_browser = pytest.mark.skipif(not have_playwright(), reason="node with the playwright package is not installed here")

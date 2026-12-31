@@ -330,7 +330,9 @@ def proof(truth, want: dict) -> tuple[str, str]:
     return "What was checked, and when", (
         f'<h1>What was checked, and when</h1><p>Last run: <span class="mono">{run}</span>, checked {checks["checked_at"]}, result {checks["result"]}. '
         f'<a href="{REPO}/blob/main/runs/{run}/checks.json">The checks file</a>. <a href="{REPO}/blob/main/runs/{run}/manifest.json">The run log</a>. '
-        f'<a href="{REPO}/tree/main/raw">The stored source files</a>.</p>{plain_table("Checks in the last run", CHECK_COLUMNS, rows)}<p>{last}</p>')
+        f'<a href="{REPO}/tree/main/raw">The stored source files</a>.</p>{plain_table("Checks in the last run", CHECK_COLUMNS, rows)}<p>V6 to V11 run on '
+        "the finished pages and on the run's log, so this page cannot show their result. The pages go up only when all six pass. The result is in "
+        f'site-checks.json in <a href="{REPO}/tree/main/runs">the folder of each run</a>.</p><p>{last}</p>')
 
 
 def method(truth, want: dict) -> tuple[str, str]:

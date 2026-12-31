@@ -11,7 +11,8 @@ import json
 
 import pytest
 
-from tests.conftest import ARLINGTON_ID, REPO
+from tests.conftest import (ARLINGTON_ID, REPO, edited_list, second_part_of_a_row, staff_name_past_its_cell,
+                            write_config)
 from verify import verify
 
 
@@ -615,6 +616,26 @@ def test_fixture_fails_its_check(case, check, fixture):
         assert failed == {check}
 
 
+@pytest.mark.parametrize("change, check, rule, off, why", [
+    (second_part_of_a_row, "V5", "_parts", lambda rows: set(), "the row is part of a contract row that a page break cuts in two"),
+    (staff_name_past_its_cell, "V2", "_runs_over", lambda page, table: [False] * len(table.rows),
+     "the text of one column runs into the next in this row"),
+], ids=["two_parts_of_one_row_as_two_contracts", "staff_name_run_into_a_bid_name"])
+def test_a_row_the_pipeline_should_have_dropped_fails_its_check(case, site, monkeypatch, change, check, rule, off, why):
+    """SPEC R17 and R18. The city prints a list with the fault, and a pipeline without the rule stages the row. Every quote
+    is on its page and equals its cell, so only this check can see it."""
+    from pipeline import daily, parse_registers
+
+    monkeypatch.setattr(parse_registers, rule, off)
+    site.files["/edited.pdf"] = (200, "application/pdf", edited_list(change))
+    write_config(case.root, site.url, path="/edited.pdf")
+    daily.run(case.root, run_id="2026-01-02T0000Z")
+    body = verify.verify_run(case.root, "2026-01-02T0000Z")
+    source = next(s for s in body["sources"] if s["id"] == ARLINGTON_ID)
+    assert {name for name, entry in source["checks"].items() if entry["status"] == "fail"} == {check}
+    assert {f["why"] for f in source["checks"][check]["failed"]} == {why} and source["verdict"] == "held"
+
+
 def test_every_built_check_has_a_fixture_that_fails_it():
     assert set(FIXTURES) == set(verify.BUILT)
     for check in verify.BUILT:
@@ -622,12 +643,12 @@ def test_every_built_check_has_a_fixture_that_fails_it():
         assert SPEC_FIXTURES[check] <= set(FIXTURES[check]), check
 
 
-def test_every_check_is_listed_and_an_unbuilt_one_is_never_passed(case):
+def test_every_check_is_listed_and_one_that_runs_later_is_never_passed(case):
     body = case.verify()
     assert list(body["checks"]) == [f"V{n}" for n in range(1, 12)]
-    assert set(verify.BUILT) | set(verify.NOT_BUILT) == set(body["checks"])
-    for check in verify.NOT_BUILT:
-        assert body["checks"][check]["status"] == "not built"
+    assert set(verify.BUILT) | set(verify.AFTER_BUILD) == set(body["checks"])
+    for check in verify.AFTER_BUILD:
+        assert body["checks"][check]["status"] == "after the build"
     for check in verify.BUILT:
         assert body["checks"][check]["status"] == "pass"
 

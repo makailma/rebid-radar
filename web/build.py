@@ -1,6 +1,7 @@
 """Builds the site from verified records. Plain files. One script, filter.js, which only hides and orders rows.
 
     python -m web.build --out public
+    python -m web.build --out public --run-id ID    in the daily run: the step is logged in that run's events file
 
 Rules this file keeps (SPEC.md sections 7 to 9):
 - W11. Pages are built from data/records/ only, and every record there must say verified.
@@ -23,6 +24,7 @@ from pathlib import Path
 
 import yaml
 
+from pipeline.runlog import append_event
 from web import clip
 
 SITE_URL = "https://makaiacquisitions.com"
@@ -556,7 +558,9 @@ def text_pages(data: dict) -> list[dict]:
              f'<a href="{REPO_URL}/blob/main/runs/{esc(run["run_id"])}/manifest.json">The run log</a>. '
              f'<a href="{REPO_URL}/tree/main/raw">The stored source files</a>.</p>\n'
              f'<table class="ledger plain"><caption>Checks in the last run</caption><thead><tr><th>Check</th><th>What it checks</th>'
-             f'<th>Result</th></tr></thead><tbody>{rows}</tbody></table>\n<p>{review}</p>')
+             f'<th>Result</th></tr></thead><tbody>{rows}</tbody></table>\n<p>V6 to V11 run on the finished pages and on the run\'s '
+             f'log, so this page cannot show their result. The pages go up only when all six pass. The result is in '
+             f'site-checks.json in <a href="{REPO_URL}/tree/main/runs">the folder of each run</a>.</p>\n<p>{review}</p>')
     shown = "".join(
         f'<p>{esc(a["name"])}: the list has {count("rows_in:" + a["slug"], a["rows"]["in"])} contract rows, '
         f'{count("shown:" + a["slug"], len(a["records"]))} are shown and {count("dropped:" + a["slug"], a["rows"]["dropped"])} are not. '
@@ -651,8 +655,21 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default=".")
     parser.add_argument("--out", default="public")
+    parser.add_argument("--run-id", default=None)
     args = parser.parse_args(argv)
-    manifest = build(Path(args.root).resolve(), Path(args.out).resolve())
+    root = Path(args.root).resolve()
+
+    def log(event: str, **detail) -> None:
+        if args.run_id:
+            append_event(root, args.run_id, "build", event, **detail)
+
+    log("start")
+    try:
+        manifest = build(root, Path(args.out).resolve())
+    except Exception as exc:
+        log("end", status="error", error=type(exc).__name__)
+        raise
+    log("end", status="ok", pages=len(manifest["pages"]))
     print(f"built {len(manifest['pages'])} pages from run {manifest['run_id']}")
     return 0
 

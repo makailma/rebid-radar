@@ -3,8 +3,11 @@ from __future__ import annotations
 
 import json
 
-from pipeline import daily
-from tests.conftest import ARLINGTON_ID, ARLINGTON_SHA, BASE_RUN, write_config
+import pytest
+
+from pipeline import daily, parse_registers
+from tests.conftest import (ARLINGTON_ID, ARLINGTON_SHA, BASE_RUN, edited_list, second_part_of_a_row,
+                            staff_name_past_its_cell, write_config)
 from tests.test_probe import make_pdf
 
 
@@ -201,6 +204,30 @@ def test_a_changed_file_in_the_same_layout_is_stored_read_and_published_anew(cas
     for record in after:  # every record now rests on the new file and names the run that first stored it
         assert record["source_sha256"] == document["sha256"] and record["run_id"] == "2026-01-02T0000Z"
         assert record["source_url"] == site.url + "/shorter.pdf" and record["verified"] is True
+
+
+@pytest.mark.parametrize("change, reason, places", [
+    (second_part_of_a_row, parse_registers.PART, [(1, "last"), (2, 1)]),
+    (staff_name_past_its_cell, parse_registers.RUNS_OVER, [(2, 2)]),
+], ids=lambda v: getattr(v, "__name__", ""))
+def test_a_row_that_cannot_be_read_whole_is_dropped_and_the_rest_is_published(case, site, change, reason, places):
+    """SPEC R17 and R18. Found on 2026-12-30: both files passed every check, one with a row published as two contracts and
+    one with the end of a staff name in a bid name."""
+    from verify import verify
+
+    case.verify()
+    before = [json.loads(line) for line in case.published.read_text(encoding="utf-8").splitlines()]
+    last = max(r["row"]["row"] for r in before if r["row"]["page"] == 1)
+    places = {(page, last if row == "last" else row) for page, row in places}
+    site.files["/edited.pdf"] = (200, "application/pdf", edited_list(change))
+    write_config(case.root, site.url, path="/edited.pdf")
+    daily.run(case.root, run_id="2026-01-02T0000Z")
+    drops = arlington(case.root, "2026-01-02T0000Z")["rows"]["drops"]
+    assert {(d["page"], d["row"]) for d in drops if d["reason"] == reason} == places
+    assert verify.verify_run(case.root, "2026-01-02T0000Z")["result"] == "pass"
+    after = [json.loads(line) for line in case.published.read_text(encoding="utf-8").splitlines()]
+    kept = [r for r in before if (r["row"]["page"], r["row"]["row"]) not in places]
+    assert [r["record_id"] for r in after] == [r["record_id"] for r in kept] and len(before) - len(after) == len(places)
 
 
 def test_the_contact_count_of_a_pdf_comes_from_its_page_text(baseline):

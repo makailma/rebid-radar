@@ -112,6 +112,42 @@ def site():
     server.shutdown()
 
 
+def edited_list(change) -> bytes:
+    """The stored Arlington list with the texts of its second page changed, as the city could print it one day.
+    change(row, column) gets a text's row (0 is the header) and drawn column. It gives None to keep the text where it is,
+    False to take it off the page, or a number of points to move it to the right."""
+    import io
+
+    import pypdfium2 as pdfium
+    import pypdfium2.raw as raw
+    from verify import gridread
+
+    document = pdfium.PdfDocument(str(ARLINGTON_PDF))
+    page = document[1]
+    xs, ys = gridread.grid_lines(page)
+    for text in [one for one in page.get_objects(max_depth=1) if one.type == raw.FPDF_PAGEOBJ_TEXT]:
+        left, low, right, high = text.get_bounds()
+        told = change(gridread._slot(ys, (low + high) / 2, descending=True), gridread._slot(xs, (left + right) / 2))
+        if told is False:
+            page.remove_obj(text)
+        elif told is not None:
+            raw.FPDFPageObj_Transform(text, 1, 0, 0, 1, told, 0)
+    page.gen_content()
+    out = io.BytesIO()
+    document.save(out)
+    return out.getvalue()
+
+
+def second_part_of_a_row(row: int, column: int):
+    """The first row of the page keeps its bid name and its supplier alone, as if a page break had cut a wrapped row."""
+    return False if row == 1 and column not in (5, 6) else None
+
+
+def staff_name_past_its_cell(row: int, column: int):
+    """The staff name of the second row is printed 23.8 points to the right, so its last word stands in the bid name's cell."""
+    return 23.8 if row == 2 and column == 4 else None
+
+
 def write_config(root: Path, base_url: str, path: str = "/list.pdf", gap_hours: float = 0) -> None:
     (root / "config").mkdir(parents=True, exist_ok=True)
     for name in ("registers.yaml", "trades.yaml"):

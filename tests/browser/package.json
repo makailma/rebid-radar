@@ -1,0 +1,8 @@
+{
+  "name": "rebid-radar-browser-checks",
+  "private": true,
+  "description": "The real browser behind look.js and filters.js. npm ci installs exactly what package-lock.json names.",
+  "dependencies": {
+    "playwright": "1.63.0"
+  }
+}

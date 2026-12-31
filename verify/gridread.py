@@ -19,6 +19,7 @@ import pypdfium2.raw as pdfium_raw
 RULE_MAX = 1.5      # points. A drawn rule is thinner than this.
 RULE_MIN_LENGTH = 5.0
 SAME_RULE = 1.0     # points. Rules closer than this are one line of the grid.
+CLOSE = 3.0         # points. Letters of two columns closer than this are one text that runs past its cell (SPEC R18).
 
 
 class GridError(Exception):
@@ -87,24 +88,35 @@ def _slot(lines: list[float], value: float, descending: bool = False) -> int | N
     return None
 
 
+def _printed_lines(chars: list[dict]) -> list[list[dict]]:
+    """The characters by printed line, top to bottom, each line left to right."""
+    lines: list[list[dict]] = []
+    for char in sorted(chars, key=lambda c: -c["y"]):
+        if lines and abs(lines[-1][0]["y"] - char["y"]) < 0.45 * char["height"]:
+            lines[-1].append(char)
+        else:
+            lines.append([char])
+    return [sorted(line, key=lambda c: c["x"]) for line in lines]
+
+
 def _cell_lines(chars: list[dict]) -> list[str]:
     """Text of one grid cell, one string per printed line."""
-    rows: list[list[dict]] = []
-    for char in sorted(chars, key=lambda c: -c["y"]):
-        if rows and abs(rows[-1][0]["y"] - char["y"]) < 0.45 * char["height"]:
-            rows[-1].append(char)
-        else:
-            rows.append([char])
     out = []
-    for row in rows:
-        row.sort(key=lambda c: c["x"])
-        text = "".join(char["text"] + (" " if char["space_after"] else "") for char in row)
+    for line in _printed_lines(chars):
+        text = "".join(char["text"] + (" " if char["space_after"] else "") for char in line)
         out.append(" ".join(text.split()))
     return [line for line in out if line]
 
 
-def read_page(page, spans: list[int]) -> list[list[list[str]]]:
-    """Every row of the page's table, top to bottom. A row is a list of cells, and a cell is a list of lines.
+def _runs_over(chars: list[dict]) -> bool:
+    """True when the text of one column of the list runs into the next, in the characters of one row (SPEC R18)."""
+    return any(one["of"] != two["of"] and two["x"] - one["right"] < CLOSE
+               for line in _printed_lines(chars) for one, two in zip(line, line[1:]))
+
+
+def read_page(page, spans: list[int]) -> tuple[list[list[list[str]]], set[int]]:
+    """(every row of the page's table, top to bottom, and the places in it of the rows where a text runs past its cell).
+    A row is a list of cells, and a cell is a list of lines.
 
     spans: how many grid columns each column of the list covers. The parts of a cell that covers several grid
     columns are read one by one and joined by a space, so a date printed in three boxes reads as "8 31 26".
@@ -112,6 +124,7 @@ def read_page(page, spans: list[int]) -> list[list[list[str]]]:
     xs, ys = grid_lines(page)
     if sum(spans) != len(xs) - 1:
         raise GridError(f"the page draws {len(xs) - 1} columns and the layout names {sum(spans)}")
+    owner = [index for index, span in enumerate(spans) for _ in range(span)]  # the list's column by grid column
     textpage = page.get_textpage()
     cells: dict[tuple[int, int], list[dict]] = {}
     previous = None
@@ -127,12 +140,14 @@ def read_page(page, spans: list[int]) -> list[list[list[str]]]:
         if column is None or row is None:
             previous = None
             continue
-        previous = {"text": text, "x": left, "y": (bottom + top) / 2, "height": max(top - bottom, 1.0),
-                    "space_after": False}
+        previous = {"text": text, "x": left, "right": right, "y": (bottom + top) / 2, "height": max(top - bottom, 1.0),
+                    "of": owner[column], "space_after": False}
         cells.setdefault((row, column), []).append(previous)
 
-    table = []
+    table, over = [], set()
     for row in range(len(ys) - 1):
+        if _runs_over([char for column in range(len(owner)) for char in cells.get((row, column), [])]):
+            over.add(row)
         out, column = [], 0
         for span in spans:
             parts = [_cell_lines(cells.get((row, column + offset), [])) for offset in range(span)]
@@ -146,29 +161,29 @@ def read_page(page, spans: list[int]) -> list[list[list[str]]]:
                 else:
                     out.append([" ".join(part[0] for part in filled)] if filled else [])
         table.append(out)
-    return table
+    return table, over
 
 
 def read_list(pdf_path: Path, names: list[str], spans: list[int]) -> dict:
     """Reads every page of a contract list.
 
-    Returns {"rows": {(page, row number): cells}, "section_rows": count}.
+    Returns {"rows": {(page, row number): cells}, "section_rows": count, "runs_over": {(page, row number)}}.
     The first row of each page must be the header, equal to names once white space is removed.
     A row with text in its first cell only is a section row. Every other row is a contract row, numbered from
     1 on each page.
     """
     wanted = ["".join(name.split()) for name in names]
     rows: dict[tuple[int, int], list[list[str]]] = {}
-    section_rows = 0
+    section_rows, runs_over = 0, set()
     document = pdfium.PdfDocument(str(pdf_path))
     try:
         for page_number in range(1, len(document) + 1):
-            table = read_page(document[page_number - 1], spans)
+            table, over = read_page(document[page_number - 1], spans)
             header = ["".join("".join(cell).split()) for cell in table[0]]
             if header != wanted:
                 raise GridError(f"page {page_number}: the header is not the one set for this list")
             number = 0
-            for cells in table[1:]:
+            for place, cells in enumerate(table[1:], start=1):
                 if not any(cells):
                     continue
                 if not any(cells[1:]):
@@ -176,6 +191,8 @@ def read_list(pdf_path: Path, names: list[str], spans: list[int]) -> dict:
                     continue
                 number += 1
                 rows[(page_number, number)] = cells
+                if place in over:
+                    runs_over.add((page_number, number))
     finally:
         document.close()
-    return {"rows": rows, "section_rows": section_rows}
+    return {"rows": rows, "section_rows": section_rows, "runs_over": runs_over}
