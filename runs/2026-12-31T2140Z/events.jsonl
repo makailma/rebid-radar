@@ -1,0 +1,22 @@
+{"event": "start", "run_id": "2026-12-31T2140Z", "step": "daily", "ts": "2026-12-31T21:40:03Z"}
+{"event": "start", "run_id": "2026-12-31T2140Z", "step": "source:arlington-contract-list", "ts": "2026-12-31T21:40:03Z"}
+{"detail": {"url": "https://www.arlingtontx.gov/files/assets/city/v/1/finance/documents/purchasing/goods-services-contracts.pdf"}, "event": "start", "run_id": "2026-12-31T2140Z", "step": "fetch:arlington-contract-list", "ts": "2026-12-31T21:40:03Z"}
+{"detail": {"already_stored": true, "reused": true, "sha256": "991377cd84fe876e2d58380c36ada4f7420b3f5e3e55c4e20a91a81d885b6503", "status": "ok"}, "event": "end", "run_id": "2026-12-31T2140Z", "step": "fetch:arlington-contract-list", "ts": "2026-12-31T21:40:03Z"}
+{"event": "start", "run_id": "2026-12-31T2140Z", "step": "text:arlington-contract-list", "ts": "2026-12-31T21:40:03Z"}
+{"detail": {"pages": 12, "status": "ok"}, "event": "end", "run_id": "2026-12-31T2140Z", "step": "text:arlington-contract-list", "ts": "2026-12-31T21:40:05Z"}
+{"detail": {"parser": "arlington_v2"}, "event": "start", "run_id": "2026-12-31T2140Z", "step": "parse:arlington-contract-list", "ts": "2026-12-31T21:40:05Z"}
+{"detail": {"dropped": 5, "read": 334, "rows_in": 339, "status": "ok"}, "event": "end", "run_id": "2026-12-31T2140Z", "step": "parse:arlington-contract-list", "ts": "2026-12-31T21:40:08Z"}
+{"event": "start", "run_id": "2026-12-31T2140Z", "step": "second-reading:arlington-contract-list", "ts": "2026-12-31T21:40:08Z"}
+{"detail": {"confirmed": 333, "status": "ok", "unconfirmed": 1}, "event": "end", "run_id": "2026-12-31T2140Z", "step": "second-reading:arlington-contract-list", "ts": "2026-12-31T21:40:09Z"}
+{"event": "start", "run_id": "2026-12-31T2140Z", "step": "stage:arlington-contract-list", "ts": "2026-12-31T21:40:09Z"}
+{"detail": {"records": 333, "status": "ok"}, "event": "end", "run_id": "2026-12-31T2140Z", "step": "stage:arlington-contract-list", "ts": "2026-12-31T21:40:09Z"}
+{"detail": {"state": "staged", "status": "ok"}, "event": "end", "run_id": "2026-12-31T2140Z", "step": "source:arlington-contract-list", "ts": "2026-12-31T21:40:09Z"}
+{"event": "start", "run_id": "2026-12-31T2140Z", "step": "manifest", "ts": "2026-12-31T21:40:09Z"}
+{"detail": {"status": "ok"}, "event": "end", "run_id": "2026-12-31T2140Z", "step": "manifest", "ts": "2026-12-31T21:40:09Z"}
+{"detail": {"staged": ["arlington-contract-list"], "status": "ok"}, "event": "end", "run_id": "2026-12-31T2140Z", "step": "daily", "ts": "2026-12-31T21:40:09Z"}
+{"event": "start", "run_id": "2026-12-31T2140Z", "step": "verify", "ts": "2026-12-31T21:40:09Z"}
+{"detail": {"status": "pass"}, "event": "end", "run_id": "2026-12-31T2140Z", "step": "verify", "ts": "2026-12-31T21:40:10Z"}
+{"event": "start", "run_id": "2026-12-31T2140Z", "step": "build", "ts": "2026-12-31T21:40:10Z"}
+{"detail": {"pages": 14, "status": "ok"}, "event": "end", "run_id": "2026-12-31T2140Z", "step": "build", "ts": "2026-12-31T21:40:17Z"}
+{"event": "start", "run_id": "2026-12-31T2140Z", "step": "site-checks", "ts": "2026-12-31T21:40:17Z"}
+{"detail": {"status": "pass"}, "event": "end", "run_id": "2026-12-31T2140Z", "step": "site-checks", "ts": "2026-12-31T21:40:46Z"}
