@@ -3,9 +3,9 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-30, by the Driver, written at 15:02 UTC. Every contract row on the agency page and the trade pages
-now has its printed row from the city's file under it. 594 tests pass. Run 2026-12-30T0138Z passed: 2 of 3 on
-the merged code. Nothing is published. Gate G2 is open. GitHub Pages waits on Makai (B7).
+Last updated: 2026-12-31, by the Driver, written at 16:02 UTC. The daily run now builds the site and runs every check on
+it, V1 to V11. The first such run passed. 670 tests pass. Count of straight daily runs on the final code: 0 of 3, and one
+is under way. Nothing is published. Gate G2 is open. GitHub Pages waits on Makai (B7).
 (Review note N16: this line names the time it was written, never a later one.)
 
 ## Driver status
@@ -14,6 +14,24 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 ## Now
 
+- 2026-12-31, the Driver, on main: every change that restarts the run count went in together, spec first (commits 702bc25,
+  4a3306f, b8aa8da, 472a3af, e54df8d, b5b6f9a).
+  - The daily run builds the site, runs V6 to V11 and the two browser checks on it, and commits
+    runs/<run_id>/site-checks.json. V9 is built. The job is red when the verifier or the site check fails.
+  - A row cut by a page break, and a row in which a text runs past its cell, are dropped by the parser and caught by the
+    verifier (SPEC R17, R18). Text above or below the drawn table stops the source (R13). Today's file has none of the three.
+  - Seven fresh testers damaged private copies and filed 56 findings, some twice. Three more looked at the fixes and filed 15.
+    None shows on today's pages. The real ones are fixed, a test for each. Left as named limits: SPEC R13, R17, R18 and V-D10.
+    Left for later: R-20, and the Agency filter (web/README.md, item 4).
+- Runs 2026-12-30T1837Z (a real request to Arlington, HTTP 200, the same file), 2322Z and 2026-12-31T0128Z, all from the
+  schedule: 339 rows in, 333 verified, 6 dropped, V1 to V5 pass, no record changed. The count on the code before today's was
+  met. Today's change restarts it.
+- Run 2026-12-31T1525Z, started by hand on commit 472a3af, is the first that built and checked the site: 339 rows in, 333
+  verified, 6 dropped, V1 to V11 pass, both browser checks PASS, no record changed. It read the stored file. The tests took 13
+  minutes 16 seconds on GitHub, the whole job 15. It does not count, because commit b5b6f9a came after it.
+- A run on the final code, commit b5b6f9a, was started by hand at 15:54 UTC: GitHub run 52994588662. At 16:02 UTC it was
+  still in its test step. If it passed, it is 1 of 3.
+- The 11:07 UTC start had not come by 16:02 UTC. That is the usual delay (R-17).
 - 2026-12-30, the Driver, on main: a clipping under every contract row, spec first (W18, W21, V11).
   - All 333 rows have one, cropped from the stored PDF with the amount marked. It sits under its row on the agency page
     and the five trade pages, and the filters move and hide the two together. The builder could not pin 9 rows at first,
@@ -142,8 +160,7 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
   - Faults in the site builder that today's data does not show and later data could, all fixed: a short term that had
     ended drew time left, the banner blamed a review that had not failed, a trade page left out an agency that was read.
     The browser check also caught one the Driver had made that day: "Arlington" broken in the middle of the word.
-- Not built yet: V9, JSON-LD, the browser checks in the daily workflow, the build step in
-  the daily workflow. web/README.md lists them in order. requirements.txt pins Pillow since the merge.
+- Not built yet: JSON-LD, the guide boxes, the deploy step. web/README.md lists them in order.
 - Checked at 12:45, 13:05, 13:37, 15:10 and 15:16 UTC on 2026-12-29: no scheduled run since 03:10 UTC. The 11:07 UTC
   start had not come 4 hours later. That is the usual delay (R-17), and the day is not over.
 - The daily run has three start times since 2026-12-28: 11:07, 15:37 and 20:37 UTC. GitHub starts them late:
@@ -184,26 +201,24 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 One step per run, in this order:
 
-1. Read the daily runs since 2026-12-30T0138Z. The count stands at 2 of 3, 1 from the schedule. Each is a commit named "run <run_id>: daily, verifier <outcome>".
+1. Read the daily runs since 2026-12-31T1525Z. The count stands at 0 of 3 on the code of 2026-12-31. Each is a commit
+   named "run <run_id>: daily, verifier <outcome>, site <outcome>".
    List scheduled runs with `gh api 'repos/makailma/rebid-radar/actions/runs?event=schedule'`.
-   - Count 3 straight passing daily runs on the merged code, at least 1 from the schedule. A commit that changes
-     pipeline/, verify/verify.py, verify/gridread.py, config/ or the daily workflow starts the count over. A
-     commit under web/ or to the page checks does not, while the daily run does not build the site.
+   - Count 3 straight passing daily runs, at least 1 from the schedule. A run passes when the verifier and the site check
+     both say success. The daily run builds the site now, so a commit that changes pipeline/, verify/, web/, config/,
+     tests/browser/, requirements.txt or the daily workflow starts the count over. A commit to the other tests or the docs
+     does not.
    - The schedule can be hours late (R-17). There are three start times a day.
    - No scheduled run for 2 days in a row: write the evidence here and tell Makai the schedule does not fire.
-   - If a run failed, read runs/<run_id>/checks.json and fix the cause with a test before anything else. Never
-     change a fixture to make a check pass.
+   - If a run failed, read runs/<run_id>/checks.json and site-checks.json and fix the cause with a test before anything
+     else. Never change a fixture to make a check pass.
 2. M2, one per run, in this order:
-   - Every change that restarts the count goes in together, so it restarts once. Do it now, whatever the count is,
-     because nothing is published before the count is met on the code that ships. It holds: the browser checks, the build
-     step and V9 in the daily workflow (web/README.md, items 1 and 4), and two faults the testers found that today's file
-     does not show. A contract row printed in two parts with a page break between them is published as two contracts:
-     drop a row with no department, contract number and bid name, and check it in the verifier. A staff name that
-     runs past its cell is read into the bid name: fail a row where a letter of a never-read column stands within 3 points
-     of a letter of a read one (the smallest gap today is 8.6). Spec first, a fixture for each.
-   - Once B7 is done, test GitHub Pages on this SHA-256 repo with one static page that is not a record page (R-9).
-   - Then JSON-LD and the agency guide (web/README.md, items 2 and 3). New site tests read tests/site_repo/.
-3. Nothing is published before 3 straight daily runs pass on the merged code and gate G2 closes: every page
+   - Once B7 is done: test GitHub Pages on this SHA-256 repo with one static page that is not a record page (R-9). This
+     comes before the rest of this list.
+   - JSON-LD (web/README.md, item 1), then the agency guide box and the how-to-bid box (item 2). They change web/, so
+     each restarts the count. Nothing is published before they are in, so do them now, whatever the count is. New site
+     tests read tests/site_repo/.
+3. Nothing is published before 3 straight daily runs pass on the code that ships and gate G2 closes: every page
    passes V6, V8, V10 and V11, and a site review returns PASS. Do not ask for the site review before the pages
    are final. Carry these review notes into M2:
    - N5 and R-6: every page shows the file's own date, 2026-07-10, and never calls a past row active.
@@ -214,7 +229,9 @@ One step per run, in this order:
 
 How the daily run works: pipeline/daily.py fetches, reads and writes data/staging/. verify/verify.py checks
 every staged record and writes runs/<run_id>/checks.json. It alone writes data/records/, and only for a source
-where every check passed. A source that fails keeps its last good records. The run has three start times a
+where every check passed. A source that fails keeps its last good records. web/build.py then builds the site, and
+verify/site.py checks its pages, its log and its look in a browser, and writes runs/<run_id>/site-checks.json. The run
+is committed whatever the checks say, and the job is red if one failed. No step deploys yet. The run has three start times a
 day, 11:07, 15:37 and 20:37 UTC. Only a run that finds the last request 12 hours old asks the agency.
 
 An entry counts as active only if its end date is on or after the as-of date. A past end date is shown as past.
@@ -226,7 +243,7 @@ It does not prove the contract ended, because a renewal may not be in the file y
 |---|---|---|---|
 | G0 | closed, passed, 2026-12-27 | 0 | 9 sources stored in runs/2026-12-27T0648Z/manifest.json and 9 in runs/2026-12-27T0637Z/manifest.json. Counts below. |
 | G1 | closed, passed, 2026-12-29 | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Fix: commits 1cf593a, 27dbd79, 29001fa, then 872b617 and fb792bb after the Builder's sweep. Second review, 2026-12-29: PASS WITH NOTES, reviews/2026-12-29.md, 0 wrong of 333. Runs on code fb792bb: 2026-12-29T0042Z (by hand), 0312Z (schedule), 1847Z (schedule, real request, HTTP 200). All pass V1 to V5 with 333 verified records. Open from the review, for M2: F3 and notes N13 to N18. |
-| G2 | open | 0 | M2 began 2026-12-29. Pages and five page checks are on main since 2026-12-29, the clippings since 2026-12-30, 594 tests pass. Not deployed. Waits on 3 daily runs on the merged code (2 passed), GitHub Pages (B7), final pages and a site review. |
+| G2 | open | 0 | M2 began 2026-12-29. Pages and five page checks are on main since 2026-12-29, the clippings since 2026-12-30, V9 and the site check in the daily run since 2026-12-31, 670 tests pass. Not deployed. Waits on 3 daily runs on the code of 2026-12-31 (0 passed), GitHub Pages (B7), final pages and a site review. |
 | G3 | not started | 0 | |
 | G4 | not started | 0 | |
 | G5 | not started | 0 | |
@@ -313,6 +330,15 @@ Makai's own accounts. Subscriber data never enters the repo. Everything fetched 
 
 | Date | Choice | Taken | Why |
 |---|---|---|---|
+| 2026-12-31 | A text that runs out of its cell | Letters on one line less than 3 points apart are one text. A row where a column line runs through such a text is dropped, in any column, by both readers. | Two cells never stand closer than 3.27 points in Arlington's file. Cost: two cells filled edge to edge would drop a good row, which is counted and shown. |
+| 2026-12-31 | A row cut by a page break | Dropped, both parts, when one lacks a cell that every whole row fills. | Joining the parts needs a guess about which lines belong together. A dropped row is counted on the page, a wrong one is not seen. |
+| 2026-12-31 | Text above or below the drawn table | Stops the source at its last good records. | It can be a contract row the file does not frame. Cost: a footnote the city adds holds the list until a person looks. |
+| 2026-12-31 | Browser checks in the daily run | They run on the day's own site, as part of V8. A failure holds the site, never the records. | Data can break a page that the tests of the day before passed. |
+| 2026-12-31 | Speed of the test step | Tests run four at a time (pytest-xdist, pinned). No test was split off or left out. | The smallest change that keeps the job under its 30 minutes. |
+| 2026-12-31 | Code a run starts from | main as it stands when the run starts, not when it was asked for. | A run that waited for another could not commit its own log, and could have asked the agency twice. |
+| 2026-12-31 | What /proof/ says about the page checks | It links to the run's folder. It does not say they passed. | They run on the finished page, so the page cannot know. |
+| 2026-12-31 | Clippings in the browser check | Each file is drawn alone in two ways, and the nearer one counts. | Browsers round a scaled image in two ways. One way gave false alarms. |
+| 2026-12-31 | Slash inside a name | The browser may break the line after it (wbr). The words do not change. | Four words joined by slashes would slide a page sideways on a phone and hold the whole site. |
 | 2026-12-30 | Where the clippings show | Under every row of the agency page and the trade pages, not on the rebid calendar. | Hard rule 2 asks for the proof beside the value. Each calendar row is on its agency's page. Cost: 14 MB of images, loaded as the reader comes near. Cheap to undo. |
 | 2026-12-30 | How a clipping names its columns | In words beside each one, not once above the table. | The table's own headings stay on the screen and name other columns. |
 | 2026-12-29 | How the page checks work (branch m2-site) | The verifier holds its own copy of the approved wording and writes each page again. New copy goes in two places, web/ and verify/pages.py. | Rules about numbers alone let a right count stand under a wrong label. Cost: each change of wording is made twice. |
@@ -347,7 +373,7 @@ Makai's own accounts. Subscriber data never enters the repo. Everything fetched 
 | 2026-12-27 | Record dates | fetched_at and run_id name the first fetch of the stored file. | An unchanged file then changes no record, so a diff of data/records shows real changes only. |
 | 2026-12-27 | Action word for list rows | "listed contract", not "current contract". | A list row does not say the contract is current, and 127 listed end dates have passed. |
 | 2026-12-27 | Empty and odd cells | A lone dash is an empty cell. "Revenue", "$30K Annually" and "9 31 28" keep their quote and get no value. | Read as written. Nothing is guessed. |
-| 2026-12-27 | Staff columns | Agent and Contract Administrator are never read. | Hard rule 4. A test checks no record holds them. |
+| 2026-12-27 | Staff columns | Agent and Contract Administrator are never read into a record or a log. Since 2026-12-31 the parser and the verifier look whether the two cells are filled. | Hard rule 4. A test checks no record holds them. An empty one is the sign that a row was cut or a name slid into the next cell. |
 | 2026-12-27 | Daily schedule | Added in M1, not M3. One PDF a day. | G1 needs straight runs, and a daily fetch shows when Arlington updates its file. |
 | 2026-12-27 | Sources without a parser | Not fetched by the daily run. | A fetch with no reader adds load on the agency and nothing else. |
 | 2026-12-27 | Dallas reports | No rule-based parser. They wait for the Extractor at M4. | Each entry names its vendor inside a sentence. Amount, term and contract number are labeled, so a parser can read those at M4 and the Extractor the vendor. |
@@ -408,8 +434,8 @@ Read from GitHub's docs on 2026-12-26.
   daily run commits every day, which counts. If runs stop, check Actions first.
 - R-12. The Arlington parser stops on any header or table change. That is by design. When Arlington changes
   the file's layout the source holds at its last good records until the parser is updated.
-- R-13. Test time in the daily run. The step took 5 minutes 26 seconds on GitHub on 2026-12-29. With the clippings it takes
-  about 15 minutes of processor time here. The job stops at 30. Past 20, split the page tests off the daily run.
+- R-13. Test time in the daily run. The step took 5 minutes 26 seconds on GitHub on 2026-12-29. Since 2026-12-31 the
+  tests run in four parts at once: 13 minutes 16 seconds on GitHub, 8 to 11 here. The job stops at 30. Past 20, split the page tests off the daily run.
 - R-14. One more FAIL at G1 stops the gate until the Reviewer writes a fix plan. The second review will read
   every wrapped field and try its own damage again.
 - R-15. Known limits of the verifier are in SPEC.md V-D10. It trusts the drawn grid of the PDF. A list without
@@ -433,7 +459,10 @@ Read from GitHub's docs on 2026-12-26.
 - R-19. The verifier is only as good as the damage tried against it. Its sweeps so far: the first Reviewer's
   ten cases, the Builder's 80, and the second Reviewer's 143, which found 8 more of 5 kinds (F3). The page checks had two on
   2026-12-29, about 2,000 ways, and one on 2026-12-30, about 21,000. Before each review, run a new sweep on a private copy and turn every gap into a fixture.
-  The page checks on branch m2-site had two sweeps on 2026-12-29, about 2,000 cases. A third is due before the G2 review.
+  On 2026-12-31 ten testers tried the row rules, V9, the daily run and the browser checks, and filed 71 findings.
+- R-20. The probe workflow still starts from the commit it was asked for. One that waits for a daily run asks the agencies
+  again and cannot push its log. A push that changes probe.yml starts a probe of every source, so the fix waits for the next
+  change of config/sources.yaml: `with: ref: ${{ github.ref_name }}` on its checkout step, as in daily.yml.
 
 ## Model plan
 

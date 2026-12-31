@@ -2,6 +2,37 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2026-12-31, written 16:02 UTC: the daily run builds and checks the site (Driver)
+
+Failed
+- Ten fresh testers, seven and then three, damaged private copies of the new code and filed 71 findings, some of them twice.
+  None shows on today's pages. The real ones are fixed with a test each. SPEC R13, R17, R18 and V-D10 name the ones left as
+  limits. STATE.md R-20 and web/README.md, item 4, hold two for later.
+- The worst two: a held-back contract number that wraps onto two lines would have let the person's name it protects onto the
+  pages, and a text past the table's outer edge would have been published cut short. Neither has happened. About a dozen
+  others would have failed an honest day and kept the site down.
+- The count of straight daily runs starts over, as planned: the code that ships changed.
+
+Passed
+- A row cut by a page break and a text that runs into the next cell are dropped, by the parser and by the verifier, each on
+  its own reading (SPEC R17, R18). Today's file has neither: 339 rows in, 333 shown, 6 dropped, as before.
+- The daily run builds the site, runs V6 to V11 and the two browser checks on it, and commits the result as
+  runs/<run_id>/site-checks.json. V9 is built: it reads the run's own log. All eleven checks exist now.
+- 670 tests pass, in four parts at once.
+- Runs 2026-12-30T1837Z (a real request, HTTP 200, the same file), 2322Z and 2026-12-31T0128Z, all from the schedule: 333
+  verified, V1 to V5 pass, no record changed. That met the count on the code before today's.
+- Run 2026-12-31T1525Z, by hand, the first to build and check the site: 333 verified, V1 to V11 pass, both browser checks
+  PASS. It does not count, because the last fixes came after it.
+- A run on the final code was started by hand at 15:54 UTC. It was still in its test step at 16:02 UTC. The next Driver run
+  reads it.
+
+Changed
+- SPEC R13, R17 to R19, S11, V9, V-D13 to V-D15, W6 and W22, before the code. A run starts from main as it stands. An answer
+  cut off part way is a logged failed fetch.
+
+Blocked on Makai
+- Nothing new. B7, turning on GitHub Pages, is still open.
+
 ## 2026-12-30, written 15:02 UTC: a clipping under every contract row (Driver)
 
 Failed
