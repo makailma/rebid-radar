@@ -58,9 +58,9 @@ def test_every_page_carries_the_notice_and_asks_no_other_site_for_anything(built
     under_review = json.loads((REPO / "reviews" / "status.json").read_text("utf-8")).get("status") == "under review"
     for path, html in pages.items():
         assert html.count(site.NOTICE) >= 2, path  # top of the page and footer
-        # W14 and W16. The one script is the site's own filter file, and it is there only with a filter form.
+        # W14 and W16. The one script is the site's own filter file, and it is there only with a filter form. A9: one block that runs nothing.
         scripts = re.findall(r"<script[^>]*>", html)
-        assert scripts == (['<script src="/filter.js" defer>'] if '<form class="filters"' in html else []), path
+        assert scripts == (['<script src="/filter.js" defer>'] if '<form class="filters"' in html else []) + ['<script type="application/ld+json">'], path
         assert html.count("<form") == html.count('<form class="filters" hidden '), path  # hidden until the script runs
         assert "<iframe" not in html and " style=" not in html, path
         # hard rule 9. An image is on a page only when the manifest lists it. W18, W21: one on the home page, one under each
@@ -106,6 +106,41 @@ def test_the_agency_page_shows_every_verified_record_once_in_file_order(built):
         amount = (record.get("amount") or {}).get("value")
         assert f' data-days="{days}" ' in attrs and f' data-amount="{"" if amount is None else amount}" ' in attrs, rid
         assert f' data-trades="{" ".join(record["trade"]["value"])}" ' in attrs, rid
+
+
+def test_the_block_for_programs_restates_the_page(built):
+    """SPEC A9 and A11."""
+    _, manifest, pages = built
+    record = max((r for r in records() if (r.get("amount") or {}).get("value") and (r.get("term_end") or {}).get("value", "") >= "2026-12-28"),
+                 key=lambda r: (r["amount"]["value"], r["record_id"]))
+    for page in manifest["pages"]:
+        html, kind, url = pages[page["path"]], page["kind"], site.SITE_URL + page["path"]
+        (block,) = re.findall(r'<script type="application/ld\+json">(.*)</script>\n</head>', html)
+        things = {one["@type"]: one for one in json.loads(block)}
+        question = kind in ("agency", "trade", "rebids")
+        assert set(things) == ({"Organization"} if page["path"] in ("/", "/about/") else set()) | (set() if kind == "home" else {"BreadcrumbList"}) | (
+            {"FAQPage"} if question else set()) | ({"Dataset"} if kind == "agency" else set()), url
+        assert all(one["@context"] == "https://schema.org" for one in things.values())
+        if kind != "home":
+            steps = things["BreadcrumbList"]["itemListElement"]
+            assert [one["position"] for one in steps] == list(range(1, len(steps) + 1)) and len(steps) == (3 if kind in ("agency", "trade") else 2)
+            assert [one["item"] for one in (steps[0], steps[-1])] == [site.SITE_URL + "/", url] and steps[0]["name"] == "Makai Acquisitions"
+            for one in steps[1:]:  # each name is the one that leads there
+                there = one["item"].removeprefix(site.SITE_URL)
+                assert f">{one['name']}</a>" in next(a for a in re.findall(r"<a [^>]*>[^<]*</a>", pages["/"]) if f'href="{there}"' in a)
+        if question:
+            (asked,), text = things["FAQPage"]["mainEntity"], things["FAQPage"]["mainEntity"][0]["acceptedAnswer"]["text"]
+            assert f"<h1>{asked['name']}</h1>" in html and set(things["FAQPage"]) == {"@context", "@type", "url", "mainEntity"} and things["FAQPage"]["url"] == url
+            assert text.startswith("As of December 28, 2026, ") and "The file itself is dated Fri, 10 Jul 2026 23:05:02 GMT. That is 172 days before" in text
+            assert text.endswith("A past end date does not prove a contract ended. A renewal may not be in the file yet.")
+        if kind == "agency":
+            data = things["Dataset"]
+            assert f'the largest is {record["amount"]["quote"]}, listed for {record["vendor"]["quote"]}, with an end date of {record["term_end"]["quote"]}.\n' in text
+            assert "\nThe list has 339 contract rows. 6 are not shown here." in text
+            assert set(data) == {"@context", "@type", "name", "description", "url", "creator", "isBasedOn"} and data["name"] == asked["name"]
+            assert data["description"] == text and 50 <= len(text) <= 5000  # the limits Google gives for a Dataset
+            assert data["creator"]["name"] == "Makai Acquisitions" and data["isBasedOn"]["publisher"]["name"] == "City of Arlington"
+            assert data["isBasedOn"]["url"] == record["source_url"] and data["isBasedOn"]["dateModified"] == "2026-07-10"
 
 
 def test_a_wrapped_value_is_shown_as_its_lines(built):
@@ -330,6 +365,8 @@ def test_the_banner_follows_the_review_flag(tmp_path):
             html = (tmp_path / "public" / page["path"].strip("/") / "index.html").read_text(encoding="utf-8")
             assert ("Under review." in html) == shown, (status, page["path"])
             assert ('class="banner"' in html) == shown, (status, page["path"])
+            if page["kind"] in ("agency", "trade", "rebids"):  # A9. The answer a program takes away carries the banner too
+                assert ('"text": "Under review. A review of this site\'s records on December 27, 2026 did not pass.' in html) == shown, page["path"]
 
 
 def test_the_build_refuses_a_record_that_is_not_verified(tmp_path):

@@ -44,9 +44,15 @@ class Case:
         return self.file(path).read_text(encoding="utf-8")
 
     def edit(self, path: str, old: str, new: str, count: int = 1) -> None:
+        """In what a reader sees, when the words stand there. The JSON-LD block in the head says some of them too."""
         text = self.read(path)
         assert old in text, (path, old)
-        self.file(path).write_text(text.replace(old, new, count), encoding="utf-8")
+        head, end, body = text.partition("</head>")
+        if old in body:
+            text = head + end + body.replace(old, new, count)
+        else:
+            text = text.replace(old, new, count)
+        self.file(path).write_text(text, encoding="utf-8")
 
     def add(self, path: str, html: str) -> None:
         self.edit(path, "</main>", html + "</main>")
@@ -125,7 +131,60 @@ def in_first_row(case: Case, old: str, new: str, path: str = ARLINGTON) -> None:
     case.edit(path, row, re.sub(old, new, row, count=1))
 
 
+BLOCK = re.compile(r'<script type="application/ld\+json">(.*?)</script>\n')  # SPEC A9
+NEST = "[" * 5000 + "]" * 5000
+
+def for_programs(change, path: str = ARLINGTON):
+    """Damages the JSON-LD block of a page. change gets the things in it by their type."""
+    def damage(case):
+        text = case.read(path)
+        old = BLOCK.search(text).group(1)
+        things = json.loads(old)
+        change({one["@type"]: one for one in things})
+        new = json.dumps(things, ensure_ascii=False)
+        assert new != old
+        case.file(path).write_text(text.replace(old, new, 1), encoding="utf-8")
+    return damage
+
+
+def in_the_answer(change, path: str = "/rebids/"):
+    def damage(things):
+        answer = things["FAQPage"]["mainEntity"][0]["acceptedAnswer"]
+        answer["text"] = change(answer["text"])
+    return for_programs(damage, path)
+
+
 # -- V6 fixtures --------------------------------------------------------------------------------
+
+def answer_for_programs_wrong(case):
+    in_the_answer(lambda text: text.replace("$55,000,000.00", "$5,500,000.00"), ARLINGTON)(case)
+
+def answer_for_programs_without_the_files_date(case):
+    in_the_answer(lambda text: text.split("\n")[0])(case)
+
+def source_link_spelled_out(case):
+    """The words of the tag in place of the tag. </> shows nothing and parts the text as a tag would."""
+    was = re.search(r'<a href="([^"]*)">(page 1)</a>', rows(case.read(ARLINGTON))[0])
+    case.edit(ARLINGTON, was.group(0), f'&lt;a href="{was.group(1)}"&gt;</>{was.group(2)}</>&lt;/a&gt;')
+
+def words_where_the_rows_begin(case):
+    """verify/site.py once wrote [row] where a page's rows stand."""
+    case.edit("/trades/hvac/", "<tbody>\n", "<tbody>[row]")
+
+def two_attributes_in_one(case):
+    case.edit("/trades/hvac/", '<span data-q="amount" class="mono hl">', """<span class='mono hl" data-q="amount'>""")
+
+def dataset_left_out(case):
+    text = case.read(ARLINGTON)
+    things = json.loads(BLOCK.search(text).group(1))
+    assert things.pop()["@type"] == "Dataset"
+    case.file(ARLINGTON).write_text(text.replace(BLOCK.search(text).group(1), json.dumps(things, ensure_ascii=False)), encoding="utf-8")
+
+def trail_that_skips_a_step(case):
+    for_programs(lambda things: things["BreadcrumbList"]["itemListElement"].pop(1), "/trades/hvac/")(case)
+
+def city_named_as_the_maker(case):
+    for_programs(lambda things: things["Dataset"].update(creator=things["Dataset"]["isBasedOn"]["publisher"]))(case)
 
 def row_removed(case):
     case.edit(ARLINGTON, rows(case.read(ARLINGTON))[40], "")
@@ -377,6 +436,12 @@ def request_log_lost(case):
 
 # -- V7 fixtures --------------------------------------------------------------------------------
 
+def block_dated_a_day_late(case):
+    for_programs(lambda things: things["FAQPage"].update(dateModified="2026-12-29"), "/rebids/")(case)
+
+def file_called_new_in_the_block(case):
+    for_programs(lambda things: things["Dataset"]["isBasedOn"].update(dateModified="2026-12-28"))(case)
+
 def page_dated_a_day_late(case):
     text = case.read(ARLINGTON)
     case.file(ARLINGTON).write_text(text.replace("December 28, 2026", "December 29, 2026").replace('datetime="2026-12-28"', 'datetime="2026-12-29"'), encoding="utf-8")
@@ -493,6 +558,21 @@ def records_of_two_files(case):
 
 
 # -- V8 fixtures --------------------------------------------------------------------------------
+
+def block_left_out(case):
+    case.edit("/about/", BLOCK.search(case.read("/about/")).group(0), "")
+
+def block_cut_short(case):
+    case.edit("/about/", "]</script>", "</script>")
+
+def block_no_browser_finds(case):
+    case.edit("/about/", 'type="application/ld+json"', 'type="application/ld&#1;+json"')
+
+def tag_no_browser_knows(case):
+    case.edit("/about/", '<link rel="stylesheet"', '<lin\u212a rel="stylesheet"')
+
+def block_says_more_than_the_page(case):
+    for_programs(lambda things: things["Organization"].update(description="Trusted by 500 contractors."), "/")(case)
 
 def notice_removed(case):
     case.edit("/rebids/", f'<p class="notice top">{build.NOTICE}</p>\n', "")
@@ -894,11 +974,12 @@ FIXTURES = {
            text_after_the_body, sentence_no_one_approved, leftover_code, yellow_on_another_cell, legend_left_out, menu_left_out,
            look_up_headings_swapped, filters_left_out, order_names_swapped, proof_links_to_an_older_run, second_caption, llms_says_more,
            manifest_run_wrong, manifest_not_a_manifest, record_changed_after_it_was_published, record_not_verified, amount_on_another_basis,
-           source_no_one_asked, request_log_lost],
+           source_no_one_asked, request_log_lost, answer_for_programs_wrong, answer_for_programs_without_the_files_date, dataset_left_out,
+           trail_that_skips_a_step, city_named_as_the_maker, source_link_spelled_out, words_where_the_rows_begin, two_attributes_in_one],
     "V7": [page_dated_a_day_late, answer_dated_a_day_late, stamp_left_out, stamp_names_another_run, date_element_wrong,
            old_file_not_flagged, old_file_flag_wrong, file_date_left_out, built_from_an_older_run, request_not_in_the_run_log,
            sitemap_date_wrong, last_check_wrong, last_review_wrong, sitemap_without_dates, silent_site_not_flagged,
-           two_agencies_fetched_on_two_days, records_of_two_files],
+           two_agencies_fetched_on_two_days, records_of_two_files, block_dated_a_day_late, file_called_new_in_the_block],
     "V8": [notice_removed, phone_number, notice_not_at_the_foot, notice_hidden, phone_number_split_by_a_tag, phone_number_with_no_marks,
            phone_number_in_a_label, email_address, mail_link, email_in_llms, row_hidden, row_hidden_by_style, script_in_the_page,
            script_from_elsewhere, script_on_an_element, frame, form_without_scripts, table_inside_the_hidden_form, dead_link, dead_anchor,
@@ -908,7 +989,8 @@ FIXTURES = {
            closed_to_search, no_phone_width, two_ids, bar_tags_not_closed, list_inside_a_paragraph, stamp_inside_the_hidden_form,
            button_with_no_form, text_before_the_notice, empty_body, *map(contact_in_a_quote, CONTACTS), contact_as_a_contract_number("jane.doe@example.gov"),
            contact_as_a_contract_number("Call 817-459-6300"), phone_in_a_correction, failed_review_with_a_clear_flag, link_to_nothing,
-           link_to_a_page_the_file_lacks, alert_by_another_name],
+           link_to_a_page_the_file_lacks, alert_by_another_name, block_left_out, block_cut_short, block_says_more_than_the_page,
+           block_no_browser_finds, tag_no_browser_knows],
     "V11": [picture_with_no_entry, picture_no_page_shows, entry_removed, digit_painted_over, clipping_of_another_row,
             crop_takes_in_a_staff_column, mark_on_another_cell, bar_too_long, bar_with_other_dates, bar_missing, scale_years_wrong,
             drawing_that_is_no_bar, years_wrong_and_no_scale_named, bar_with_no_size, as_of_line_under_the_bar, picture_turned_by_its_metadata,
@@ -973,6 +1055,7 @@ def in_file(name: str, change):
 
 
 BANNER, NOT_FLAGGED = '<p class="banner">', "reviews/status.json is not clear and the page does not say"
+ONE_BLOCK = "the page needs one JSON-LD block, in its head"
 SITEMAP, TIME = "does not list every page once", part(b"tIME", b"\7\xea\x0c\x1d\0\0\0")
 REASONS = [  # (check, words in the reason it must give, the damage). One line per condition no fixture above proves.
     ("V6", "a contract on the hold-back list is published", swap_in("registers.yaml", "    withhold:\n", '    withhold:\n      - {contract_number: "23-0197R2", reason: "x"}\n')),
@@ -1017,6 +1100,37 @@ REASONS = [  # (check, words in the reason it must give, the damage). One line p
     ("V8", SITEMAP, edit("sitemap.xml", "<lastmod>", "<loc>https://makaiacquisitions.com/pricing/</loc><lastmod>")),
     ("V8", SITEMAP, in_file("sitemap.xml", lambda text: text.replace("</urlset>", re.search("<url>.*</url>", text).group(0) + "</urlset>"))),
     ("V8", "is not a sitemap", edit("sitemap.xml", "UTF-8", "UTF-9x")),
+    ("V7", "the page says and no file backs: 2026-12-29", block_dated_a_day_late),
+    ("V7", "the page does not say: 2026-07-10", file_called_new_in_the_block),
+    ("V7", "the page says and no file backs: As of December 28, 2026, ", in_the_answer(lambda text: text.replace("172 days before", "12 days before"))),
+    ("V8", "the code of a sign that does not show", block_no_browser_finds),
+    ("V8", "is not spelled in plain letters", tag_no_browser_knows),
+    ("V8", "that must always show is inside the hidden form", table_inside_the_hidden_form),
+    ("V8", "a script that is not", edit(ARLINGTON, "</head>", '<script src="https://example.org/a.js" defer></script></head>')),
+    ("V8", ONE_BLOCK, block_left_out),
+    ("V8", ONE_BLOCK, lambda case: case.add("/about/", BLOCK.search(case.read("/about/")).group(0))),
+    ("V8", ONE_BLOCK, in_file("about/index.html", lambda text: BLOCK.sub("", text).replace("<main>\n", "<main>\n" + BLOCK.search(text).group(0)))),
+    ("V8", ONE_BLOCK, edit("/about/", '<script type="application/ld+json">', '<script type="application/ld+json" defer>')),
+    ("V8", "a script that is not", edit("/about/", '<script type="application/ld+json">', '<script type="module">')),
+    ("V8", "the JSON-LD block cannot be read: JSONDecodeError", block_cut_short),
+    ("V8", "the JSON-LD block cannot be read: RecursionError", in_file("about/index.html", lambda text: text.replace(BLOCK.search(text).group(1), NEST))),
+    ("V8", "the JSON-LD block cannot be read: ValueError", edit("/", '"description": "', '"description": "Trusted by 500 contractors.", "description": "')),
+    ("V8", "the JSON-LD block holds a key it should not: license", for_programs(lambda things: things["Dataset"].update(license={"url": build.SITE_URL + "/about/"}))),
+    ("V8", "does not show: creator Trusted by", for_programs(lambda things: things["Dataset"].update(creator="Trusted by 500 contractors"))),
+    ("V8", "does not show: @type AggregateRating", for_programs(lambda things: things["Dataset"]["isBasedOn"].update({"@type": "AggregateRating"}))),
+    ("V8", "does not show: position NaN", for_programs(lambda things: things["BreadcrumbList"]["itemListElement"][0].update(position=float("nan")))),
+    ("V8", "does not show: dateModified 20270101", for_programs(lambda things: things["Organization"].update(dateModified="20270101"), "/about/")),
+    ("V8", "does not show: @context", for_programs(lambda things: things["Dataset"].update({"@context": "https://example.org"}))),
+    ("V8", "does not show: text As of December 28, 2026, ", in_the_answer(lambda text: text + "\nTrusted by 500 contractors.")),
+    ("V8", "does not show: description a government site.", for_programs(lambda things: things["Organization"].update(description="a government site."), "/")),
+    ("V8", "does not show: name 333 of 333 rows shown", for_programs(lambda things: things["Dataset"].update(name="333 of 333 rows shown"))),
+    ("V8", "no page and no source: https://makaiacquisitions.com/pricing/", for_programs(lambda things: things["Dataset"].update(url=build.SITE_URL + "/pricing/"))),
+    ("V8", "the JSON-LD block holds a key it should not: aggregateRating", for_programs(lambda things: things["Dataset"].update(aggregateRating=5))),
+    ("V8", "gives an address that is no page and no source", for_programs(lambda things: things["Dataset"]["isBasedOn"].update(url="https://example.org/a.pdf"))),
+    ("V8", "gives an address that is no page and no source", for_programs(lambda things: things["BreadcrumbList"]["itemListElement"][1].update(item="/agencies/"))),
+    ("V8", "does not show: description Trusted by", block_says_more_than_the_page),
+    ("V8", "does not show: name Who holds the mowing", for_programs(lambda things: things["FAQPage"]["mainEntity"][0].update(name="Who holds the mowing contract?"))),
+    ("V8", "the page holds a phone number", for_programs(lambda things: things["Organization"].update(description="Call 817-459-\n6300"), "/about/")),
     ("V11", "its cell does not hold one term bar and nothing else", first_row(r"<svg(.*?)</svg>", r"<ul><li><svg\1</svg></li></ul>")),
     ("V11", "its cell does not hold one term bar and nothing else", first_row("<svg", "soon<svg")),
     ("V11", "no term to draw", lambda case: case.edit(ARLINGTON, '<td class="bar"></td>', re.search('<td class="bar"><svg.*?</td>', case.read(ARLINGTON)).group(0))),
@@ -1178,6 +1292,20 @@ def source_address_changed_in_config(case):
     path.write_text(path.read_text("utf-8").replace("city/v/1/finance", "city/v/2/finance"), encoding="utf-8")
     return ARLINGTON, "city/v/1/finance"
 
+def source_address_that_reads_as_a_phone_number(case):
+    change = lambda path: path.write_text(path.read_text("utf-8").replace(was, was.rsplit("/", 1)[0] + "/8174596300.pdf"), encoding="utf-8")
+    was = case.read(ARLINGTON).split('"isBasedOn": ')[1].split('"url": "')[1].split('"')[0]
+    for name in ("config", "raw", "runs"):
+        for path in case.own(name).rglob("*.*"):
+            change(path) if path.suffix in (".yaml", ".json", ".jsonl") else None
+    case.records(lambda records: [record.update(source_url=was.rsplit("/", 1)[0] + "/8174596300.pdf") for record in records] and None)
+    return ARLINGTON, '/8174596300.pdf", "publisher"'
+
+def server_date_with_two_spaces(case):
+    for path in case.own("runs").glob("*/manifest.json"):
+        path.write_text(path.read_text("utf-8").replace("Fri, 10 Jul 2026 23:05:02 GMT", "Sun Dec  6 08:49:37 2026"), encoding="utf-8")
+    return ARLINGTON, "The file itself is dated Sun Dec 6 08:49:37 2026. A past end date"
+
 def row_with_no_name_and_no_number(case):
     case.records(lambda records: [records[0].pop(name) for name in ("bid_name", "contract_number", "trade")] and None)
     return ARLINGTON, "none read</span> <span class=\"meta\"><span class=\"none\">no contract number read"
@@ -1234,6 +1362,12 @@ def file_the_server_never_dates(case):
         path.write_text(path.read_text("utf-8").replace("Fri, 10 Jul 2026 23:05:02 GMT", ""), encoding="utf-8")
     return ARLINGTON, "It was first read here 114 days before the last check."
 
+def largest_contract_with_an_odd_supplier(case):
+    """Signs that end a script, a wrapped name, a letter of another language, and brackets like the ones around the link to a row."""
+    name = "Peña & Sons <Roofing> ().\n</script> Co. (row)"
+    case.records(lambda records: next(r for r in records if r.get("amount", {}).get("value") == 55000000.0)["vendor"].update(value=name, quote=name))
+    return ARLINGTON, "Peña & Sons \\u003cRoofing> ().\\n\\u003c/script> Co. (row), with an end date of 12 31 26.\\n"
+
 def amount_that_reads_as_no_number(case):
     case.records(lambda records: next(r for r in records if r.get("amount", {}).get("value") == 55000000.0)["amount"].update(value=None, quote="$90M Annually"))
     return ARLINGTON, "Of those with an amount that reads as a number, the largest is"
@@ -1243,12 +1377,13 @@ def amount_that_reads_as_no_number(case):
                                     second_agency_with_rows_soon, second_agency_with_nothing_soon, second_list_of_one_agency, flag_of_another_spelling,
                                     failed_review_of_no_gate, trade_name_with_a_sign, reason_with_a_number, server_date_that_is_no_date,
                                     server_that_dates_a_file_anew, correction_of_a_number_and_of_nothing, source_address_changed_in_config,
-                                    row_with_no_name_and_no_number, quotes_that_look_like_contacts, next_contracts_with_no_amount,
+                                    source_address_that_reads_as_a_phone_number, server_date_with_two_spaces, row_with_no_name_and_no_number,
+                                    quotes_that_look_like_contacts, next_contracts_with_no_amount,
                                     flag("{}", "The review of this site's records is not finished.", "empty_flag"), flag_file_gone,
                                     flag('{"status": "Clear", "verdict": "PASS", "gate": "G2"}', "The review of this site's records is not finished.", "passing_flag_of_another_spelling"),
                                     flag('{"status": "clear", "verdict": "FAIL", "since": "2026-13-29"}', "Under review. A review of this site's records did not pass.", "flag_with_a_date_that_is_none"),
                                     agency_with_no_row_in_the_trade, list_of_one_row, correction_with_little_said, file_the_server_never_dates,
-                                    amount_that_reads_as_no_number], ids=lambda f: f.__name__)
+                                    amount_that_reads_as_no_number, largest_contract_with_an_odd_supplier], ids=lambda f: f.__name__)
 def test_a_right_site_on_changed_data_passes(case, change, monkeypatch):
     """The stored file does not print a quote changed here. So a changed row keeps the clipping of the row as it was, and the
     one reason that names that is let by. Every other reason still fails the site."""

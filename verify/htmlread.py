@@ -6,6 +6,7 @@ what a reader sees could differ from what the checks read. Any problem here is a
 from __future__ import annotations
 
 import re
+from html import unescape
 from html.parser import HTMLParser
 
 VOID = {"meta", "link", "br", "wbr", "img", "input", "path", "rect"}  # path and rect close themselves inside an svg
@@ -77,6 +78,8 @@ class _Reader(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         names = [name for name, _ in attrs]
+        if not self.get_starttag_text()[:len(tag) + 1].isascii():  # the parser takes the Kelvin sign for a k. A browser does not
+            self.problems.append(f"<{tag}> is not spelled in plain letters")
         if len(set(names)) != len(names):
             self.problems.append(f"<{tag}> gives an attribute twice")
         if tag in ("path", "rect") and not self.get_starttag_text().rstrip().endswith("/>"):
@@ -122,6 +125,8 @@ def parse(text: str) -> tuple[Node, list[str]]:
     reader = _Reader()
     reader.feed(text)
     reader.close()
+    if any(not unescape(code) for code in re.findall("&#[xX]?[0-9a-fA-F]+;?", text)):  # the parser drops it and a browser keeps it
+        reader.problems.append("the page holds the code of a sign that does not show")
     if reader.at is not reader.root:
         reader.problems.append(f"<{reader.at.tag}> is never closed")
     if reader.declared != 1 or not text.lower().startswith("<!doctype html>"):

@@ -19,6 +19,11 @@ checks, and writes runs/<run_id>/site-checks.json. A laptop gets both browser ch
 - Pages: `/`, `/agencies/`, `/agencies/arlington/`, `/trades/`, one page per trade with 5 rows or more,
   `/rebids/`, `/method/`, `/proof/`, `/about/`, `/corrections/`.
 - `robots.txt` with the ten named crawlers, `sitemap.xml` with last-modified dates, `llms.txt`.
+- One JSON-LD block in each page's head, for programs (SPEC A9, A11): Organization on `/` and `/about/`, BreadcrumbList on every
+  page but the home page, FAQPage on each page whose heading is a question, Dataset on each agency's page. web/build.py cuts
+  its texts from the page (`linked_data`). verify/pages.py writes the same block from its own page (`for_programs`), V6 compares
+  the two, and V7 and V8 read the block on its own: no key off a short list, no text the page does not show, no address that is
+  no page and no source. It says nothing of price, area or license. Tests: `for_programs` in tests/test_verify_site.py.
 - `site-manifest.json`: each page with the record IDs it shows, its counts, its as-of date and run ID. The page
   checks prove it like any page and never trust it.
 - Pages come from data/records/ only. One record that does not say verified stops the build.
@@ -74,11 +79,12 @@ checks, and writes runs/<run_id>/site-checks.json. A laptop gets both browser ch
 
 ## Next, in this order
 
-1. JSON-LD for Dataset, FAQPage, BreadcrumbList and Organization (SPEC A9).
-2. The agency guide box (W5) and the how-to-bid box (W2). Each fact needs a stored source first.
-3. The deploy step in the daily workflow, once Pages is on (STATE.md, B7). It runs only when the site check passed.
+1. The agency guide box (W5) and the how-to-bid box (W2). Each fact needs a stored source first.
+2. The deploy step in the daily workflow, once Pages is on (STATE.md, B7). It runs only when the site check passed.
    The error rate on /proof/ (W6) needs a field in reviews/status.json, which only the Reviewer writes. The
    page shows no error rate until then.
+3. The sitemap's last-modified date is the as-of date. A page also changes when the "under review" banner goes up or down, or when
+   the site has not answered for a week, and the sitemap does not say so yet.
 4. Before a second agency's list is read: one as-of date per agency on shared pages (SPEC V-D12). V7 fails a page
    that mixes fetch days until then. Also: the questions on trade pages and the rebid calendar say "cities", which is wrong
    once a county is read. Two lists of one agency would give two pages with one name. A count of one reads "1 contracts".

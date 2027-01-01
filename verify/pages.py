@@ -8,8 +8,11 @@ of this file is what a reviewer reads to approve it.
 from __future__ import annotations
 
 import datetime
+import json
 import re
 from html import escape
+
+from verify import htmlread
 
 SITE = "https://makaiacquisitions.com"
 REPO = "https://github.com/makailma/rebid-radar"
@@ -26,6 +29,7 @@ COLUMNS = {
     "renewals_left": "Renewals left", "source": "Source",
 }
 CORRECTION_COLUMNS = {"logged_at": "Logged", "record_id": "Record", "field": "Field", "value_was": "Was", "value": "Now, as printed", "cause": "Cause"}
+FOR_PROGRAMS = "application/ld+json"  # SPEC A9. The type of the block in a page's head that programs read
 CHECK_COLUMNS = {"check": "Check", "what": "What it checks", "result": "Result"}
 # SPEC V-D13. The files that change what a reader sees and cannot be judged as text, each by its SHA-256. An edit to one
 # goes in here once tests/browser/look.js and tests/browser/filters.js pass on it. `sha256sum web/style.css` gives the hash.
@@ -72,23 +76,59 @@ def lower_first(name: str) -> str:
 
 # -- the parts pages share ------------------------------------------------------------------------
 
-def menu(path: str, *links: tuple[str, str]) -> str:
+LISTS = (("/agencies/", "Agencies"), ("/trades/", "Trades"), ("/rebids/", "Rebid calendar"))
+ABOUT = (("/method/", "Method"), ("/proof/", "Proof"), ("/corrections/", "Corrections"), ("/about/", "About"))
+
+
+def menu(path: str, links: tuple) -> str:
     return "".join(f'<a href="{to}"' + (' aria-current="page"' if path.startswith(to) else "") + f">{text}</a>" for to, text in links)
 
 
+def without_row_link(node) -> str:
+    """An element's text, line for line, without the word that links to a row and the brackets around it. They end a paragraph."""
+    links = [one for one in node.find("a") if (one.attrs.get("href") or "").startswith("#")]
+    text = node.text(skip=lambda one: one in links)
+    return text.removesuffix(" ().") + "." if links and text.endswith(" ().") else text
+
+
+def for_programs(truth, path: str, body: str) -> str:
+    """SPEC A9. The one JSON-LD block of a page. Its texts are read off the page written here."""
+    want, here = truth.pages[path], SITE + path
+    top = htmlread.parse(re.split("<form|<table", body)[0])[0]  # the banner and what stands above the rows
+    said = "\n".join(without_row_link(node).removesuffix(" Report an error.") for node in top.find("p") if node.attrs.get("class") in (None, "banner", "answer"))
+    maker = {"@type": "Organization", "name": "Makai Acquisitions", "url": SITE + "/", "description": FULL_NOTICE}
+    things = [maker] if path in ("/", "/about/") else []
+    steps = [(SITE + to, text) for to, text in (("/", "Makai Acquisitions"), *LISTS, *ABOUT) if path.startswith(to)]
+    if want["title"]:  # an agency's page or a trade's, one step below its list
+        steps.append((here, want["title"]))
+    if path != "/":
+        things.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": place, "name": text, "item": to} for place, (to, text) in enumerate(steps, 1)]})
+    if want["kind"] in ("agency", "trade", "rebids"):
+        things.append({"@type": "FAQPage", "url": here, "mainEntity": [
+            {"@type": "Question", "name": top.find("h1")[0].text(), "acceptedAnswer": {"@type": "Answer", "text": said}}]})
+    if want["kind"] == "agency":
+        (own,) = want["agencies"]
+        things.append({
+            "@type": "Dataset", "name": top.find("h1")[0].text(), "description": said, "url": here, "creator": maker, "isBasedOn": {
+                "@type": "DigitalDocument", "name": want["title"] + " contract list", "url": own["url"], "publisher": {"@type": "GovernmentOrganization", "name": want["title"]},
+                **({"dateModified": own["file_day"]} if own["file_day"] else {})}})
+    block = json.dumps([{"@context": "https://schema.org"} | thing for thing in things], ensure_ascii=False)
+    return f'<script type="{FOR_PROGRAMS}">{block.replace("<", chr(92) + "u003c")}</script>'
+
+
 def frame(truth, path: str, title: str, body: str) -> str:
-    lists = menu(path, ("/agencies/", "Agencies"), ("/trades/", "Trades"), ("/rebids/", "Rebid calendar"))
-    about = menu(path, ("/method/", "Method"), ("/proof/", "Proof"), ("/corrections/", "Corrections"), ("/about/", "About"))
+    lists, about = menu(path, LISTS), menu(path, ABOUT)
     on = f"on {review_day(truth.review)} " if review_day(truth.review) else ""
     state = f"A review of this site's records {on}did not pass." if truth.failed_review else "The review of this site's records is not finished."
-    banner = f'<p class="banner">Under review. {state} <a href="/proof/">See the proof page</a>.</p>'
+    banner = f'<p class="banner">Under review. {state} <a href="/proof/">See the proof page</a>.</p>' if truth.under_review else ""
     script = '<script src="/filter.js" defer></script>' if "<form " in body else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{escape(title)}</title>
-<link rel="canonical" href="{SITE}{path}"><link rel="stylesheet" href="/style.css">{script}</head>
+<link rel="canonical" href="{SITE}{path}"><link rel="stylesheet" href="/style.css">{script}{for_programs(truth, path, banner + body)}</head>
 <body><p class="notice top">{FULL_NOTICE}</p>
 <header><p class="name"><a href="/">Makai Acquisitions</a></p><p class="product">Rebid Radar. Public contract records, Dallas-Fort Worth.</p>
-<nav aria-label="Site"><span>{lists}</span><span>{about}</span></nav>{banner if truth.under_review else ""}</header>
+<nav aria-label="Site"><span>{lists}</span><span>{about}</span></nav>{banner}</header>
 <main>{body}</main>
 <footer><p class="notice">{FULL_NOTICE}</p>
 <p>Built from run <span class="mono">{truth.run_id}</span>. The code, the run logs and the stored source files are public: <a

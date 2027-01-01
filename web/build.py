@@ -37,6 +37,9 @@ SILENT_DAYS = 7  # S10. After this many days without an answer from the agency's
 BAR_WIDTH = 180  # W15. Width of a term bar, in the drawing's own units and in CSS pixels.
 NOTICE = "This is not a government site. Makai Acquisitions is not part of any city or county."
 WORKING_LINE = "Who holds each city and county contract in Dallas-Fort Worth, what it pays, and when it ends."
+MENU = (("/agencies/", "Agencies"), ("/trades/", "Trades"), ("/rebids/", "Rebid calendar"), ("/method/", "Method"), ("/proof/", "Proof"),
+        ("/corrections/", "Corrections"), ("/about/", "About"))
+ORGANIZATION = {"@type": "Organization", "name": "Makai Acquisitions", "url": f"{SITE_URL}/", "description": NOTICE}
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
           "November", "December")
 BOTS = ("OAI-SearchBot", "ChatGPT-User", "GPTBot", "Claude-SearchBot", "Claude-User", "ClaudeBot", "PerplexityBot",
@@ -132,7 +135,7 @@ def load(root: Path) -> dict:
             "url": records[0]["source_url"], "records": records, "as_of": fetch["fetched_at"][:10],
             "fetch_run": fetch["run_id"], "file_date": file_date, "rows": rows, "columns": registers[source_id]["columns"],
             "file_age": (today - day).days, "silent": (today - date.fromisoformat(fetch["fetched_at"][:10])).days,
-            "age_limit": registers[source_id]["update_cycle_days"],
+            "age_limit": registers[source_id]["update_cycle_days"], "file_day": day.isoformat() if file_date else None,
         })
     if not agencies:
         raise BuildError("no verified records to build from")
@@ -353,7 +356,39 @@ def nav_link(href: str, text: str, path: str) -> str:
     return f'<a href="{href}"{here}>{text}</a>'
 
 
-def page(data: dict, path: str, title: str, body: str, meta: dict) -> dict:
+def plain(piece: str) -> str:
+    """A piece of a page as text, line for line. The link to a row and the one to report an error are left out."""
+    piece = re.sub(r' \(<a href="#[^"]*">row</a>\)| <a href="/corrections/">Report an error</a>\.', "", re.sub(" +", " ", piece)).replace("<br>", "\n")
+    return html.unescape(re.sub("<[^>]*>", "", piece))
+
+
+def linked_data(path: str, body: str, name: str | None, source: dict | None) -> str:
+    """SPEC A9 and A11. The page again for programs, as JSON-LD. Its texts are cut from the page, so it says nothing more.
+    body: the banner, when it is up, and the page's main part.
+    name: this page's own step in the trail, when the menu has none. source: the agency whose list the page is."""
+    above = re.split("<form|<table", body)[0]  # the page's answer and all it says of it stand above its rows
+    answer, url, out = "\n".join(map(plain, re.findall(r'<p(?: class="(?:banner|answer)")?>(.*?)</p>', above))), SITE_URL + path, []
+    if path in ("/", "/about/"):
+        out.append(ORGANIZATION)
+    if path != "/":
+        trail = [("/", "Makai Acquisitions"), *(one for one in MENU if path.startswith(one[0])), *([(path, name)] if name else [])]
+        out.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": n, "name": text, "item": SITE_URL + href} for n, (href, text) in enumerate(trail, 1)]})
+    question = re.search(r"<h1>(.*?\?)</h1>", body)
+    if question:
+        out.append({"@type": "FAQPage", "url": url, "mainEntity": [
+            {"@type": "Question", "name": plain(question[1]), "acceptedAnswer": {"@type": "Answer", "text": answer}}]})
+    if source:
+        based = {"@type": "DigitalDocument", "name": f'{source["name"]} contract list', "url": source["url"],
+                 "publisher": {"@type": "GovernmentOrganization", "name": source["name"]}}
+        if source["file_day"]:
+            based["dateModified"] = source["file_day"]
+        out.append({"@type": "Dataset", "name": plain(question[1]), "description": answer, "url": url, "creator": ORGANIZATION, "isBasedOn": based})
+    text = json.dumps([{"@context": "https://schema.org", **one} for one in out], ensure_ascii=False)
+    return '<script type="application/ld+json">' + text.replace("<", "\\u003c") + "</script>"
+
+
+def page(data: dict, path: str, title: str, body: str, meta: dict, name: str | None = None, source: dict | None = None) -> dict:
     status = data["status"]
     banner = ""
     if data["under_review"]:
@@ -362,10 +397,7 @@ def page(data: dict, path: str, title: str, body: str, meta: dict) -> dict:
                 "The review of this site's records is not finished.")
         banner = f'<p class="banner">Under review. {said} <a href="/proof/">See the proof page</a>.</p>\n'
     script = '<script src="/filter.js" defer></script>\n' if '<form class="filters"' in body else ""
-    first = "".join(nav_link(href, text, path) for href, text in (
-        ("/agencies/", "Agencies"), ("/trades/", "Trades"), ("/rebids/", "Rebid calendar")))
-    second = "".join(nav_link(href, text, path) for href, text in (
-        ("/method/", "Method"), ("/proof/", "Proof"), ("/corrections/", "Corrections"), ("/about/", "About")))
+    first, second = ("".join(nav_link(href, text, path) for href, text in part) for part in (MENU[:3], MENU[3:]))
     doc = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -374,7 +406,8 @@ def page(data: dict, path: str, title: str, body: str, meta: dict) -> dict:
 <title>{esc(title)}</title>
 <link rel="canonical" href="{SITE_URL}{path}">
 <link rel="stylesheet" href="/style.css">
-{script}</head>
+{script}{linked_data(path, banner + body, name, source)}
+</head>
 <body>
 <p class="notice top">{NOTICE}</p>
 <header>
@@ -436,7 +469,7 @@ def agency_page(data: dict, agency: dict, clips: dict[str, dict]) -> dict:
     return page(data, f'/agencies/{agency["slug"]}/', f'Who holds {agency["name"]} contracts, and when do they end?', body,
                 {"kind": "agency", "records": [r["record_id"] for r in records],
                  "counts": {"contracts": len(records), "open": len(still_open)}, "as_of": agency["as_of"],
-                 "run_id": agency["fetch_run"]})
+                 "run_id": agency["fetch_run"]}, agency["name"], agency)
 
 
 def trade_page(data: dict, trade: dict, pairs: list[tuple[dict, dict]], clips: dict[str, dict]) -> dict:
@@ -458,7 +491,7 @@ def trade_page(data: dict, trade: dict, pairs: list[tuple[dict, dict]], clips: d
     return page(data, f'/trades/{trade["slug"]}/', question,
                 body, {"kind": "trade", "records": [r["record_id"] for r, _ in pairs],
                        "counts": {"contracts": len(pairs), "open": len(still_open)}, "as_of": as_of,
-                       "run_id": max(a["fetch_run"] for _, a in pairs)})
+                       "run_id": max(a["fetch_run"] for _, a in pairs)}, name)
 
 
 def rebid_page(data: dict, pairs: list[tuple[dict, dict]]) -> dict:

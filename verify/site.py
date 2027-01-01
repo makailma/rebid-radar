@@ -28,6 +28,7 @@ import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from html import escape
 from pathlib import Path
 
 import pypdfium2 as pdfium
@@ -50,7 +51,7 @@ BOTS = ("OAI-SearchBot", "ChatGPT-User", "GPTBot", "Claude-SearchBot", "Claude-U
         "Perplexity-User", "Googlebot", "Bingbot")
 SILENT_DAYS = 7  # SPEC S10. After this many days without an answer from the agency's site, its pages say so.
 ATTRIBUTES = {  # V8. The only tags a page is made of, and the only attributes each may carry beside class and id.
-    "html": "lang", "head": "", "meta": "charset name content", "title": "", "link": "rel href", "script": "src defer", "body": "",
+    "html": "lang", "head": "", "meta": "charset name content", "title": "", "link": "rel href", "script": "src defer type", "body": "",
     "header": "", "main": "", "footer": "", "section": "", "nav": "aria-label", "div": "", "p": "aria-live", "span":
     "data-q data-count data-count-of data-shown", "a": "href aria-current", "b": "", "br": "", "wbr": "", "time": "datetime", "h1": "", "h2": "",
     "ul": "", "ol": "", "li": "", "dl": "", "dt": "", "dd": "", "figure": "", "figcaption": "", "img": "src width height alt loading",
@@ -59,6 +60,10 @@ ATTRIBUTES = {  # V8. The only tags a page is made of, and the only attributes e
     "input": "type name autocomplete placeholder", "select": "name", "option": "value", "button": "type",
     "svg": "viewbox width height role aria-label data-start data-end", "path": "d", "rect": "x y width height",
 }
+PROGRAM_KEYS = {  # V8. The only keys of a page's JSON-LD block (SPEC A9), each with the form of a plain value. "" takes only more keys.
+    "@context": "https://schema.org", "position": r"\d", "dateModified": r"\d{4}-\d\d-\d\d", "itemListElement": "", "mainEntity": "",
+    "acceptedAnswer": "", "creator": "", "publisher": "", "isBasedOn": "", "@type": "Organization|BreadcrumbList|ListItem|FAQPage|Question|Answer|"
+    "Dataset|DigitalDocument|GovernmentOrganization", **dict.fromkeys(("url", "item", "name", "text", "description"))}  # SPEC A11 holds these five
 CONTRACT_NUMBER = re.compile(r"[\w./-]+")
 BLOCKS = {"title", "p", "h1", "h2", "li", "dt", "dd", "caption", "th", "td", "label", "option", "button", "figcaption", "div", "form",
           "section", "tr", "select", "nav", "ul", "ol", "dl", "table", "thead", "tbody", "figure", "main", "header", "footer", "svg"}
@@ -156,7 +161,8 @@ class Truth:
             self.agencies.append({
                 "source_id": source_id, "records": records, "name": self.sources[source_id]["agency"],
                 "slug": self.registers[source_id]["record_prefix"], "url": records[0]["source_url"], "as_of": last["fetched_at"][:10],
-                "fetch_run": last["run_id"], "file_date": first[1], "rows": passed[-1][1].get("rows") if passed else None,
+                "fetch_run": last["run_id"], "file_date": first[1],
+                "file_day": first[0].isoformat() if dated else None, "rows": passed[-1][1].get("rows") if passed else None,
                 "age": (today - first[0]).days, "limit": self.registers[source_id]["update_cycle_days"],
                 "silent": (today - datetime.date.fromisoformat(last["fetched_at"][:10])).days, "silent_limit": SILENT_DAYS,
             })
@@ -251,17 +257,18 @@ LAYOUT = {"#page", "html", "head", "body", "header", "main", "footer", "section"
 
 
 def tokens(node, rows: bool = True) -> list[str]:
-    """An element's tags and words in order. A term bar's drawing is left to V11. rows=False leaves "[row]" for the contract rows."""
+    """An element's tags and words in order, so spelled that no word can read as a tag. A term bar's drawing is left to V11.
+    rows=False leaves "<row>" for the contract rows."""
     out: list[str] = []
     for child in node.children:
         if isinstance(child, str):
             text = re.sub(r"[ \t\r\n\f]+", " ", child)
             if text != " " or node.tag not in LAYOUT:
-                out.append(text)
+                out.append(escape(text, quote=False))
         elif not rows and "data-record" in child.attrs:
-            out += ["[row]"] if out[-1:] != ["[row]"] else []
+            out += ["<row>"] if out[-1:] != ["<row>"] else []
         else:
-            out.append(f"<{child.tag}" + "".join(f' {name}="{value}"' for name, value in sorted(child.attrs.items())) + ">")
+            out.append(f"<{child.tag}" + "".join(f' {name}="{escape(str(value))}"' for name, value in sorted(child.attrs.items())) + ">")
             out += [] if child.tag == "td" and child.attrs.get("class") == "bar" else tokens(child, rows)
             out += [] if child.tag in htmlread.VOID else [f"</{child.tag}>"]
     return out
@@ -335,6 +342,29 @@ def pieces(page, truth: Truth) -> list[tuple[str, str]]:
     return [(kind, text) for kind, text in out if text.strip(" " + style.QUOTE)]
 
 
+def for_programs(page) -> tuple[list[tuple[str, str]], str | None]:
+    """The values in the page's JSON-LD block (SPEC A9) as (key, text), and what is wrong with the block itself, or None."""
+    blocks, told = page.find("script", type=wording.FOR_PROGRAMS), []
+    if len(blocks) != 1 or set(blocks[0].attrs) != {"type"} or blocks[0].parent.tag != "head":
+        return [], "the page needs one JSON-LD block, in its head"
+
+    def read(value, key: str) -> None:
+        if isinstance(value, dict):
+            for name, one in value.items():
+                told.extend([(name, "")] if isinstance(one, (dict, list)) else [])
+                read(one, name)
+        elif isinstance(value, list):
+            for one in value:
+                read(one, key)
+        else:
+            told.append((key, value if isinstance(value, str) else json.dumps(value)))
+    try:
+        read(json.loads("".join(blocks[0].children), object_pairs_hook=once), "")
+    except (ValueError, RecursionError) as exc:
+        return [], f"the JSON-LD block cannot be read: {type(exc).__name__}"
+    return told, None
+
+
 # -- V10 ------------------------------------------------------------------------------------------
 
 def proper_names(truth: Truth) -> list[str]:
@@ -361,7 +391,7 @@ def check_freshness(report: Report, truth: Truth, page, want, path: str) -> None
 
     if len({agency["as_of"] for agency in truth.pages[path]["agencies"]}) > 1:
         report.fail("V7", path, "the page shows agencies fetched on different days under one as-of date (SPEC V-D12)")
-    said, due = dated(page), dated(want)
+    said, due = (dated(one) + [text for _, text in for_programs(one)[0] if DATED.search(text)] for one in (page, want))
     for text in [t for t in due if t not in said][:3]:
         report.fail("V7", path, f"the page does not say: {text[:300]}")
     for text in [t for t in said if t not in due][:3]:
@@ -393,8 +423,8 @@ def check_page_rules(report: Report, truth: Truth, path: str, page, problems: li
         fail("a part of the page that must always show is inside the hidden form")
     if any(node.under("form") is None for node in page.find("label", "input", "select", "button")):
         fail("a control outside the filter form, where no script answers it")
-    if [node.attrs for node in page.find("script")] != ([{"src": "/filter.js", "defer": None}] if form else []) or any(
-            node.children for node in page.find("script")):
+    scripts = [node for node in page.find("script") if node.attrs.get("type") != wording.FOR_PROGRAMS]
+    if [node.attrs for node in scripts] != ([{"src": "/filter.js", "defer": None}] if form else []) or any(node.children for node in scripts):
         fail("a script that is not the site's own filter file, or one where there is no filter")
     if any(node.attrs.get("type") != "search" for node in page.find("input")):
         fail("an input that is not the search box")
@@ -435,6 +465,20 @@ def check_page_rules(report: Report, truth: Truth, path: str, page, problems: li
             fail(f"a link to an address that is no source: {href}")
         if not node.text():
             fail(f"a link with no text: {href}")
+    told, broken = for_programs(page)
+    if broken:
+        fail(broken)
+    shown = [wording.without_row_link(node).removesuffix(" Report an error.") for node in body[0].find("p", "h1", "a", "caption") if node.under("form") is None]
+    lines = {line for text in shown for line in text.split("\n")}
+    for key, text in told:
+        if key not in PROGRAM_KEYS:
+            fail(f"the JSON-LD block holds a key it should not: {key}")
+        elif key in ("url", "item"):
+            if text not in files | {SITE + one for one in ids}:
+                fail(f"the JSON-LD block gives an address that is no page and no source: {text}")
+        elif not (any(text in one for one in shown) if key == "name" else set(text.split("\n")) <= lines if key in ("text", "description")
+                  else re.fullmatch(PROGRAM_KEYS[key], text)):
+            fail(f"the JSON-LD block says what the page does not show: {key} {text[:200]}")
     for _, text in pieces(page, truth):
         if ALERTS.search(text):
             fail(f"the page speaks of alerts or their price, and alerts are not built: \"{ALERTS.search(text).group(0)}\"")
@@ -455,7 +499,8 @@ def check_contacts(report: Report, path: str, page) -> None:
         return (node.attrs.get("data-q") == "contract_number" or node.attrs.get("data-field") == "record_id") and bool(
             CONTRACT_NUMBER.fullmatch(node.text().replace("\n", "")))
 
-    texts = [node.text(skip=lambda n: n.tag in BLOCKS or number(n)) for node in page.walk() if not number(node)]
+    texts = [node.text(skip=lambda n: n.tag in BLOCKS or n.tag == "script" or number(n)) for node in page.walk() if node.tag != "script" and not number(node)]
+    texts += [text for key, text in for_programs(page)[0] if key not in ("url", "item")]
     texts += [value or "" for node in page.walk() for name, value in node.attrs.items() if name in ("alt", "aria-label", "placeholder", "content")]
     found = next((what for what in map(contacts, texts) if what), None)
     if found or re.search(r"\b(?:mailto|tel|sms):", " ".join(node.attrs.get("href") or "" for node in page.find("a")), re.I):
@@ -499,7 +544,7 @@ def check_site_files(report: Report, truth: Truth, files: dict[str, bytes], titl
 
 
 def once(pairs: list[tuple]) -> dict:
-    """A key given twice says two things, and a reader may see either. Python takes true for 1, and this file holds no true."""
+    """A key given twice says two things, and a reader may see either. Python takes true for 1, and no file read here holds a true."""
     if len(dict(pairs)) != len(pairs) or any(isinstance(value, bool) for _, value in pairs):
         raise ValueError("a key is given twice, or a value is true or false")
     return dict(pairs)
