@@ -3,9 +3,9 @@
 Where the build stands. Updated at the end of every chat and every Driver run. Newest facts replace old ones
 here. History goes in CHANGELOG.md.
 
-Last updated: 2026-12-31, by the Driver, written at 16:05 UTC. The daily run now builds the site and runs every check on
-it, V1 to V11. Two such runs passed. 670 tests pass. Count of straight daily runs on the final code: 1 of 3, 0
-from the schedule. Nothing is published. Gate G2 is open. GitHub Pages waits on Makai (B7).
+Last updated: 2027-01-01, by the Driver, written at 14:34 UTC. Every page now carries its JSON-LD block, and V6, V7 and V8 hold
+it. 720 tests pass. The count of straight daily runs on the code of 2026-12-31 was met. Today's change restarts it: 1 of 3
+on commit 976f104, 0 from the schedule. Nothing is published. Gate G2 is open. GitHub Pages waits on Makai (B7).
 (Review note N16: this line names the time it was written, never a later one.)
 
 ## Driver status
@@ -14,6 +14,23 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 ## Now
 
+- 2027-01-01, the Driver, on main: JSON-LD on all 14 pages (SPEC A9, A11), spec first (commits cd5225f, 976f104).
+  - Organization on `/` and `/about/`, BreadcrumbList on every page but the home page, FAQPage on the 7 pages whose heading is a
+    question, Dataset on the agency's page. Each answer carries the file's date, its age, the rows left out and the review banner.
+  - The builder cuts the texts from the page. The verifier writes the block from its own page, V6 compares the two, and V7 and V8
+    read it on its own. 23 entries also pass the schema.org types (schema-dts, by hand, not in the repo).
+  - Four fresh testers damaged private copies and filed 27 findings, some twice. None shows in what a reader sees on today's
+    pages. Two were honest sites that failed: a file date printed with two spaces, and a supplier name that holds " ().". Four
+    were claims the page did not make or that a program would misread: free, the area, every row read, and a date for the
+    answer older than its banner. Those four are out of the block. Three older gaps in how the verifier reads a page are
+    closed too. Left open: a trade name typed with two spaces in config/trades.yaml fails V8. 50 new tests. 32 new or changed conditions were loosened one by one on copies, and a test failed each time.
+- Run 2027-01-01T1433Z, started by hand on commit 976f104: a real request to Arlington (HTTP 200, the same file), 339 rows in, 333
+  verified, 6 dropped, V1 to V11 pass, both browser checks PASS, no record changed. The tests took 11 minutes, the whole job 12.
+  Count: 1 of 3, 0 from the schedule.
+- Runs 2026-12-31T1846Z, 2026-12-31T2140Z and 2027-01-01T0143Z, all from the schedule on the code of 2026-12-31: 339 rows in, 333
+  verified, 6 dropped, V1 to V11 pass, both browser checks PASS, no record changed. All three read the stored file. With
+  2026-12-31T1603Z that is 4 straight passing runs, 3 from the schedule, so that code met the count. By 14:34 UTC today the 11:07
+  UTC start had not come. That is the usual delay (R-17).
 - 2026-12-31, the Driver, on main: every change that restarts the run count went in together, spec first (commits 702bc25,
   4a3306f, b8aa8da, 472a3af, e54df8d, b5b6f9a).
   - The daily run builds the site, runs V6 to V11 and the two browser checks on it, and commits
@@ -27,7 +44,8 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
   schedule: 339 rows in, 333 verified, 6 dropped, V1 to V5 pass, no record changed. The count on the code before today's was
   met. Today's change restarts it.
 - Run 2026-12-31T1525Z, started by hand on commit 472a3af, is the first that built and checked the site: 339 rows in, 333
-  verified, 6 dropped, V1 to V11 pass, both browser checks PASS, no record changed. It read the stored file. The tests took 13
+  verified, 6 dropped, V1 to V11 pass, both browser checks PASS, no record changed. It made a real request to Arlington (HTTP
+  200, the same file). This line said "read the stored file" until 2027-01-01, which was wrong. The tests took 13
   minutes 16 seconds on GitHub, the whole job 15. It does not count, because commit b5b6f9a came after it.
 - Run 2026-12-31T1603Z, started by hand on commit b5b6f9a, the final code: the same rows, V1 to V11 pass, both browser
   checks PASS, no record changed. The tests took 8 minutes 52 seconds, the whole job 10. Count: 1 of 3, 0 from the schedule.
@@ -201,7 +219,7 @@ RUNNING. One phase step per run. If this line says STOPPED or FINISHED, the Driv
 
 One step per run, in this order:
 
-1. Read the daily runs since 2026-12-31T1603Z. The count stands at 1 of 3 on the code of 2026-12-31. Each is a commit
+1. Read the daily runs since 2027-01-01T1433Z. The count stands at 1 of 3 on the code of 2027-01-01 (976f104). Each is a commit
    named "run <run_id>: daily, verifier <outcome>, site <outcome>".
    List scheduled runs with `gh api 'repos/makailma/rebid-radar/actions/runs?event=schedule'`.
    - Count 3 straight passing daily runs, at least 1 from the schedule. A run passes when the verifier and the site check
@@ -215,9 +233,10 @@ One step per run, in this order:
 2. M2, one per run, in this order:
    - Once B7 is done: test GitHub Pages on this SHA-256 repo with one static page that is not a record page (R-9). This
      comes before the rest of this list.
-   - JSON-LD (web/README.md, item 1), then the agency guide box and the how-to-bid box (item 2). They change web/, so
-     each restarts the count. Nothing is published before they are in, so do them now, whatever the count is. New site
-     tests read tests/site_repo/.
+   - The agency guide box (W5) and the how-to-bid box (W2), web/README.md, item 1. Each fact needs a stored source first, so the
+     first run on this looks for it in the stored files and lists the public pages still to fetch in config/sources.yaml. A push
+     that changes that file starts a probe, so fix R-20 in the same push. Both boxes change web/, so each restarts the count.
+     Nothing is published before they are in, so do them now, whatever the count is. New site tests read tests/site_repo/.
 3. Nothing is published before 3 straight daily runs pass on the code that ships and gate G2 closes: every page
    passes V6, V8, V10 and V11, and a site review returns PASS. Do not ask for the site review before the pages
    are final. Carry these review notes into M2:
@@ -243,7 +262,7 @@ It does not prove the contract ended, because a renewal may not be in the file y
 |---|---|---|---|
 | G0 | closed, passed, 2026-12-27 | 0 | 9 sources stored in runs/2026-12-27T0648Z/manifest.json and 9 in runs/2026-12-27T0637Z/manifest.json. Counts below. |
 | G1 | closed, passed, 2026-12-29 | 1 | First review, 2026-12-27: FAIL, reviews/2026-12-27.md. Fix: commits 1cf593a, 27dbd79, 29001fa, then 872b617 and fb792bb after the Builder's sweep. Second review, 2026-12-29: PASS WITH NOTES, reviews/2026-12-29.md, 0 wrong of 333. Runs on code fb792bb: 2026-12-29T0042Z (by hand), 0312Z (schedule), 1847Z (schedule, real request, HTTP 200). All pass V1 to V5 with 333 verified records. Open from the review, for M2: F3 and notes N13 to N18. |
-| G2 | open | 0 | M2 began 2026-12-29. Pages and five page checks are on main since 2026-12-29, the clippings since 2026-12-30, V9 and the site check in the daily run since 2026-12-31, 670 tests pass. Not deployed. Waits on 3 daily runs on the code of 2026-12-31 (1 passed), GitHub Pages (B7), final pages and a site review. |
+| G2 | open | 0 | M2 began 2026-12-29. Pages and five page checks are on main since 2026-12-29, the clippings since 2026-12-30, V9 and the site check in the daily run since 2026-12-31, JSON-LD since 2027-01-01, 720 tests pass. Not deployed. The code of 2026-12-31 passed 4 straight daily runs. Waits on 3 daily runs on the code that ships (1 passed on 976f104), the two boxes, GitHub Pages (B7), and a site review. |
 | G3 | not started | 0 | |
 | G4 | not started | 0 | |
 | G5 | not started | 0 | |
@@ -330,6 +349,10 @@ Makai's own accounts. Subscriber data never enters the repo. Everything fetched 
 
 | Date | Choice | Taken | Why |
 |---|---|---|---|
+| 2027-01-01 | What the JSON-LD block may say | Only texts the page shows, cut from the page. No price, area, license, logo, postal address or contact. | A reader does not see the block, so nobody would notice a claim in it. A program would repeat it. |
+| 2027-01-01 | The answer in the block | Every paragraph above the rows, with the file's date and age, the rows left out and the review banner. No date key of its own. | An answer quoted without its caveats would mislead. The as-of date opens the answer. A date key would stay the same when the banner goes up. |
+| 2027-01-01 | FAQPage | Kept, as the pack asks. | Google stopped showing FAQ results on 2026-05-07 (<https://www.seroundtable.com/google-drops-faq-rich-results-41298.html>) and says the markup may stay. Other programs still read it. |
+| 2027-01-01 | Where a Dataset stands | On each agency's page only, under the page's own heading as its name. | One list is one dataset. The trade pages and the calendar are cuts of it. |
 | 2026-12-31 | A text that runs out of its cell | Letters on one line less than 3 points apart are one text. A row where a column line runs through such a text is dropped, in any column, by both readers. | Two cells never stand closer than 3.27 points in Arlington's file. Cost: two cells filled edge to edge would drop a good row, which is counted and shown. |
 | 2026-12-31 | A row cut by a page break | Dropped, both parts, when one lacks a cell that every whole row fills. | Joining the parts needs a guess about which lines belong together. A dropped row is counted on the page, a wrong one is not seen. |
 | 2026-12-31 | Text above or below the drawn table | Stops the source at its last good records. | It can be a contract row the file does not frame. Cost: a footnote the city adds holds the list until a person looks. |
@@ -460,6 +483,7 @@ Read from GitHub's docs on 2026-12-26.
   ten cases, the Builder's 80, and the second Reviewer's 143, which found 8 more of 5 kinds (F3). The page checks had two on
   2026-12-29, about 2,000 ways, and one on 2026-12-30, about 21,000. Before each review, run a new sweep on a private copy and turn every gap into a fixture.
   On 2026-12-31 ten testers tried the row rules, V9, the daily run and the browser checks, and filed 71 findings.
+  On 2027-01-01 four tried the JSON-LD block and filed 27.
 - R-20. The probe workflow still starts from the commit it was asked for. One that waits for a daily run asks the agencies
   again and cannot push its log. A push that changes probe.yml starts a probe of every source, so the fix waits for the next
   change of config/sources.yaml: `with: ref: ${{ github.ref_name }}` on its checkout step, as in daily.yml.

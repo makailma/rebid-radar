@@ -2,6 +2,34 @@
 
 Newest first. One entry per chat or Driver run: what passed, what failed, what is blocked on Makai.
 
+## 2027-01-01, written 14:34 UTC: every page tells programs what it tells readers (Driver)
+
+Failed
+- The count of straight daily runs starts over, as planned: the site changed.
+- Four fresh testers damaged private copies and filed 27 findings, some of them twice. None shows in what a reader sees on
+  today's pages. All are fixed, with tests, but for one left open: a trade name typed with two spaces in config/trades.yaml fails V8.
+  - Four claims in the first version of the block went beyond the page and are out: that the data is free, that one city's list
+    covers Dallas-Fort Worth, that every row was read, and a change date older than the banner it dated.
+  - Two honest cases would have held the site back: a file date printed with two spaces, and " ()." in a supplier's name.
+  - Three older gaps in how the verifier reads a page: a code that hides a part from a browser only, words that spell a tag, and
+    a letter that looks like a k.
+- STATE.md said run 2026-12-31T1525Z read the stored file. It asked Arlington. Corrected.
+
+Passed
+- One JSON-LD block on each of the 14 pages: Organization, BreadcrumbList, FAQPage and Dataset (SPEC A9). V6 compares it with the
+  verifier's own. V7 and V8 read it alone: no date, text or address that the page or the files do not give (SPEC A11).
+- 720 tests pass. The live site built from run 2027-01-01T0143Z passes V6, V7, V8, V10, V11 and both browser checks.
+- Runs 2026-12-31T1846Z, 2026-12-31T2140Z and 2027-01-01T0143Z, all from the schedule: 333 verified, V1 to V11 pass, both browser
+  checks PASS. With 2026-12-31T1603Z the code of 2026-12-31 passed 4 straight.
+- Run 2027-01-01T1433Z, by hand, on the new code: a real request (HTTP 200, the same file), the same rows, V1 to V11 pass, both
+  browser checks PASS. 1 of 3.
+
+Changed
+- SPEC A9, A11 (new), V7 and V8, before the code.
+
+Blocked on Makai
+- Nothing new. B7, turning on GitHub Pages, is still open.
+
 ## 2026-12-31, written 16:05 UTC: the daily run builds and checks the site (Driver)
 
 Failed
