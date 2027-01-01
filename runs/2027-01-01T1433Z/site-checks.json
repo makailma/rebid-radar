@@ -1,0 +1,48 @@
+{
+  "browser": {
+    "filters.js": "PASS",
+    "look.js": "PASS"
+  },
+  "checked_at": "2027-01-01T14:34:34Z",
+  "checks": {
+    "V10": {
+      "failed": [],
+      "failed_count": 0,
+      "name": "Style lint",
+      "status": "pass"
+    },
+    "V11": {
+      "failed": [],
+      "failed_count": 0,
+      "name": "Image provenance",
+      "status": "pass"
+    },
+    "V6": {
+      "failed": [],
+      "failed_count": 0,
+      "name": "Page fidelity",
+      "status": "pass"
+    },
+    "V7": {
+      "failed": [],
+      "failed_count": 0,
+      "name": "Freshness",
+      "status": "pass"
+    },
+    "V8": {
+      "failed": [],
+      "failed_count": 0,
+      "name": "Site rules",
+      "status": "pass"
+    },
+    "V9": {
+      "failed": [],
+      "failed_count": 0,
+      "name": "Log complete",
+      "status": "pass"
+    }
+  },
+  "pages": 14,
+  "result": "pass",
+  "run_id": "2027-01-01T1433Z"
+}
